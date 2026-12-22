@@ -17,10 +17,10 @@ OUT = ROOT / "assets"
 PAL = {
     "dark": dict(dark=True, page="#0D1117", face="#182036", side="#33406A", deep="#141B30", rim="#3A4771", cap="#26314F", line="#303C61",
                  ink="#DEE3F0", muted="#9DA8C6", pearl="#C9D0E3", saffron="#E3A078", leaf="#7FBCA0", indigo="#6877B8", shadow="#04060C", shade=.45,
-                 sky0="#121A30", sky1="#2D3768", type=("#EDBF9F", "#E4E7F1", "#A5D3BD"), edge="#5563A3", warm="#E3A078", icons=("#EBAE88", "#A3B0E6", "#92CDB2")),
+                 sky0="#121A30", sky1="#2D3768", type=("#EDBF9F", "#E4E7F1", "#A5D3BD"), body=("#F0CDB3", "#E4E7F1", "#B4DCC9"), edge="#5563A3", warm="#E3A078", icons=("#EBAE88", "#A3B0E6", "#92CDB2")),
     "light": dict(dark=False, page="#FFFFFF", face="#F3F5FB", side="#C3CBE2", deep="#A4AFD0", rim="#FFFFFF", cap="#FBFCFF", line="#D5DBEC",
                   ink="#333B68", muted="#626B92", pearl="#E9ECF6", saffron="#DC9063", leaf="#5FA286", indigo="#7C8AC6", shadow="#5B6794", shade=.22,
-                  sky0="#F1F3FA", sky1="#CFD7EE", type=("#C97B4F", "#4A5590", "#468A6E"), edge="#B9C3E4", warm="#A85C35", icons=("#C9774A", "#6473B8", "#4A9175")),
+                  sky0="#F1F3FA", sky1="#CFD7EE", type=("#C97B4F", "#4A5590", "#468A6E"), body=("#9A522D", "#3A4478", "#2B6B51"), edge="#B9C3E4", warm="#A85C35", icons=("#C9774A", "#6473B8", "#4A9175")),
 }
 MODES = ("dark", "light")
 # shared slow movements: a band of light across lettering, a pool of light drifting over panels

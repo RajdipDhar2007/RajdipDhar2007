@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import cards  # noqa: E402
 import featured  # noqa: E402
 import greeting  # noqa: E402
-from poster import arcade, hero, lettering, work  # noqa: E402
+from poster import arcade, hero, lettering, panels, work  # noqa: E402
 
 SVG_BUDGET_KB = 500
 TOTAL_BUDGET_MB = 3.5
@@ -33,8 +33,11 @@ def test_generated_svgs_are_valid(mode):
     _ok(arcade.arcade_card(mode))
     _ok(work.toolbox(mode))
     for art in work.ART:
-        for wide in (False, True):
-            _ok(work.project_card(dict(key="x", name="Sample & Co", desc="A <short> description.", chips=["C"], art=art), mode, wide))
+        _ok(work.project_card(dict(key="x", name="Sample & Co", desc="A <short> description.", chips=["C"], art=art), mode))
+    _ok(panels.intro(mode))
+    _ok(panels.explore(mode))
+    for slug in panels.BUTTONS:
+        _ok(panels.button(slug, mode))
     _ok(cards.dashboard_svg(mode, {"commits": 1, "prs": 2, "stars": 3, "followers": 4}, [("C", 10), ("Python", 5)], {"total": 9, "current": 2, "longest": 3}))
     for scene in hero.SCENES:
         _ok(greeting_svg(mode, scene))
@@ -80,8 +83,9 @@ def test_readme_references_existing_files():
     assert text.count("<picture>") >= 15
 
 
-def test_game_page_is_self_contained():
-    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+@pytest.mark.parametrize("page", ["index.html", "explore.html"])
+def test_pages_are_self_contained(page):
+    html = (ROOT / "docs" / page).read_text(encoding="utf-8")
     assert "<canvas" in html and "requestAnimationFrame" in html
     assert not re.search(r'(?:src|href)="https?://(?!github\.com/RajdipDhar2007)', html), "game must not load third-party resources"
     for f in re.findall(r"url\((fonts/[^)]+)\)", html):
@@ -91,6 +95,17 @@ def test_game_page_is_self_contained():
 def test_readme_has_no_code_poster_leftovers():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "```" not in text and "ls projects" not in text and "./play" not in text
+
+
+def test_every_download_label_has_a_button():
+    from poster.readme import buttons
+    names = ["a.apk", "a.msi", "a.exe", "a-win.zip", "a.dmg", "a.zip", "a.AppImage", "a.tar.gz"]
+    links = [featured.pick_asset([dict(name=n, downloadUrl="https://x/" + n)]) for n in names] + [("https://x", "Open the live site"), None]
+    for link in links:
+        html = buttons(dict(name="A", url="https://y", link=link))
+        for slug in re.findall(r'src="assets/buttons/([\w-]+)-light\.svg"', html):
+            assert slug in panels.BUTTONS, slug
+        assert sum(map(int, re.findall(r'width="(\d+)%"', html))) == 50
 
 
 def test_streak_math():

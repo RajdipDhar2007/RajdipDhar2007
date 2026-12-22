@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 
 from .common import PAL, MODES, OUT, doc, icon, typo, write
-from .hero import W, text
+from .hero import raised, text, W
 from .lettering import solid, width
 from .solid import box, keycap, lighten, on_top, slab, sphere, sphere_defs
 
@@ -11,9 +11,17 @@ from .solid import box, keycap, lighten, on_top, slab, sphere, sphere_defs
 ROWS = [
     ("Languages", [("python", "Python"), ("typescript", "TypeScript"), ("javascript", "JavaScript"), ("kotlin", "Kotlin"), ("c", "C"), ("html", "HTML")]),
     ("Build with", [("react", "React"), ("vite", "Vite"), ("android", "Android"), ("opengl", "OpenGL"), ("git", "Git"), ("github", "GitHub")]),
-    ("Learning", [("django", "Django"), ("solidity", "Solidity"), ("jupyter", "Jupyter")]),
+    ("Learning", [("django", "Django"), ("solidity", "Solidity"), ("jupyter", "Jupyter"), ("*net", "Machine learning"), ("*bars", "Data science"), ("*chat", "LLM apps")]),
 ]
-LEARNING = ["Machine learning, data science,", "LLM apps and automation"]
+# topics have no logo, so these three are drawn here (24 x 24, stroked)
+GLYPH = {"*net": "M5 6 L12 4 L19 8 M5 6 L12 12 L19 8 M5 18 L12 12 L19 16 M5 18 L12 20 L19 16 M5 6 V18 M19 8 V16", "*bars": "M4 4 V20 H20 M8.5 16 V12 M13 16 V7 M17.5 16 V10",
+         "*chat": "M4 5 H20 V16 H11 L7 20 V16 H4Z M8.5 10.5 H8.6 M12 10.5 H12.1 M15.5 10.5 H15.6"}
+
+
+def key_art(key: str, col: str) -> str:
+    if key in GLYPH:
+        return f'<path d="{GLYPH[key]}" transform="translate(-18 -18) scale(1.5)" fill="none" stroke="{col}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'
+    return icon(key, -17, -17, 34, col)
 
 
 def toolbox(mode: str) -> str:
@@ -25,16 +33,14 @@ def toolbox(mode: str) -> str:
     x0, pitch = 160, 113
     for r, (label, items) in enumerate(ROWS):
         y, tone = 12 + r * rh, ("saffron", "indigo", "leaf")[r]
-        body += sphere(36, y + 58, 7, tone) + text(label, 54, y + 64, 17, c["ink"], typo.HEAD)
+        body += sphere(36, y + 58, 7, tone)
         for i, (key, name) in enumerate(items):
             cx = x0 + pitch * (i + .5)
-            art = icon(key, -17, -17, 34, c["icons"][r])
-            body += keycap(cx, y + 66, 68, 11, c, art, "ky", f"animation-delay:{r * .5 + i * .35:.2f}s") + text(name, cx - 4, y + 118, 13.5, c["muted"], anchor="middle")
-        if label == "Learning":
-            for k, line in enumerate(LEARNING):
-                body += text(line, x0 + pitch * 3 + 22, y + 54 + k * 23, 15, c["ink"])
+            art = key_art(key, c["icons"][r])
+            body += keycap(cx, y + 66, 68, 11, c, art, "ky", f"animation-delay:{r * .5 + i * .35:.2f}s") + text(name, cx - 4, y + 118, min(13.5, 13.5 * 100 / typo.font(typo.MEDIUM).width(name, 13.5)), c["muted"], anchor="middle")
+    heads, hcss = raised([(label, 54, 12 + r * rh + 64, 17, typo.HEAD) for r, (label, _) in enumerate(ROWS)], c)
     names = "; ".join(f"{label}: " + ", ".join(n for _, n in items) for label, items in ROWS)
-    return doc(W, H, body, css, sphere_defs(c), names + ", machine learning, data science, LLM apps, automation")
+    return doc(W, H, body + heads, css + hcss, sphere_defs(c), names)
 
 
 # ------------------------------------------------------------------ project models: small solids, drawn around (0, 0) in about 150 x 110
@@ -145,23 +151,21 @@ ART_CSS = ("@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translat
            "@keyframes fl2{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes eo{to{offset-distance:100%}}.el{offset-rotate:0deg;animation:eo 11s linear infinite}")
 
 
-def project_card(p: dict, mode: str, wide: bool = False) -> str:
-    """Name, description, languages and a small solid model of the project. `wide` spans the full README width."""
-    c = PAL[mode]
-    w, h = (W, 210) if wide else (420, 300)
-    bf = typo.font(typo.BODY)
+CARD_W, CARD_H, PAD = 420, 300, 5                # PAD: clear edge, so cards can sit side by side without a table
+
+
+def project_card(p: dict, mode: str) -> str:
+    """Name, description, languages and a small solid model of the project. Every card has the same size."""
+    c, w, h = PAL[mode], CARD_W, CARD_H
     size = min(24.0, 24.0 * 206 / width(p["name"], 24, .18, .15))
-    ty = 40 if wide else 58
-    name, _ = solid(p["name"], 28, ty, size, c, 5, .18, .15)
-    dy = 104 if wide else 170
-    lines = bf.wrap(p["desc"], 15, 500 if wide else 350)[:4]
-    desc = "".join(text(ln, 28, dy + i * 22, 15, c["muted"], typo.BODY) for i, ln in enumerate(lines))
-    langs = text(", ".join(p["chips"]), 28, h - 34, 14, c["warm"], typo.HEAD)
+    name, _ = solid(p["name"], 28, 58, size, c, 5, .18, .15, sweep=True)
+    lines = typo.font(typo.BODY).wrap(p["desc"], 15.5, 345)[:4]
+    copy, css = raised([(ln, 28, 170 + i * 23, 15.5, typo.MEDIUM) for i, ln in enumerate(lines)], c, depth=1)
+    langs = text(", ".join(p["chips"]), 28, h - 30, 14, c["warm"], typo.HEAD)
     art_key = p.get("art", p["key"])
-    art = ART[art_key](c)
-    at = f"translate({w - 150} 96) scale(1.2)" if wide else f"translate({w - 98} {84 if art_key == "ultimatecraft" else 74})"
-    body = f'{slab(0, 0, w, h, c, 11, 22)}<g transform="{at}">{art}</g>{name}{desc}{langs}'
-    return doc(w, h, body, ART_CSS, sphere_defs(c), f'{p["name"]}: {p["desc"]}')
+    at = f"translate({w - 98} {84 if art_key == 'ultimatecraft' else 74})"
+    body = f'<g transform="translate({PAD} {PAD})">{slab(0, 0, w, h, c, 11, 22)}<g transform="{at}">{ART[art_key](c)}</g>{name}{copy}{langs}</g>'
+    return doc(w + 2 * PAD, h + 2 * PAD, body, ART_CSS + css, sphere_defs(c), f'{p["name"]}: {p["desc"]}')
 
 
 def build():

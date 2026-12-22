@@ -3,9 +3,10 @@
     python scripts/featured.py     # needs GITHUB_TOKEN / GH_TOKEN (or `gh auth login` locally)
 
 Pin or unpin repositories on the profile and the next run (hourly in Actions) redraws the project
-cards and rewrites the FEATURED block of README.md.
+cards, rewrites the FEATURED block of README.md and refreshes docs/projects.js (Project World).
 """
 from __future__ import annotations
+import json
 import os
 import re
 import sys
@@ -19,6 +20,7 @@ from cards import gql, OWNER  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
+WORLD = ROOT / "docs" / "projects.js"
 ICONS = {"python": "python", "typescript": "typescript", "javascript": "javascript", "kotlin": "kotlin", "c": "c", "html": "html",
          "jupyter notebook": "jupyter", "solidity": "solidity", "css": "html", "vue": "vite"}
 CURATED_ART = {"ultimatecraft": "ultimatecraft", "loci": "loci", "attendtrack": "attendtrack", "meridian": "meridian",
@@ -78,12 +80,10 @@ def project(node: dict, idx: int) -> dict:
 
 
 def build_featured(projects: list[dict]) -> str:
-    """Two cards per row; with an odd number of pins the first one gets a full-width row, so no cell is left empty."""
-    from poster.readme import card
-    lead = projects[:len(projects) % 2]
-    rest = projects[len(lead):]
-    rows = [[card(p, wide=True)] for p in lead] + [[card(a), card(b)] for a, b in zip(rest[::2], rest[1::2])]
-    return "<table>\n" + "\n".join("<tr>\n" + "\n".join(r) + "\n</tr>" for r in rows) + "\n</table>"
+    """Two equal cards per row with their buttons under them. No whitespace between the images: 50% + 50% must fit on one line."""
+    from poster.readme import buttons, card
+    pairs = [projects[i:i + 2] for i in range(0, len(projects), 2)]
+    return "\n".join(f'<p>{"".join(map(card, two))}<br>{"".join(map(buttons, two))}</p>' for two in pairs)
 
 
 def replace_block(text: str, name: str, content: str) -> str:
@@ -101,13 +101,17 @@ def main() -> None:
     print("pinned:", [p["repo"] for p in projects])
 
     keep = set()
-    for i, p in enumerate(projects):
+    for p in projects:
         for m in MODES:
-            write(OUT / "projects" / f"{p['key']}-{m}.svg", work.project_card(p, m, wide=i < len(projects) % 2))
+            write(OUT / "projects" / f"{p['key']}-{m}.svg", work.project_card(p, m))
             keep.add(f"{p['key']}-{m}.svg")
     for f in (OUT / "projects").glob("*.svg"):
         if f.name not in keep:
             f.unlink()
+
+    # the same projects as islands of docs/explore.html
+    world = [dict(name=p["name"], desc=p["desc"], langs=p["chips"], art=p["art"], url=p["url"], link=list(p["link"]) if p["link"] else None) for p in projects]
+    WORLD.write_text("window.PROJECTS = " + json.dumps(world, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8", newline="\n")
 
     text = README.read_text(encoding="utf-8")
     text = replace_block(text, "FEATURED", build_featured(projects))

@@ -20,3 +20,6 @@ Content lives in `scripts/poster/*.py` (toolbox in `work.ROWS`, intro text in `r
 
 Colours are in `scripts/poster/common.py`: softened saffron, white, green and navy. Solids (panels, keys, boxes, spheres, the
 24-spoke wheel) come from `scripts/poster/solid.py`, the extruded lettering from `scripts/poster/lettering.py`.
+
+`scripts/poster/panels.py` draws the introduction, the link buttons and the Project World banner. `docs/explore.html` is Project World,
+a dependency-free 3D scene; its islands come from `docs/projects.js`, which `scripts/featured.py` rewrites from the pinned repositories.

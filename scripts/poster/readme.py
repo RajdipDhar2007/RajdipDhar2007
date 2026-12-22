@@ -9,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 README = ROOT / "README.md"
 REPO = "RajdipDhar2007/RajdipDhar2007"
+SITE = "https://rajdipdhar2007.github.io/RajdipDhar2007/"
+sys.path.insert(0, str(ROOT / "scripts"))
 
 
 def pic(path: str, alt: str, width: str = "100%", extra: str = "", dark: bool = True) -> str:
@@ -22,30 +24,33 @@ def title(slug: str, alt: str) -> str:
     return f'<h3>{pic("assets/titles/" + slug + "-{m}.svg", alt)}</h3>'
 
 
-def card(p: dict, wide: bool = False) -> str:
-    """Table cell: the project card (links to the repo) and plain text links under it."""
-    img = pic("assets/projects/" + p["key"] + "-{m}.svg", (p["name"] + ": " + p["desc"]).replace('"', "&quot;"))
-    links = ([f'<a href="{p["link"][0]}">{p["link"][1]}</a>'] if p["link"] else []) + [f'<a href="{p["url"]}">Source code</a>']
-    return f'<td {"colspan=" + chr(34) + "2" + chr(34) if wide else "width=" + chr(34) + "50%" + chr(34)} valign="top">\n<a href="{p["url"]}">{img}</a><br>\n{" &nbsp;/&nbsp; ".join(links)}\n</td>'
+def button(slug: str, alt: str, href: str, width: str) -> str:
+    return f'<a href="{href}">{pic("assets/buttons/" + slug + "-{m}.svg", alt, width)}</a>'
+
+
+def card(p: dict) -> str:
+    img = pic("assets/projects/" + p["key"] + "-{m}.svg", (p["name"] + ": " + p["desc"]).replace("&", "&amp;").replace('"', "&quot;"), "50%")
+    return f'<a href="{p["url"]}">{img}</a>'
+
+
+def buttons(p: dict) -> str:
+    """The row under a card: download (or live site) and source; together exactly as wide as the card."""
+    if not p["link"]:
+        return button("source-wide", f'{p["name"]} source code', p["url"], "50%")
+    href, label = p["link"]
+    slug = {"Open the live site": "live", "Download the build": "download-build"}.get(label) or label.lower().replace(" for ", "-")
+    return button(slug, f'{label}: {p["name"]}', href, "25%") + button("source", f'{p["name"]} source code', p["url"], "25%")
 
 
 def main() -> None:
+    from poster.panels import ASK, INTRO, MAIL
+    about = f"Hi, I'm Rajdip. {' '.join(INTRO)} {ASK}. Write to me at {MAIL}."
     owner = REPO.split("/")[0]
-    portrait = pic("assets/ascii/portrait-{m}.svg", "Portrait of Rajdip Dhar drawn in text characters", "320", 'align="left"')
+    portrait = pic("assets/ascii/portrait-{m}.svg", "Portrait of Rajdip Dhar drawn in text characters", "320")
     portrait = portrait.replace('src="assets/ascii/portrait-light.svg"', 'src="assets/ascii/portrait.gif"')
     out = f'''{pic("assets/banners/header-{m}.svg", "Rajdip Dhar, computer science student in Kolkata")}
 
-<a href="scripts/ascii/">{portrait}</a>
-
-Hi, I'm Rajdip. I'm doing my B.Tech in Computer Science at **Heritage Institute of Technology, Kolkata** (2026 to 2030).
-
-I build web apps, Android apps and games. One of them is [UltimateCraft](https://github.com/{owner}/UltimateCraft), a voxel survival game written from scratch in C and OpenGL. I've also made an [attendance tracker](https://github.com/{owner}/AttendTrack) for Android with a bunk calculator, and [Rack Up](https://github.com/{owner}/Rack_Up-Onchain_Hi-Lo), a multiplayer Hi-Lo game on Base Sepolia.
-
-At the moment I'm learning machine learning and data science, and trying out LLM apps and automation.
-
-**I'm looking for an internship.** If you have one, or want to build something together, write to me at [rajdipdharofficial@gmail.com](mailto:rajdipdharofficial@gmail.com).
-
-<br clear="left">
+<p align="center"><a href="scripts/ascii/">{portrait}</a><a href="mailto:{MAIL}">{pic("assets/sections/intro-{m}.svg", about, "520")}</a></p>
 
 {pic("assets/live/greeting-{m}.svg", "What time it is in Kolkata and what Rajdip is probably doing")}
 
@@ -55,7 +60,9 @@ At the moment I'm learning machine learning and data science, and trying out LLM
 <!-- filled by scripts/featured.py from the pinned repositories -->
 <!-- FEATURED:END -->
 
-Everything else is in [my repositories](https://github.com/{owner}?tab=repositories).
+{button("repositories", "All my repositories", f"https://github.com/{owner}?tab=repositories", "100%")}
+
+<a href="{SITE}explore.html">{pic("assets/sections/explore-{m}.svg", "Project World: fly around my projects in 3D. Every project is an island; drag to look around and click one to see what it is.")}</a>
 
 {title("toolbox", "Tools")}
 
@@ -69,7 +76,7 @@ Everything else is in [my repositories](https://github.com/{owner}?tab=repositor
 
 {title("play", "Play")}
 
-<a href="https://rajdipdhar2007.github.io/RajdipDhar2007/">{pic("assets/sections/arcade-{m}.svg", "Bug Hunter, a small space shooter that runs in the browser. Click to play.")}</a>
+<a href="{SITE}">{pic("assets/sections/arcade-{m}.svg", "Bug Hunter, a small space shooter that runs in the browser. Click to play.")}</a>
 
 {title("connect", "Get in touch")}
 

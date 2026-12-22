@@ -17,6 +17,24 @@ def text(s: str, x: float, y: float, size: float, fill: str, font: str = typo.ME
     return f'<path d="{f.path(s, size, x, y)[0]}" fill="{fill}"/>'
 
 
+def raised(lines: list[tuple], c: dict, uid: str = "p", depth: int = 2, step: float = .12) -> tuple[str, str]:
+    """Running text as shallow solid letters: gradient face, a band of light, lines rising in one after another.
+
+    `lines` holds (text, x, baseline, size, font); returns (svg, css)."""
+    defs = faces = ""
+    x0, x1 = min(ln[1] for ln in lines), max(ln[1] + typo.font(ln[4]).width(ln[0], ln[3]) for ln in lines)
+    y0, y1 = min(ln[2] - ln[3] for ln in lines), max(ln[2] for ln in lines)
+    for i, (s, x, y, size, f) in enumerate(lines):
+        defs += f'<path id="{uid}{i}" d="{typo.font(f).path(s, size, x, y)[0]}"/>'
+        side = "".join(f'<use href="#{uid}{i}" x="{k * .6:.1f}" y="{k * .8:.1f}" fill="{c["edge"]}" opacity="{.8 if c["dark"] else 1}"/>' for k in range(depth, 0, -1))
+        faces += f'<g class="rs" style="animation-delay:{i * step:.2f}s">{side}<use href="#{uid}{i}" fill="url(#{uid}g)"/></g>'
+    stops = "".join(f'<stop offset="{o}" stop-color="{col}"/>' for o, col in zip((0, .5, 1), c["body"]))
+    mask = "".join(f'<use href="#{uid}{i}" fill="#fff"/>' for i in range(len(lines)))
+    svg = (f'<defs>{defs}<linearGradient id="{uid}g" gradientUnits="userSpaceOnUse" x1="{x0}" y1="{y0}" x2="{x1:.0f}" y2="{y1}">{stops}</linearGradient><mask id="{uid}m">{mask}</mask></defs>{faces}'
+           f'<g mask="url(#{uid}m)"><g class="swp"><rect x="{x0 - 110}" y="{y0 - 10}" width="80" height="{y1 - y0 + 20:.0f}" fill="url(#shine)" opacity="{1 if c["dark"] else .35}"/></g></g>')
+    return svg, "@keyframes rs{from{transform:translateY(10px);opacity:.2}}.rs{animation:rs .9s cubic-bezier(.2,.8,.2,1) both}"
+
+
 # ------------------------------------------------------------------ header
 def _terrain(c: dict, horizon: float, h: float) -> str:
     """Low-poly hills in true perspective: each facet is shaded by its slope towards the light."""
