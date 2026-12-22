@@ -1,4 +1,4 @@
-"""Single source of truth for the "Terminal Noir + Electric Cyan" palette."""
+"""Palette of the ASCII portrait: saffron, white, green and navy (see poster/common.py)."""
 
 OWNER = "RajdipDhar2007"
 REPO = "RajdipDhar2007"
@@ -7,13 +7,13 @@ PROMPT = "rajdip@hitk:~$"
 MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
 
 DARK = {
-    "bg": "#0D1117", "panel": "#161B22", "line": "#30363D",
-    "text": "#E6EDF3", "muted": "#8B949E",
-    "accent": "#22D3EE", "second": "#A78BFA", "green": "#39D353",
+    "bg": "#06038D", "panel": "#06038D", "line": "#3F3CC0",
+    "text": "#FFFFFF", "muted": "#C9C8F2",
+    "accent": "#FF671F", "second": "#35B878", "green": "#35B878",
 }
 LIGHT = {
-    "bg": "#FFFFFF", "panel": "#F6F8FA", "line": "#D0D7DE",
-    "text": "#1F2328", "muted": "#59636E",
-    "accent": "#0969DA", "second": "#8250DF", "green": "#1A7F37",
+    "bg": "#FFFFFF", "panel": "#FFFFFF", "line": "#C4C3E6",
+    "text": "#06038D", "muted": "#4A4886",
+    "accent": "#FF671F", "second": "#046A38", "green": "#046A38",
 }
 THEMES = {"dark": DARK, "light": LIGHT}

@@ -18,96 +18,73 @@ def pic(path: str, alt: str, width: str = "100%", extra: str = "", dark: bool = 
             f'<img alt="{alt}" src="{path.format(m="light")}" width="{width}" {extra}></picture>')
 
 
-_n = [0]
-
-
 def title(slug: str, alt: str) -> str:
-    _n[0] += 1
-    div = "divider" if _n[0] % 2 else "divider2"
-    return (f'<p align="center">{pic("assets/sections/" + div + "-{m}.svg", "")}</p>\n'
-            f'<p align="center">{pic("assets/titles/" + slug + "-{m}.svg", alt)}</p>\n')
+    return f'<h3>{pic("assets/titles/" + slug + "-{m}.svg", alt)}</h3>'
 
 
-def card(key: str, name: str, band_url: str, repo_url: str) -> str:
-    """Project card (links to the repo) with an attached action band (download, live demo or the repo)."""
-    top = pic("assets/projects/" + key + "-{m}.svg", name + " project card", "100%", 'align="top"')
-    band = pic("assets/projects/" + key + "-band-{m}.svg", "Action button for " + name, "100%", 'align="top"')
-    return (f'<td width="50%" align="center" valign="top">\n'
-            f'<a href="{repo_url}">{top}</a><br>\n'
-            f'<a href="{band_url}">{band}</a>\n</td>')
+def card(p: dict, wide: bool = False) -> str:
+    """Table cell: the project card (links to the repo) and plain text links under it."""
+    img = pic("assets/projects/" + p["key"] + "-{m}.svg", (p["name"] + ": " + p["desc"]).replace('"', "&quot;"))
+    links = ([f'<a href="{p["link"][0]}">{p["link"][1]}</a>'] if p["link"] else []) + [f'<a href="{p["url"]}">Source code</a>']
+    return f'<td {"colspan=" + chr(34) + "2" + chr(34) if wide else "width=" + chr(34) + "50%" + chr(34)} valign="top">\n<a href="{p["url"]}">{img}</a><br>\n{" &nbsp;/&nbsp; ".join(links)}\n</td>'
 
 
 def main() -> None:
     owner = REPO.split("/")[0]
-    out = f'''<div align="center">
-{pic("assets/banners/header-{m}.svg", "Rajdip Dhar: hand-drawn signature, animated aurora banner")}
-</div>
+    portrait = pic("assets/ascii/portrait-{m}.svg", "Portrait of Rajdip Dhar drawn in text characters", "400", 'align="left"')
+    portrait = portrait.replace('src="assets/ascii/portrait-light.svg"', 'src="assets/ascii/portrait.gif"')
+    out = f'''{pic("assets/banners/header-{m}.svg", "Rajdip Dhar, computer science student in Kolkata")}
 
-<a href="scripts/ascii/">{pic("assets/ascii/portrait-{m}.svg", "Animated ASCII portrait of Rajdip Dhar", "420", 'align="left" hspace="10"').replace('src="assets/ascii/portrait-light.svg"', 'src="assets/ascii/portrait.gif"')}</a>
+<a href="scripts/ascii/">{portrait}</a>
 
-{pic("assets/hero/hello-{m}.svg", "Hi, I'm Rajdip", "360")}<br>
-{pic("assets/hero/roles-{m}.svg", "I build full-stack web apps, Android apps, games from scratch, Web3 experiments, AI and automation", "360")}<br>
-{pic("assets/hero/chips-{m}.svg", "B.Tech CSE at HITK, Kolkata IST, batch 2026 to 2030, open to internships", "360")}
+Hi, I'm Rajdip. I'm doing my B.Tech in Computer Science at **Heritage Institute of Technology, Kolkata** (2026 to 2030).
 
-{pic("assets/hero/welcome-{m}.svg", "Welcome to my space", "360")}<br>
-<a href="https://github.com/{owner}">{pic("assets/hero/btn-follow-{m}.svg", "Follow me on GitHub", "172")}</a><a href="https://github.com/{owner}?tab=repositories">{pic("assets/hero/btn-work-{m}.svg", "See my work", "172")}</a>
+I build web apps, Android apps and games. One of them is [UltimateCraft](https://github.com/{owner}/UltimateCraft), a voxel survival game written from scratch in C and OpenGL. I've also made an [attendance tracker](https://github.com/{owner}/AttendTrack) for Android with a bunk calculator, and [Rack Up](https://github.com/{owner}/Rack_Up-Onchain_Hi-Lo), a multiplayer Hi-Lo game on Base Sepolia.
+
+At the moment I'm learning machine learning and data science, and trying out LLM apps and automation.
+
+**I'm looking for an internship.** If you have one, or want to build something together, write to me at [rajdipdharofficial@gmail.com](mailto:rajdipdharofficial@gmail.com).
 
 <br clear="left">
 
-<p align="center">{pic("assets/sections/ticker-{m}.svg", "Full-stack, Android, game dev, Web3, AI / LLM, automation")}</p>
+{pic("assets/live/greeting-{m}.svg", "What time it is in Kolkata and what Rajdip is probably doing")}
 
-{title("about", "About me")}
-<p align="center">{pic("assets/sections/about-{m}.svg", "B.Tech CSE at HITK, full-stack, Android, game dev and Web3, exploring AI and automation, looking for internships")}</p>
-<!-- TODO_RAJDIP: clubs, hackathons and achievements can become a new card or a short list here. -->
+{title("work", "Projects")}
 
-{title("toolbox", "Toolbox")}
-<p align="center">{pic("assets/sections/toolbox-{m}.svg", "Toolbox: Python, TypeScript, JavaScript, Kotlin, C, HTML, React, Vite, Android Studio, OpenGL, Git, GitHub; learning Django, Solidity, Jupyter, ML, data science, LLM apps and automation")}</p>
-<!-- TODO_RAJDIP: review the toolbox tiles (poster.work.ROWS); they only list what the public repos show. -->
-
-<p align="center">{pic("assets/sections/ticker2-{m}.svg", "Build, ship, learn, repeat")}</p>
-
-{title("work", "Featured work")}
 <!-- FEATURED:START -->
 <!-- filled by scripts/featured.py from the pinned repositories -->
 <!-- FEATURED:END -->
 
-<p align="center"><a href="https://github.com/{owner}?tab=repositories">{pic("assets/sections/more-{m}.svg", "More from my repositories")}</a></p>
-<p align="center">
-<!-- MORE:START -->
-<!-- filled by scripts/featured.py -->
-<!-- MORE:END -->
+Everything else is in [my repositories](https://github.com/{owner}?tab=repositories).
+
+{title("toolbox", "Tools")}
+
+{pic("assets/sections/toolbox-{m}.svg", "Languages: Python, TypeScript, JavaScript, Kotlin, C, HTML. Build with: React, Vite, Android, OpenGL, Git, GitHub. Learning: Django, Solidity, Jupyter, machine learning, data science, LLM apps, automation")}
+
+{title("stats", "On GitHub")}
+
+{pic("assets/stats/dashboard-{m}.svg", "GitHub stats: commits, pull requests, stars, followers, languages and contribution streak")}
+
+{pic("assets/3d/contribution-{m}.svg", "3D chart of contributions over the last 36 weeks")}
+
+{title("play", "Play")}
+
+<a href="https://rajdipdhar2007.github.io/RajdipDhar2007/">{pic("assets/sections/arcade-{m}.svg", "Bug Hunter, a small space shooter that runs in the browser. Click to play.")}</a>
+
+{title("connect", "Get in touch")}
+
+<p>
+<a href="mailto:rajdipdharofficial@gmail.com">{pic("assets/contact/email-{m}.svg", "Email Rajdip", "32%")}</a>
+<a href="https://www.linkedin.com/in/rajdip-dhar">{pic("assets/contact/linkedin-{m}.svg", "Rajdip on LinkedIn", "32%")}</a>
+<a href="https://github.com/{owner}">{pic("assets/contact/github-{m}.svg", "Rajdip on GitHub", "32%")}</a>
 </p>
 
-{title("stats", "By the numbers")}
-<p align="center">{pic("assets/stats/dashboard-{m}.svg", "GitHub stats: commits, pull requests, stars, followers, top languages and contribution streak")}</p>
-
-{title("city", "Contribution city")}
-<p align="center">{pic("assets/3d/contribution-{m}.svg", "3D contribution chart for the last 36 weeks", "100%")}</p>
-
-{title("activity", "Live activity")}
-<p align="center">{pic("assets/live/greeting-{m}.svg", "Time-of-day greeting")}</p>
-
-{title("play", "Play a game")}
-<p align="center"><a href="https://rajdipdhar2007.github.io/RajdipDhar2007/">{pic("assets/sections/arcade-{m}.svg", "Bug Hunter, a playable arcade shooter. Click to play.")}</a></p>
-
-{title("connect", "Let's connect")}
-<p align="center">
-<a href="mailto:rajdipdharofficial@gmail.com">{pic("assets/contact/email-{m}.svg", "Email Rajdip", "250")}</a>
-<a href="https://github.com/{owner}">{pic("assets/contact/github-{m}.svg", "Rajdip on GitHub", "250")}</a>
-<a href="https://www.linkedin.com/in/rajdip-dhar">{pic("assets/contact/linkedin-{m}.svg", "Rajdip on LinkedIn", "250")}</a>
-<!-- TODO_RAJDIP: add portfolio, LeetCode / Codeforces and X pills (see contact_pill() in scripts/poster/hero.py) -->
-</p>
-
-<p align="center"><a href="https://github.com/{REPO}">{pic("assets/sections/star-{m}.svg", "Enjoyed the tour? Star this repo")}</a></p>
-
-<div align="center">
-{pic("assets/banners/footer-{m}.svg", "Thanks for stopping by")}
-</div>
+{pic("assets/banners/footer-{m}.svg", "")}
 '''
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from bust import carry, carry_blocks
     old = README.read_text(encoding="utf-8") if README.exists() else ""
-    README.write_text(carry_blocks(old, carry(old, out)), encoding="utf-8")
+    README.write_text(carry_blocks(old, carry(old, out)), encoding="utf-8", newline="\n")
     print("README.md written")
 
 

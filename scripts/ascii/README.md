@@ -1,6 +1,6 @@
 # ASCII portrait pipeline
 
-Builds the animated terminal portrait in the profile README:
+Builds the animated text portrait in the profile README:
 `assets/ascii/portrait-dark.svg`, `portrait-light.svg` and the `portrait.gif` fallback.
 
 ```bash
@@ -29,10 +29,10 @@ python scripts/ascii/build_svg.py         # the whole pipeline, one command
 
 | Time | Phase |
 |---|---|
-| 0.0-0.8 s | boot: the command is typed, progress bar fills |
+| 0.0-0.8 s | empty frame |
 | 0.8-2.6 s | scan line sweeps down; each row resolves from 3 scrambled versions |
-| 2.6-3.0 s | cyan/violet glitch copies flash twice, then sharp; `identity verified` |
-| 3.0-11.6 s | idle: light sweeps across the glyphs, glitch bands, hex rain, ~48 shimmering glyphs, blinking cursor, faint scans |
+| 2.6-3.0 s | saffron/green glitch copies flash twice, then sharp |
+| 3.0-11.6 s | idle: light sweeps across the glyphs, glitch bands, ~48 shimmering glyphs, faint scans |
 | 11.6-12 s | glitch-out, loop |
 
 `prefers-reduced-motion: reduce` freezes the final frame. SVG budget: < 500 KB (the build fails otherwise).

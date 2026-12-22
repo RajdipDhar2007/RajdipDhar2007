@@ -1,10 +1,9 @@
-"""Featured work + "more repositories", driven by what is pinned on the GitHub profile.
+"""Featured projects, driven by what is pinned on the GitHub profile.
 
     python scripts/featured.py     # needs GITHUB_TOKEN / GH_TOKEN (or `gh auth login` locally)
 
-Pin or unpin repositories on the profile and the next run (hourly in Actions) rebuilds the project
-cards, their download / open buttons and the "more from my repositories" pills, and rewrites the
-FEATURED and MORE blocks of README.md.
+Pin or unpin repositories on the profile and the next run (hourly in Actions) redraws the project
+cards and rewrites the FEATURED block of README.md.
 """
 from __future__ import annotations
 import os
@@ -20,18 +19,16 @@ from cards import gql, OWNER  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
-PROFILE_REPO = OWNER
 ICONS = {"python": "python", "typescript": "typescript", "javascript": "javascript", "kotlin": "kotlin", "c": "c", "html": "html",
          "jupyter notebook": "jupyter", "solidity": "solidity", "css": "html", "vue": "vite"}
 CURATED_ART = {"ultimatecraft": "ultimatecraft", "loci": "loci", "attendtrack": "attendtrack", "meridian": "meridian",
                "periodictable": "periodic", "rackuponchainhilo": "rack", "taskflow": "tasks"}
 ART_BY_LANG = {"c": "ultimatecraft", "c++": "ultimatecraft", "kotlin": "attendtrack", "java": "attendtrack", "swift": "attendtrack",
                "typescript": "loci", "solidity": "chain", "python": "terminal", "javascript": "terminal", "html": "terminal", "css": "terminal"}
-GLYPHS = ["task", "sigma", "game", "atom"]
 
 QUERY = """query($l:String!){user(login:$l){
   pinnedItems(first:6,types:REPOSITORY){nodes{... on Repository{...F}}}
-  repositories(first:30,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{...F}}}}
+  }}
 fragment F on Repository{name description homepageUrl url isArchived
   primaryLanguage{name} languages(first:3,orderBy:{field:SIZE,direction:DESC}){nodes{name}}
   latestRelease{releaseAssets(first:20){nodes{name downloadUrl}}}}"""
@@ -42,20 +39,15 @@ def pretty(name: str) -> str:
     return " ".join(words[:2]) if len(" ".join(words)) > 16 else " ".join(words)
 
 
-def pill_name(name: str) -> str:
-    full = " ".join(re.sub(r"[_-]+", " ", name).split())
-    return full if len(full) <= 26 else full[:25].rstrip() + "..."
-
-
 def pick_asset(assets: list[dict]) -> tuple[str, str] | None:
-    """Best installable release asset as (url, sub-label), or None."""
+    """Best installable release asset as (url, link text), or None."""
     def rank(a):
         n = a["name"].lower()
-        order = [(n.endswith(".apk"), 0, "ANDROID  ·  APK INSTALLER"), (n.endswith(".msi"), 1, "WINDOWS  ·  INSTALLER"),
-                 (n.endswith(".exe") and "setup" in n, 1, "WINDOWS  ·  INSTALLER"), (n.endswith(".exe"), 2, "WINDOWS  ·  EXE"),
-                 (n.endswith(".zip") and ("win" in n), 3, "WINDOWS  ·  ZIP BUILD"), (n.endswith(".dmg"), 4, "MACOS  ·  DMG"),
-                 (n.endswith(".zip"), 5, "ZIP  ·  BUILD"), (n.endswith(".appimage"), 6, "LINUX  ·  APPIMAGE"),
-                 (n.endswith((".tar.gz", ".tgz")), 7, "LINUX  ·  TAR.GZ")]
+        order = [(n.endswith(".apk"), 0, "Download for Android"), (n.endswith(".msi"), 1, "Download for Windows"),
+                 (n.endswith(".exe") and "setup" in n, 1, "Download for Windows"), (n.endswith(".exe"), 2, "Download for Windows"),
+                 (n.endswith(".zip") and ("win" in n), 3, "Download for Windows"), (n.endswith(".dmg"), 4, "Download for macOS"),
+                 (n.endswith(".zip"), 5, "Download the build"), (n.endswith(".appimage"), 6, "Download for Linux"),
+                 (n.endswith((".tar.gz", ".tgz")), 7, "Download for Linux")]
         for ok, r, label in order:
             if ok:
                 return r, label
@@ -74,38 +66,24 @@ def project(node: dict, idx: int) -> dict:
     art = CURATED_ART.get(key) or ("chain" if "solidity" in [l.lower() for l in langs] else None) or ART_BY_LANG.get(prim) or ["terminal", "chain", "loci", "meridian"][idx % 4]
     desc = (node["description"] or "No description yet.").strip()
     desc = re.sub(r"\s+", " ", desc)
+    desc = re.sub(rf"^{re.escape(node['name'])}\s*[-:\u2014]\s*", "", desc)      # the card already shows the name
+    desc = re.sub(r"\s*A RAJDIP DHAR project\b.*$", "", desc, flags=re.I) or desc           # sign-off, not a description
+    desc = desc[:1].upper() + desc[1:]
     if len(desc) > 150:
         desc = desc[:147].rsplit(" ", 1)[0] + "..."
     got = pick_asset((node.get("latestRelease") or {}).get("releaseAssets", {}).get("nodes", []))
     home = node.get("homepageUrl") or ""
-    if got:
-        band = dict(kind="download", sub=got[1], url=got[0])
-    elif home and "/releases" not in home:
-        band = dict(kind="live", sub="WEBSITE  ·  LIVE", url=home)
-    else:
-        band = dict(kind="repo", sub="SOURCE  ·  README  ·  STARS", url=node["url"])
-    return dict(key=key, art=art, name=pretty(node["name"]), repo=node["name"], url=node["url"], icon=icon, chips=langs[:3] or ["Code"], desc=desc, band=band)
+    link = got if got else (home, "Open the live site") if home and "/releases" not in home else None
+    return dict(key=key, art=art, name=pretty(node["name"]), repo=node["name"], url=node["url"], icon=icon, chips=langs[:3] or ["Code"], desc=desc, link=link)
 
 
 def build_featured(projects: list[dict]) -> str:
-    sys.path.insert(0, str(Path(__file__).parent / "poster"))
+    """Two cards per row; with an odd number of pins the first one gets a full-width row, so no cell is left empty."""
     from poster.readme import card
-    cells = [card(p["key"], p["name"], p["band"]["url"], p["url"]) for p in projects]
-    rows = []
-    for i in range(0, len(cells), 2):
-        pair = cells[i:i + 2] + ['<td width="50%"></td>'] * (2 - len(cells[i:i + 2]))
-        rows.append("<tr>\n" + "\n".join(pair) + "\n</tr>")
-    return "<table>\n" + "\n".join(rows) + "\n</table>"
-
-
-def build_more(others: list[dict]) -> str:
-    from poster.readme import pic
-    items = [(o["name"], o["url"]) for o in others]
-    out = []
-    for k, (alt, url) in enumerate(items):
-        img = pic("assets/sections/more-" + str(k) + "-{m}.svg", alt, "", 'align="top"').replace(' width=""', "")
-        out.append(f'<a href="{url}">{img}</a>')
-    return "\n".join(out)
+    lead = projects[:len(projects) % 2]
+    rest = projects[len(lead):]
+    rows = [[card(p, wide=True)] for p in lead] + [[card(a), card(b)] for a, b in zip(rest[::2], rest[1::2])]
+    return "<table>\n" + "\n".join("<tr>\n" + "\n".join(r) + "\n</tr>" for r in rows) + "\n</table>"
 
 
 def replace_block(text: str, name: str, content: str) -> str:
@@ -119,27 +97,20 @@ def main() -> None:
     login = os.environ.get("GITHUB_REPOSITORY_OWNER", OWNER)
     u = gql(QUERY, l=login)["user"]
     pinned = [n for n in u["pinnedItems"]["nodes"] if n]
-    pinned_names = {n["name"] for n in pinned}
     projects = [project(n, i) for i, n in enumerate(pinned)]
-    others = [n for n in u["repositories"]["nodes"] if n["name"] not in pinned_names and n["name"] != PROFILE_REPO and not n["isArchived"]][:4]
-    print("pinned:", [p["repo"] for p in projects], "| more:", [o["name"] for o in others])
+    print("pinned:", [p["repo"] for p in projects])
 
     keep = set()
     for i, p in enumerate(projects):
         for m in MODES:
-            write(OUT / "projects" / f"{p['key']}-{m}.svg", work.project_card(p, m, i))
-            write(OUT / "projects" / f"{p['key']}-band-{m}.svg", work.action_band(p, m, i))
-            keep |= {f"{p['key']}-{m}.svg", f"{p['key']}-band-{m}.svg"}
+            write(OUT / "projects" / f"{p['key']}-{m}.svg", work.project_card(p, m, wide=i < len(projects) % 2))
+            keep.add(f"{p['key']}-{m}.svg")
     for f in (OUT / "projects").glob("*.svg"):
         if f.name not in keep:
             f.unlink()
-    for k in range(8):                                             # no pills any more; drop stale ones
-        for m in MODES:
-            (OUT / "sections" / f"more-{k}-{m}.svg").unlink(missing_ok=True)
 
     text = README.read_text(encoding="utf-8")
     text = replace_block(text, "FEATURED", build_featured(projects))
-    text = replace_block(text, "MORE", "")   # the heading stays; the repo pills are gone
     README.write_text(text, encoding="utf-8", newline="\n")
 
 

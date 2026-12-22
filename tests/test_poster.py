@@ -9,8 +9,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import cards  # noqa: E402
+import featured  # noqa: E402
 import greeting  # noqa: E402
-from poster import art, hero, work  # noqa: E402
+from poster import arcade, hero, lettering, work  # noqa: E402
 
 SVG_BUDGET_KB = 500
 TOTAL_BUDGET_MB = 3.5
@@ -25,34 +26,40 @@ def _ok(svg: str):
 
 @pytest.mark.parametrize("mode", ["dark", "light"])
 def test_generated_svgs_are_valid(mode):
-    _ok(art.header(mode))
-    _ok(art.footer(mode))
-    _ok(hero.hero_hello(mode))
-    _ok(hero.hero_roles(mode))
-    _ok(hero.hero_chips(mode))
-    _ok(hero.hero_welcome(mode))
-    _ok(hero.ticker(mode))
-    _ok(hero.about(mode))
-    _ok(hero.section_title("01", "ABOUT ME", mode))
-    _ok(hero.contact_pill("Email", "x@y.z", "gmail", mode))
-    _ok(hero.button("Follow me", "follow", mode, True))
-    _ok(hero.star_cta(mode))
-    _ok(hero.arcade_card(mode))
+    _ok(hero.header(mode))
+    _ok(hero.footer(mode))
+    _ok(hero.section_title("PROJECTS", mode))
+    _ok(hero.contact_button("Email", "x@y.z", "gmail", mode))
+    _ok(arcade.arcade_card(mode))
     _ok(work.toolbox(mode))
-    for i, p in enumerate(work.PROJECTS):
-        _ok(work.project_card(p, mode, i))
+    for art in work.ART:
+        for wide in (False, True):
+            _ok(work.project_card(dict(key="x", name="Sample & Co", desc="A <short> description.", chips=["C"], art=art), mode, wide))
     _ok(cards.dashboard_svg(mode, {"commits": 1, "prs": 2, "stars": 3, "followers": 4}, [("C", 10), ("Python", 5)], {"total": 9, "current": 2, "longest": 3}))
     for scene in hero.SCENES:
         _ok(greeting_svg(mode, scene))
 
 
 def greeting_svg(mode, scene):
-    return hero.greeting_svg(mode, "Night in Kolkata", "Last auto-updated: now", scene)
+    return hero.greeting_svg(mode, "Night in Kolkata", "updated now", scene)
 
 
 def test_text_is_outlined_not_font_dependent():
-    svg = art.header("dark")
+    svg = hero.header("dark")
     assert "<text" not in svg                             # stylish fonts are converted to paths
+
+
+def test_lettering_covers_the_characters_used():
+    for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.-'&":
+        assert ch in lettering.GLYPHS
+    svg, w = lettering.letters("RAJDIP", 0, 0, 60, "#fff")
+    assert w == pytest.approx(lettering.width("RAJDIP", 60)) and w > 0
+
+
+def test_descriptions_are_cleaned():
+    node = dict(name="Demo", description="Demo - a small thing. A RAJDIP DHAR project. Star it!", homepageUrl="", url="u",
+                primaryLanguage=None, languages={"nodes": []}, latestRelease=None)
+    assert featured.project(node, 0)["desc"] == "A small thing."
 
 
 def test_committed_assets_fit_the_budget():
@@ -70,7 +77,7 @@ def test_readme_references_existing_files():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     for ref in re.findall(r'(?:src|srcset|href)="(?!https?:|mailto:|#)([^"]+)"', text):
         assert (ROOT / ref.split("?")[0]).exists(), f"README references missing file {ref}"
-    assert text.count("<picture>") >= 20
+    assert text.count("<picture>") >= 15
 
 
 def test_game_page_is_self_contained():
@@ -110,4 +117,4 @@ def test_greeting_weekend_scenes(day, scene):
 
 
 def test_stamp_is_ist():
-    assert greeting.stamp(dt.datetime(2026, 1, 1, 0, 0, tzinfo=dt.timezone.utc)) == "Last auto-updated: 2026-01-01 05:30 IST"
+    assert greeting.stamp(dt.datetime(2026, 1, 1, 0, 0, tzinfo=dt.timezone.utc)) == "updated 2026-01-01 05:30 IST"

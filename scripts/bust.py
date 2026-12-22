@@ -13,8 +13,8 @@ import time
 from pathlib import Path
 
 README = Path(__file__).resolve().parents[1] / "README.md"
-GROUPS = {"live": ("assets/live/",), "stats": ("assets/stats/",), "3d": ("assets/3d/",), "featured": ("assets/projects/", "assets/sections/more-")}
-_REF = re.compile(r"(assets/(?:live|stats|3d|projects)/[\w.-]+?\.svg|assets/sections/more-[\w.-]+?\.svg)(\?v=\d+)?")
+GROUPS = {"live": ("assets/live/",), "stats": ("assets/stats/",), "3d": ("assets/3d/",), "featured": ("assets/projects/",)}
+_REF = re.compile(r"(assets/(?:live|stats|3d|projects)/[\w.-]+?\.svg)(\?v=\d+)?")
 
 
 def bump(text: str, group: str, version: int) -> str:
@@ -28,8 +28,8 @@ def carry(old: str, new: str) -> str:
 
 
 def carry_blocks(old: str, new: str) -> str:
-    """Keep the workflow-managed FEATURED / MORE blocks of the old README when it is regenerated."""
-    for name in ("FEATURED", "MORE"):
+    """Keep the workflow-managed FEATURED block of the old README when it is regenerated."""
+    for name in ("FEATURED",):
         pat = re.compile(rf"(<!-- {name}:START -->\n)(.*?)(\n<!-- {name}:END -->)", re.S)
         o, n = pat.search(old), pat.search(new)
         if o and n:

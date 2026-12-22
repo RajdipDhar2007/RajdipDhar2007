@@ -11,11 +11,14 @@ from svgkit import esc  # noqa: E402,F401
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets"
 
+# The four colours of the profile. Everything else below is a tint of one of them.
+SAFFRON, WHITE, GREEN, NAVY = "#FF671F", "#FFFFFF", "#046A38", "#06038D"
+
+# page: GitHub's own background; card / line: panel fill and hairlines; ink / muted: text;
+# leaf: the green for thin strokes and text (India green itself is too dark to read on navy)
 PAL = {
-    "dark": dict(page="#0D1117", base="#0B1220", base2="#111B33", card="#131B2B", line="#263247", ink="#E6EDF3", muted="#8B98AD",
-                 accent="#22D3EE", second="#A78BFA", pink="#F472B6", green="#39D353", glow=0.55, blend="screen"),
-    "light": dict(page="#FFFFFF", base="#F4F7FC", base2="#E8EEFB", card="#FFFFFF", line="#D5DCEA", ink="#1F2328", muted="#59636E",
-                  accent="#0969DA", second="#8250DF", pink="#D6336C", green="#1A7F37", glow=0.35, blend="multiply"),
+    "dark": dict(page="#0D1117", card=NAVY, line="#3F3CC0", ink=WHITE, muted="#C9C8F2", saffron=SAFFRON, leaf="#35B878", green=GREEN, navy=NAVY),
+    "light": dict(page=WHITE, card=WHITE, line="#C4C3E6", ink=NAVY, muted="#4A4886", saffron=SAFFRON, leaf=GREEN, green=GREEN, navy=NAVY),
 }
 MODES = ("dark", "light")
 REDUCE = "@media (prefers-reduced-motion: reduce){*{animation:none!important}}"
@@ -60,6 +63,23 @@ def doc(w: int, h: int, body: str, css: str = "", defs: str = "", label: str = "
 def lin_grad(gid: str, stops: list[tuple[float, str]], x1=0, y1=0, x2=1, y2=0, extra="") -> str:
     s = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops)
     return f'<linearGradient id="{gid}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" {extra}>{s}</linearGradient>'
+
+
+def cham(x: float, y: float, w: float, h: float, cut: float = 18) -> str:
+    """Panel outline: a rectangle with its top-right and bottom-left corners clipped."""
+    return f"M{x} {y} H{x + w - cut} L{x + w} {y + cut} V{y + h} H{x + cut} L{x} {y + h - cut}Z"
+
+
+def wheel(cx: float, cy: float, r: float, color: str, sw: float = 1.0, lit: int = 24, off: str = "") -> str:
+    """24-spoke wheel. Spokes are tapered; with `lit` < 24 the remaining ones use the `off` colour (a 24-step gauge)."""
+    out = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{off or color}" stroke-width="{r * .055 * sw:.2f}"/>'
+    for k in range(24):
+        col = color if k < lit else off
+        a = f'rotate({k * 15} {cx} {cy})'
+        b = r * .022 * sw
+        out += (f'<path d="M{cx} {cy - r * .16:.2f} L{cx + b:.2f} {cy - r * .5:.2f} L{cx} {cy - r * .95:.2f} L{cx - b:.2f} {cy - r * .5:.2f}Z" fill="{col}" transform="{a}"/>'
+                f'<circle cx="{cx}" cy="{cy - r * .94:.2f}" r="{r * .024 * sw:.2f}" fill="{col}" transform="rotate({k * 15 + 7.5} {cx} {cy})"/>')
+    return out + f'<circle cx="{cx}" cy="{cy}" r="{r * .13:.2f}" fill="{color}"/>'
 
 
 def write(path: Path, text: str) -> None:
