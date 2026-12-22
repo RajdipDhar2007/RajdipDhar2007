@@ -15,9 +15,10 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from poster.common import PAL, MODES, OUT, cham, doc, typo, wheel, write  # noqa: E402
+from poster.common import PAL, MODES, OUT, doc, typo, write  # noqa: E402
 from poster.hero import W, text  # noqa: E402
-from poster.lettering import letters, width  # noqa: E402
+from poster.solid import bar, slab, wheel3d  # noqa: E402
+from poster.lettering import solid, width  # noqa: E402
 
 OWNER = "RajdipDhar2007"
 EXCLUDE_LANGS = {"Jupyter Notebook"}  # notebook output dwarfs real code
@@ -95,43 +96,46 @@ MILESTONES = [7, 14, 30, 50, 100, 200, 300, 365, 500, 750, 1000, 2000]
 
 
 def dashboard_svg(mode: str, stats: dict, langs: list[tuple[str, int]], streak: dict) -> str:
-    """One panel: four totals, language shares as bars, and the streak on a 24-step wheel gauge."""
-    c, H = PAL[mode], 404
-    css = "@keyframes gr{from{transform:scaleX(0)}}.gr{transform-box:fill-box;transform-origin:left;animation:gr 1.1s cubic-bezier(.2,.8,.2,1) both}"
-    body = (f'<path d="{cham(1, 1, W - 2, H - 2, 24)}" fill="{c["card"]}" stroke="{c["line"]}" stroke-width="1.5"/>'
-            f'<path d="M28 128 H{W - 28} M{W / 2 + 20} 152 V{H - 28}" stroke="{c["line"]}" stroke-width="1.5"/>')
+    """Four total tiles, language shares as solid bars, and the streak on a solid 24-spoke gauge."""
+    c, H = PAL[mode], 448
+    css = "@keyframes gr{from{transform:scaleX(.02)}}.gr{transform-box:fill-box;transform-origin:left;animation:gr 1.8s cubic-bezier(.2,.8,.2,1) both}"
+    css += "@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}.fl{animation:fl 8s ease-in-out infinite}"
+    body = ""
 
-    def number(v, x, y, h, col, room):
+    def number(v, x, y, h, room, uid, depth=5):
         s = f"{v:,}"
-        h = min(h, h * room / width(s, h, .17, .14))
-        return letters(s, x, y, h, col, .17, .14)[0]
+        h = min(h, h * room / width(s, h, .18, .15))
+        return solid(s, x, y, h, c, depth, .18, .15, uid=uid)[0]
 
     # totals
     tiles = [("commits", "commits this year"), ("prs", "pull requests"), ("stars", "stars"), ("followers", "followers")]
     for i, (key, label) in enumerate(tiles):
-        x = 28 + i * 205
-        body += number(stats[key], x, 32, 38, c["ink"], 170) + text(label, x, 100, 15, c["muted"])
+        x = i * 217
+        body += (f'<g class="fl" style="animation-delay:-{i * 2}s">{slab(x, 6, 209, 118, c, 10, 20, uid=f"s{i}")}{number(stats[key], x + 24, 30, 34, 150, f"n{i}")}'
+                 f'{text(label, x + 24, 94, 14, c["muted"])}</g>')
 
     # languages (share of code in public repositories)
     top, total = langs[:5], sum(v for _, v in langs) or 1
     peak = max((v for _, v in top), default=1) or 1
-    body += text("Languages, by share of code", 28, 174, 16, c["ink"], typo.HEAD)
+    body += slab(0, 140, 426, 304, c, 11, 22, uid="sl") + text("Languages, by share of code", 26, 178, 16, c["ink"], typo.HEAD)
     for i, (name, v) in enumerate(top):
-        y, bar = 204 + i * 36, max(3, 200 * v / peak)
-        body += (text(name, 28, y + 12, 15, c["ink"]) + f'<path d="M136 {y + 7} h200" stroke="{c["line"]}" stroke-width="1.5"/>'
-                 f'<rect class="gr" x="136" y="{y}" width="{bar:.1f}" height="14" fill="{c["saffron"]}" style="animation-delay:{i * .08:.2f}s"/>'
-                 + text(f"{100 * v / total:.1f}%", W / 2 - 8, y + 12, 14, c["muted"], anchor="end"))
+        y, ln = 208 + i * 43, max(4, 190 * v / peak)
+        body += (text(name, 26, y + 13, 14.5, c["ink"]) + f'<rect x="128" y="{y + 12}" width="204" height="4" rx="2" fill="{c["line"]}"/>'
+                 f'<g class="gr" style="animation-delay:{i * .12:.2f}s">{bar(128, y, ln, 16, c["saffron"], f"b{i}")}</g>'
+                 + text(f"{100 * v / total:.1f}%", 398, y + 13, 13.5, c["muted"], anchor="end"))
 
     # streak
-    cur, x = streak["current"], W / 2 + 48
+    cur, x = streak["current"], 434
     nxt = next((m for m in MILESTONES if m > cur), cur + 1)
     lit = max(1, round(24 * cur / nxt)) if cur else 0
-    body += text("Contribution streak", x, 174, 16, c["ink"], typo.HEAD) + wheel(x + 78, 278, 76, c["leaf"], 1.7, lit, c["line"])
-    x += 186
+    gauge, wcss = wheel3d(x + 112, 318, 82, c, 18, 30, 16, 0, lit, spoke=c["leaf"])
+    body += slab(x, 140, 426, 304, c, 11, 22, uid="sr") + text("Contribution streak", x + 26, 178, 16, c["ink"], typo.HEAD) + f'<g class="fl">{gauge}</g>'
+    css += wcss
+    x += 226
     rows = [(cur, "days in a row now"), (streak["longest"], "days, longest run"), (streak["total"], "contributions in total")]
     for i, (v, label) in enumerate(rows):
-        y = 198 + i * 62
-        body += number(v, x, y, 24, c["ink"], 150) + text(label, x, y + 42, 13.5, c["muted"])
+        y = 212 + i * 72
+        body += number(v, x, y, 25, 150, f"r{i}", 4) + text(label, x, y + 47, 13, c["muted"])
     label = (f'GitHub: {stats["commits"]} commits this year, {stats["prs"]} pull requests, {stats["stars"]} stars, {stats["followers"]} followers; '
              f'current streak {cur} days, longest {streak["longest"]}, {streak["total"]} contributions in total')
     return doc(W, H, body, css, "", label)

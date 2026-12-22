@@ -14,13 +14,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from poster.common import PAL, MODES, OUT, doc, write  # noqa: E402
 from poster.hero import text  # noqa: E402
-from poster.lettering import letters  # noqa: E402
+from poster.lettering import solid  # noqa: E402
 from cards import gql, OWNER  # noqa: E402
 
 WEEKS = 36
 LEVELS = {
-    "dark": ["#23264A", "#046A38", "#35B878", "#FF671F", "#FFFFFF"],
-    "light": ["#E3E3F2", "#FFC29F", "#FF671F", "#046A38", "#06038D"],
+    "dark": ["#222B45", "#4B5A9C", "#69AD92", "#E0A27C", "#EFE3D4"],
+    "light": ["#E4E8F3", "#F2D3BC", "#E0A07A", "#6FAE94", "#6473B8"],
 }
 
 
@@ -67,7 +67,7 @@ def city_svg(mode: str, grid: list[list[int]]) -> str:
     def hgt(v):
         return 3 + 92 * math.sqrt(min(v, vmax) / vmax) if v else 2
 
-    css = ("@keyframes up{from{transform:scaleY(.04)}}.bar{transform-box:fill-box;transform-origin:50% 100%;animation:up 1.2s cubic-bezier(.3,.8,.2,1) both}"
+    css = ("@keyframes up{from{transform:scaleY(.04)}}.bar{transform-box:fill-box;transform-origin:50% 100%;animation:up 2s cubic-bezier(.3,.8,.2,1) both}"
            "@keyframes gl{0%,100%{opacity:0}50%{opacity:.4}}.gl{animation:gl 4s ease-in-out infinite}")
     body = ""
     # bars, back (far weekday) to front
@@ -89,9 +89,9 @@ def city_svg(mode: str, grid: list[list[int]]) -> str:
         right = poly((p10[0], p10[1] - h), (p11[0], p11[1] - h), p11, p10)
         delay = i * .02 + j * .02
         glow = f'<polygon class="gl" points="{top}" fill="#fff" style="animation-delay:{(i * .09 + j * .05) % 3.2:.2f}s"/>' if lvl(v) >= 4 else ""
-        body += (f'<g class="bar" style="animation-delay:{delay:.2f}s"><polygon points="{front}" fill="{_shade(base, .62)}"/><polygon points="{right}" fill="{_shade(base, .42)}"/>'
+        body += (f'<g class="bar" style="animation-delay:{delay:.2f}s"><polygon points="{front}" fill="{_shade(base, .74)}"/><polygon points="{right}" fill="{_shade(base, .54)}"/>'
                  f'<polygon points="{top}" fill="{_shade(base, 1.1)}"/>{glow}</g>')
-    body += letters(f"{total:,}", 32, 24, 38, c["ink"], .18, .14)[0] + text(f"contributions in the last {nw} weeks", 32, 92, 16, c["muted"])
+    body += solid(f"{total:,}", 32, 22, 38, c, 6, .18, .15, sweep=True)[0] + text(f"contributions in the last {nw} weeks", 32, 94, 16, c["muted"])
     body += text("Less", 32, H - 20, 13, c["muted"])
     x = 82
     for col in pal:

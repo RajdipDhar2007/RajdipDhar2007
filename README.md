@@ -12,7 +12,7 @@ At the moment I'm learning machine learning and data science, and trying out LLM
 
 <br clear="left">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/live/greeting-dark.svg?v=1797927269"><source media="(prefers-color-scheme: light)" srcset="assets/live/greeting-light.svg?v=1797927269"><img alt="What time it is in Kolkata and what Rajdip is probably doing" src="assets/live/greeting-light.svg?v=1797927269" width="100%" ></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/live/greeting-dark.svg?v=1797928150"><source media="(prefers-color-scheme: light)" srcset="assets/live/greeting-light.svg?v=1797928150"><img alt="What time it is in Kolkata and what Rajdip is probably doing" src="assets/live/greeting-light.svg?v=1797928150" width="100%" ></picture>
 
 <h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/titles/work-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/titles/work-light.svg"><img alt="Projects" src="assets/titles/work-light.svg" width="100%" ></picture></h3>
 
@@ -20,27 +20,27 @@ At the moment I'm learning machine learning and data science, and trying out LLM
 <table>
 <tr>
 <td colspan="2" valign="top">
-<a href="https://github.com/RajdipDhar2007/Periodic-Table"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/periodictable-dark.svg?v=1797927270"><source media="(prefers-color-scheme: light)" srcset="assets/projects/periodictable-light.svg?v=1797927270"><img alt="Periodic Table: Interactive periodic table with 3D atom models, heatmaps, a state-of-matter slider and a quiz — one HTML file, zero build steps." src="assets/projects/periodictable-light.svg?v=1797927270" width="100%" ></picture></a><br>
+<a href="https://github.com/RajdipDhar2007/Periodic-Table"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/periodictable-dark.svg?v=1797928178"><source media="(prefers-color-scheme: light)" srcset="assets/projects/periodictable-light.svg?v=1797928178"><img alt="Periodic Table: Interactive periodic table with 3D atom models, heatmaps, a state-of-matter slider and a quiz — one HTML file, zero build steps." src="assets/projects/periodictable-light.svg?v=1797928178" width="100%" ></picture></a><br>
 <a href="https://github.com/RajdipDhar2007/Periodic-Table">Source code</a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/RajdipDhar2007/UltimateCraft"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/ultimatecraft-dark.svg?v=1797927270"><source media="(prefers-color-scheme: light)" srcset="assets/projects/ultimatecraft-light.svg?v=1797927270"><img alt="UltimateCraft: Open-world voxel survival sandbox written from scratch in C/OpenGL: real animal sounds, hand-built physics, 5 realms and an epic story." src="assets/projects/ultimatecraft-light.svg?v=1797927270" width="100%" ></picture></a><br>
+<a href="https://github.com/RajdipDhar2007/UltimateCraft"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/ultimatecraft-dark.svg?v=1797928178"><source media="(prefers-color-scheme: light)" srcset="assets/projects/ultimatecraft-light.svg?v=1797928178"><img alt="UltimateCraft: Open-world voxel survival sandbox written from scratch in C/OpenGL: real animal sounds, hand-built physics, 5 realms and an epic story." src="assets/projects/ultimatecraft-light.svg?v=1797928178" width="100%" ></picture></a><br>
 <a href="https://github.com/RajdipDhar2007/UltimateCraft/releases/download/v5.1.0/UltimateCraft-5.1.0-windows.zip">Download for Windows</a> &nbsp;/&nbsp; <a href="https://github.com/RajdipDhar2007/UltimateCraft">Source code</a>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/RajdipDhar2007/Rack_Up-Onchain_Hi-Lo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/rackuponchainhilo-dark.svg?v=1797927270"><source media="(prefers-color-scheme: light)" srcset="assets/projects/rackuponchainhilo-light.svg?v=1797927270"><img alt="Rack Up: Mobile-first multiplayer Hi-Lo pool-ball game on Base Sepolia, powered by Chainlink VRF" src="assets/projects/rackuponchainhilo-light.svg?v=1797927270" width="100%" ></picture></a><br>
+<a href="https://github.com/RajdipDhar2007/Rack_Up-Onchain_Hi-Lo"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/rackuponchainhilo-dark.svg?v=1797928178"><source media="(prefers-color-scheme: light)" srcset="assets/projects/rackuponchainhilo-light.svg?v=1797928178"><img alt="Rack Up: Mobile-first multiplayer Hi-Lo pool-ball game on Base Sepolia, powered by Chainlink VRF" src="assets/projects/rackuponchainhilo-light.svg?v=1797928178" width="100%" ></picture></a><br>
 <a href="https://github.com/RajdipDhar2007/Rack_Up-Onchain_Hi-Lo">Source code</a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/RajdipDhar2007/AttendTrack"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/attendtrack-dark.svg?v=1797927270"><source media="(prefers-color-scheme: light)" srcset="assets/projects/attendtrack-light.svg?v=1797927270"><img alt="AttendTrack: Android attendance tracker: bunk calculator, timetable, exams, study planner and Gemini AI copilot (Kotlin + Jetpack Compose)" src="assets/projects/attendtrack-light.svg?v=1797927270" width="100%" ></picture></a><br>
+<a href="https://github.com/RajdipDhar2007/AttendTrack"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/attendtrack-dark.svg?v=1797928178"><source media="(prefers-color-scheme: light)" srcset="assets/projects/attendtrack-light.svg?v=1797928178"><img alt="AttendTrack: Android attendance tracker: bunk calculator, timetable, exams, study planner and Gemini AI copilot (Kotlin + Jetpack Compose)" src="assets/projects/attendtrack-light.svg?v=1797928178" width="100%" ></picture></a><br>
 <a href="https://github.com/RajdipDhar2007/AttendTrack/releases/download/v1.3/AttendTrack.apk">Download for Android</a> &nbsp;/&nbsp; <a href="https://github.com/RajdipDhar2007/AttendTrack">Source code</a>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/RajdipDhar2007/TaskFlow"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/taskflow-dark.svg?v=1797927270"><source media="(prefers-color-scheme: light)" srcset="assets/projects/taskflow-light.svg?v=1797927270"><img alt="TaskFlow: A premium, gamified productivity command center for Windows — tasks, habits, focus, calendar, kanban & analytics." src="assets/projects/taskflow-light.svg?v=1797927270" width="100%" ></picture></a><br>
+<a href="https://github.com/RajdipDhar2007/TaskFlow"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/taskflow-dark.svg?v=1797928178"><source media="(prefers-color-scheme: light)" srcset="assets/projects/taskflow-light.svg?v=1797928178"><img alt="TaskFlow: A premium, gamified productivity command center for Windows — tasks, habits, focus, calendar, kanban & analytics." src="assets/projects/taskflow-light.svg?v=1797928178" width="100%" ></picture></a><br>
 <a href="https://github.com/RajdipDhar2007/TaskFlow/releases/download/v1.0.0/TaskFlow-Setup-1.0.0.exe">Download for Windows</a> &nbsp;/&nbsp; <a href="https://github.com/RajdipDhar2007/TaskFlow">Source code</a>
 </td>
 </tr>
@@ -55,9 +55,9 @@ Everything else is in [my repositories](https://github.com/RajdipDhar2007?tab=re
 
 <h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/titles/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/titles/stats-light.svg"><img alt="On GitHub" src="assets/titles/stats-light.svg" width="100%" ></picture></h3>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats/dashboard-dark.svg?v=1797927269"><source media="(prefers-color-scheme: light)" srcset="assets/stats/dashboard-light.svg?v=1797927269"><img alt="GitHub stats: commits, pull requests, stars, followers, languages and contribution streak" src="assets/stats/dashboard-light.svg?v=1797927269" width="100%" ></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats/dashboard-dark.svg?v=1797928151"><source media="(prefers-color-scheme: light)" srcset="assets/stats/dashboard-light.svg?v=1797928151"><img alt="GitHub stats: commits, pull requests, stars, followers, languages and contribution streak" src="assets/stats/dashboard-light.svg?v=1797928151" width="100%" ></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/3d/contribution-dark.svg?v=1797927270"><source media="(prefers-color-scheme: light)" srcset="assets/3d/contribution-light.svg?v=1797927270"><img alt="3D chart of contributions over the last 36 weeks" src="assets/3d/contribution-light.svg?v=1797927270" width="100%" ></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/3d/contribution-dark.svg?v=1797928151"><source media="(prefers-color-scheme: light)" srcset="assets/3d/contribution-light.svg?v=1797928151"><img alt="3D chart of contributions over the last 36 weeks" src="assets/3d/contribution-light.svg?v=1797928151" width="100%" ></picture>
 
 <h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/titles/play-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/titles/play-light.svg"><img alt="Play" src="assets/titles/play-light.svg" width="100%" ></picture></h3>
 

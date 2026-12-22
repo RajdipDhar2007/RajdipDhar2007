@@ -1,10 +1,11 @@
-"""Toolbox panel and project cards (cards are written by scripts/featured.py from the pinned repositories)."""
+"""Toolbox keyboard and project cards (cards are written by scripts/featured.py from the pinned repositories)."""
 from __future__ import annotations
-from .common import PAL, MODES, OUT, cham, doc, icon, typo, write
-from .hero import W, text
-from .lettering import letters, width
+import math
 
-A = chr(39)
+from .common import PAL, MODES, OUT, doc, icon, typo, write
+from .hero import W, text
+from .lettering import solid, width
+from .solid import box, keycap, lighten, on_top, slab, sphere, sphere_defs
 
 # ------------------------------------------------------------------ toolbox
 ROWS = [
@@ -16,209 +17,151 @@ LEARNING = ["Machine learning, data science,", "LLM apps and automation"]
 
 
 def toolbox(mode: str) -> str:
-    c, rh = PAL[mode], 104
-    H = rh * len(ROWS) + 2
-    body = f'<path d="{cham(1, 1, W - 2, H - 2, 24)}" fill="{c["card"]}" stroke="{c["line"]}" stroke-width="1.5"/>'
-    x0, pitch = 178, 112
+    """Every tool is a key; a slow press travels across the board."""
+    c, rh = PAL[mode], 136
+    H = rh * len(ROWS) + 26
+    css = "@keyframes ky{0%,88%,100%{transform:translateY(0)}94%{transform:translateY(6px)}}.ky{animation:ky 12s ease-in-out infinite}"
+    body = slab(0, 0, W, H, c, 12, 24)
+    x0, pitch = 160, 113
     for r, (label, items) in enumerate(ROWS):
-        y = 1 + r * rh
-        if r:
-            body += f'<path d="M28 {y} H{W - 28}" stroke="{c["line"]}" stroke-width="1.5"/>'
-        body += f'<path d="M28 {y + 40} v24" stroke="{[c["saffron"], c["ink"], c["leaf"]][r]}" stroke-width="4"/>' + text(label, 42, y + 58, 17, c["ink"], typo.HEAD)
+        y, tone = 12 + r * rh, ("saffron", "indigo", "leaf")[r]
+        body += sphere(36, y + 58, 7, tone) + text(label, 54, y + 64, 17, c["ink"], typo.HEAD)
         for i, (key, name) in enumerate(items):
             cx = x0 + pitch * (i + .5)
-            body += icon(key, cx - 17, y + 21, 34, c["ink"]) + text(name, cx, y + 80, 14, c["muted"], anchor="middle")
+            art = icon(key, -17, -17, 34, c["icons"][r])
+            body += keycap(cx, y + 66, 68, 11, c, art, "ky", f"animation-delay:{r * .5 + i * .35:.2f}s") + text(name, cx - 4, y + 118, 13.5, c["muted"], anchor="middle")
         if label == "Learning":
             for k, line in enumerate(LEARNING):
-                body += text(line, x0 + pitch * 3 + 26, y + 48 + k * 22, 15, c["ink"])
+                body += text(line, x0 + pitch * 3 + 22, y + 54 + k * 23, 15, c["ink"])
     names = "; ".join(f"{label}: " + ", ".join(n for _, n in items) for label, items in ROWS)
-    return doc(W, H, body, "", "", names + ", machine learning, data science, LLM apps, automation")
+    return doc(W, H, body, css, sphere_defs(c), names + ", machine learning, data science, LLM apps, automation")
 
 
-# ------------------------------------------------------------------ project art (one small animated drawing per project)
-def _cube(cx, cy, sz, col, op=1.0):
-    h = sz / 2
-    return (f'<g opacity="{op}"><path d="M{cx} {cy - sz} L{cx + sz} {cy - h} L{cx} {cy} L{cx - sz} {cy - h}Z" fill="{col}"/>'
-            f'<path d="M{cx - sz} {cy - h} L{cx} {cy} V{cy + sz} L{cx - sz} {cy + h}Z" fill="{col}" opacity=".55"/>'
-            f'<path d="M{cx + sz} {cy - h} L{cx} {cy} V{cy + sz} L{cx + sz} {cy + h}Z" fill="{col}" opacity=".30"/></g>')
+# ------------------------------------------------------------------ project models: small solids, drawn around (0, 0) in about 150 x 110
+def _g(body: str, cls: str = "", delay: float = 0) -> str:
+    return f'<g class="{cls}" style="animation-delay:-{delay:.2f}s">{body}</g>'
 
 
-def art_voxels(x, y, col, c):
-    """Isometric grass-and-dirt voxel terrain: columns drop in one after another, a spare block hovers above."""
-    s, cx, cy = 11, x + 55, y + 22
-    heights = [[2, 1, 1], [1, 3, 1], [1, 1, 2]]
+def art_voxels(c):
+    """A small island of blocks."""
+    s, out = 14, ""
+    hs = [[3, 2, 1, 1], [2, 2, 1, 0], [1, 1, 0, 0], [1, 0, 0, 1]]
+    for gx in range(4):
+        for gy in range(4):
+            x, y, h = (gx - 2) * s, (gy - 2) * s, hs[gx][gy]
+            col = c["leaf"] if h else c["indigo"]
+            out += box(x, y, -16, s, s, 8 + h * 11, c["saffron"]) if h else ""
+            out += box(x, y, -8 + h * 11 if h else -16, s, s, 5, col)
+    return out + _g(box(8, 8, 30, 12, 12, 12, c["saffron"]), "fl")
+
+
+def art_atom(c):
+    """Atom over a tile of the table: electrons pass behind and in front of the nucleus."""
+    tiles = "".join(box(-44 + i * 18, -44 + j * 18, -26, 15, 15, 5, c[("indigo", "leaf", "saffron")[(i + 2 * j) % 3]]) for i in range(5) for j in range(5) if (i in (0, 4)) or j > 2)
+    d = "M-58 0 A58 19 0 1 1 58 0 A58 19 0 1 1 -58 0Z"
+    out, front = "", ""
+    for k, a in enumerate((0, 60, -60)):
+        path = f'<path d="{d}" fill="none" stroke="{c["muted"]}" stroke-opacity=".6" stroke-width="1.5"/>'
+        el = f'<g class="el" style="offset-path:path(\'{d}\');animation-delay:-{k * 3.1:.1f}s">{sphere(0, 0, 5, ("saffron", "leaf", "indigo")[k])}</g>'
+        out += f'<g transform="translate(0 -12) rotate({a})"><g clip-path="url(#up)">{path}{el}</g></g>'
+        front += f'<g transform="translate(0 -12) rotate({a})"><g clip-path="url(#dn)">{path}{el}</g></g>'
+    nucleus = sphere(-6, -16, 9, "indigo") + sphere(6, -16, 9, "saffron") + sphere(0, -7, 9, "leaf")
+    return (f'<clipPath id="up"><rect x="-70" y="-30" width="140" height="30"/></clipPath><clipPath id="dn"><rect x="-70" y="0" width="140" height="30"/></clipPath>'
+            f'<g opacity=".55">{tiles}</g>{out}{nucleus}{front}')
+
+
+def art_attendance(c):
+    """A week as columns; the short one is a missed day."""
+    out = box(-52, -26, -30, 104, 52, 6, c["indigo"])
+    for k, h in enumerate((38, 50, 16, 58, 46)):
+        out += _g(box(-46 + k * 19, -10, -24, 13, 20, h, c["leaf"] if h > 20 else c["saffron"]), "gu", 0)
+    return out
+
+
+def art_rack(c):
+    """Pool balls in their rack."""
+    f, out = typo.font(typo.MONO_B), ""
+    base = f'<g transform="{on_top(-15, -15, -18)}"><path d="M-32 32 L32 32 L32 -32Z" fill="none" stroke="{c["side"]}" stroke-width="9" stroke-linejoin="round"/></g>'
+    n = 0
+    for row in range(3):
+        for k in range(row + 1):
+            x, y = (k - row / 2) * 31, -26 + row * 22
+            num, tone = ("8", "3", "12", "5", "1", "7")[n], ("indigo", "saffron", "leaf", "leaf", "indigo", "saffron")[n]
+            nd, nw = f.path(num, 9, 0, 0)
+            out += (f'<ellipse cx="{x + 4}" cy="{y + 14}" rx="14" ry="5" fill="{c["shadow"]}" opacity="{c["shade"]}"/>'
+                    + _g(sphere(x, y, 16, tone) + f'<ellipse cx="{x - 1}" cy="{y - 1}" rx="7.6" ry="7.4" fill="{lighten(c["pearl"], .3)}"/><path d="{nd}" transform="translate({x - 1 - nw / 2:.1f} {y + 2.4})" fill="#2A3154"/>', "fl2", n * 1.3))
+            n += 1
+    return base + out
+
+
+def art_tasks(c):
+    """Floating layers of a board, each with a ticked box."""
     out = ""
-    for gx in range(3):
-        for gy in range(3):
-            h = heights[gx][gy]
-            H = h * s * .9
-            gxp, gyp = cx + (gx - gy) * s, cy + (gx + gy) * s / 2
-            ty = gyp - H
-            top = f"M{gxp} {ty - s / 2:.1f} L{gxp + s} {ty:.1f} L{gxp} {ty + s / 2:.1f} L{gxp - s} {ty:.1f}Z"
-            left = f"M{gxp - s} {ty:.1f} L{gxp} {ty + s / 2:.1f} V{gyp + s / 2:.1f} L{gxp - s} {gyp:.1f}Z"
-            right = f"M{gxp} {ty + s / 2:.1f} L{gxp + s} {ty:.1f} V{gyp:.1f} L{gxp} {gyp + s / 2:.1f}Z"
-            gl = f"M{gxp - s} {ty:.1f} L{gxp} {ty + s / 2:.1f} V{ty + s / 2 + 3.2:.1f} L{gxp - s} {ty + 3.2:.1f}Z"
-            gr = f"M{gxp} {ty + s / 2:.1f} L{gxp + s} {ty:.1f} V{ty + 3.2:.1f} L{gxp} {ty + s / 2 + 3.2:.1f}Z"
-            out += (f'<g class="vd" style="animation-delay:{(gx + gy) * .22:.2f}s"><path d="{left}" fill="#C9470B"/><path d="{right}" fill="#9A3305"/>'
-                    f'<path d="{gl}" fill="#046A38"/><path d="{gr}" fill="#034D29"/><path d="{top}" fill="{c["leaf"]}"/></g>')
-    spare = f'<g class="vx2">{_cube(x + 100, y + 18, 9, col)}</g>'
-    return out + spare
+    for k, tone in enumerate(("indigo", "leaf", "saffron")):
+        z = -34 + k * 25
+        face = (f'<g transform="{on_top(-36, -36, z + 6)}"><rect x="8" y="10" width="15" height="15" rx="4" fill="#2A3154" opacity=".55"/><path d="M11.500 17.500 l3 3.500 l6 -7" fill="none" stroke="{lighten(c["pearl"], .5)}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+                f'<rect x="30" y="12" width="34" height="4" rx="2" fill="#2A3154" opacity=".5"/><rect x="30" y="20" width="22" height="4" rx="2" fill="#2A3154" opacity=".35"/></g>')
+        out += _g(box(-36, -36, z, 72, 72, 6, c[tone]) + face, "fl2", k * 1.6)
+    return out
 
 
-def art_graph(x, y, col, c):
-    pts = " ".join(f"{x + i * 2.2:.1f},{y + 40 - 24 * __import__('math').sin(i / 6.5):.1f}" for i in range(0, 51))
-    pts2 = " ".join(f"{x + i * 2.2:.1f},{y + 40 - 16 * __import__('math').cos(i / 5):.1f}" for i in range(0, 51))
-    return (f'<path d="M{x} {y + 40} H{x + 110} M{x} {y + 8} V{y + 72}" stroke="{col}" stroke-opacity=".35" stroke-width="1.5" fill="none"/>'
-            f'<polyline points="{pts2}" fill="none" stroke="{c["ink"]}" stroke-width="2" pathLength="100" stroke-linecap="round" style="stroke-dasharray:100;animation:gdraw 4s ease-in-out infinite;animation-delay:-1s"/>'
-            f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="2.6" pathLength="100" stroke-linecap="round" style="stroke-dasharray:100;animation:gdraw 4s ease-in-out infinite"/>')
+def art_surface(c):
+    """z = f(x, y) as a solid surface."""
+    n, s, out = 11, 9.5, ""
+    f = lambda i, j: 20 * math.exp(-((i - 3.5) ** 2 + (j - 4) ** 2) / 7) - 14 * math.exp(-((i - 7.5) ** 2 + (j - 7) ** 2) / 6)  # noqa: E731
+    for i in range(n):
+        for j in range(n):
+            z = f(i, j)
+            tone = c["saffron"] if z > 6 else c["leaf"] if z > -3 else c["indigo"]
+            out += box((i - n / 2) * s, (j - n / 2) * s, -22, s, s, 22 + z, tone)
+    return out
 
 
-def art_ring(x, y, col, c):
-    """Attendance dial filling to ~75% beside a weekly present/absent bar chart with a 75% target line."""
-    cx, cy, r = x + 28, y + 38, 24
-    circ = 2 * 3.14159 * r
-    ring = (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{col}" stroke-opacity=".25" stroke-width="6"/>'
-            f'<circle class="rgp" cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{col}" stroke-width="6" stroke-linecap="round" transform="rotate(-90 {cx} {cy})" style="--c:{circ:.0f}"/>'
-            f'<path class="chk" d="M{cx - 9} {cy + 1} L{cx - 2} {cy + 8} L{cx + 10} {cy - 7}" fill="none" stroke="{c["ink"]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/>')
-    bars, bx = "", x + 64
-    for k, (h, ok) in enumerate(((34, 1), (44, 1), (18, 0), (50, 1), (40, 1))):
-        fc = col if ok else c["leaf"]
-        bars += f'<rect class="bar" x="{bx + k * 9:.0f}" y="{y + 66 - h}" width="6" height="{h}" rx="3" fill="{fc}" style="animation-delay:{k * .18:.2f}s"/>'
-    tgt = f'<path d="M{bx - 3} {y + 66 - 38} H{bx + 46}" stroke="{c["ink"]}" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/>'
-    base = f'<path d="M{bx - 3} {y + 67} H{bx + 46}" stroke="{col}" stroke-opacity=".35" stroke-width="1.5"/>'
-    return ring + base + tgt + bars
+def art_sky(c):
+    d = "M-62 0 A62 18 0 1 1 62 0 A62 18 0 1 1 -62 0Z"
+    ring = f'<path d="{d}" fill="none" stroke="{c["muted"]}" stroke-opacity=".6" stroke-width="2"/><g class="el" style="offset-path:path(\'{d}\')">{sphere(0, 0, 7, "saffron")}</g>'
+    return (f'<clipPath id="up"><rect x="-74" y="-30" width="148" height="30"/></clipPath><clipPath id="dn"><rect x="-74" y="0" width="148" height="34"/></clipPath>'
+            f'<g transform="rotate(-16)"><g clip-path="url(#up)">{ring}</g></g>{sphere(0, 0, 34, "indigo")}<g transform="rotate(-16)"><g clip-path="url(#dn)">{ring}</g></g>')
 
 
-def art_sky(x, y, col, c):
-    cx, cy = x + 55, y + 62
-    ticks = "".join(f'<line x1="{cx}" y1="{cy - 50}" x2="{cx}" y2="{cy - 55}" stroke="{col}" stroke-opacity=".5" stroke-width="2" transform="rotate({a} {cx} {cy})"/>' for a in range(-80, 81, 20))
-    return (f'<path d="M{cx - 50} {cy} A50 50 0 0 1 {cx + 50} {cy}" fill="none" stroke="{col}" stroke-opacity=".3" stroke-width="2" stroke-dasharray="3 5"/>'
-            f'<line x1="{cx - 58}" y1="{cy}" x2="{cx + 58}" y2="{cy}" stroke="{col}" stroke-opacity=".5" stroke-width="2"/>{ticks}'
-            f'<g transform="translate({cx} {cy})"><g class="sun"><circle cx="0" cy="-50" r="9" fill="{c["leaf"]}"/><circle class="sunr" cx="0" cy="-50" r="9" fill="none" stroke="{c["leaf"]}" stroke-width="2"/></g></g>')
+def art_terminal(c):
+    rows = "".join(f'<rect x="{10 + ind}" y="{12 + k * 13}" width="{w}" height="5" rx="2.5" fill="{c[t]}"/>' for k, (ind, w, t) in enumerate(((0, 34, "saffron"), (10, 40, "pearl"), (10, 26, "leaf"), (0, 48, "indigo"), (0, 20, "pearl"))))
+    return box(-42, -42, -26, 84, 84, 8, c["side"]) + _g(box(-42, -42, 0, 84, 84, 5, c["cap"]) + f'<g transform="{on_top(-42, -42, 5)}">{rows}</g>', "fl")
 
 
-def art_terminal(x, y, col, c):
-    """Code window: lines type themselves out, a caret blinks."""
-    lines = "".join(f'<rect class="tln" x="{x + 12}" y="{y + 20 + k * 11}" width="{w}" height="4.5" rx="2.2" fill="{[col, c["ink"], c["leaf"], col][k]}" style="animation-delay:{k * .5:.1f}s"/>' for k, w in enumerate((58, 40, 68, 30)))
-    return (f'<rect x="{x}" y="{y}" width="100" height="66" rx="10" fill="{c["card"]}" stroke="{col}" stroke-opacity=".6" stroke-width="2"/>'
-            f'<circle cx="{x + 10}" cy="{y + 9}" r="2.6" fill="{c["leaf"]}"/><circle cx="{x + 19}" cy="{y + 9}" r="2.6" fill="{c["ink"]}"/><circle cx="{x + 28}" cy="{y + 9}" r="2.6" fill="{col}"/>'
-            f'{lines}<rect class="car" x="{x + 44}" y="{y + 52}" width="6" height="9" fill="{col}"/>')
+def art_chain(c):
+    out = ""
+    for k, tone in enumerate(("indigo", "leaf", "saffron")):
+        x = -60 + k * 42
+        if k:
+            out += box(x - 18, -5, -8, 20, 10, 8, c["side"])
+        out += _g(box(x, -14, -18, 28, 28, 28, c[tone]), "fl2", k * 1.6)
+    return out
 
 
-def art_chain(x, y, col, c):
-    """Three linked blocks with a pulse travelling along the chain."""
-    cubes = "".join(f'<g class="vx{k + 1}">{_cube(x + 18 + k * 34, y + 44 - (k % 2) * 16, 12, [col, c["ink"], c["leaf"]][k])}</g>' for k in range(3))
-    return (f'<path d="M{x + 28} {y + 40} L{x + 52} {y + 28} L{x + 76} {y + 40}" fill="none" stroke="{col}" stroke-opacity=".4" stroke-width="2" stroke-dasharray="3 4"/>'
-            f'<path d="M{x + 28} {y + 40} L{x + 52} {y + 28} L{x + 76} {y + 40}" fill="none" stroke="{col}" stroke-width="3" stroke-linecap="round" pathLength="100" style="stroke-dasharray:18 82;animation:cmt2 2.4s linear infinite"/>{cubes}')
-
-
-def art_periodic(x, y, col, c):
-    """The real periodic-table silhouette (18 columns, s/d/p blocks, f-block rows) with a heat-map wave rolling across it."""
-    rows = {0: [0, 17], 1: [0, 1, *range(12, 18)], 2: [0, 1, *range(12, 18)]}
-    for r in (3, 4, 5, 6):
-        rows[r] = list(range(18))
-    rows[7] = list(range(2, 16))
-    rows[8] = list(range(2, 16))
-    pal = [col, c["ink"], c["leaf"], c["saffron"]]
-    out = []
-    for r, cols in rows.items():
-        for cc in cols:
-            cx, cy = x - 4 + cc * 6.1, y + 2 + r * 6.3 + (4 if r >= 7 else 0)
-            fc = pal[(cc // 3 + r) % 4]
-            out.append(f'<rect class="pt" x="{cx:.1f}" y="{cy:.1f}" width="5" height="5" rx="1.1" fill="{fc}" style="animation-delay:{(cc * .09 + r * .05):.2f}s"/>')
-    # Bohr-style atom over the faint table: three tilted orbits, electrons riding them, a pulsing nucleus
-    cx, cy, rx, ry = x + 55, y + 36, 50, 17,
-    orbits, els = "", ""
-    for k, ang in enumerate((0, 60, -60)):
-        d = f"M{cx - rx} {cy} A{rx} {ry} 0 1 1 {cx + rx} {cy} A{rx} {ry} 0 1 1 {cx - rx} {cy}Z"
-        orbits += f'<path d="{d}" fill="none" stroke="{pal[k]}" stroke-opacity=".6" stroke-width="1.4" transform="rotate({ang} {cx} {cy})"/>'
-        for j in range(2):
-            els += (f'<g transform="rotate({ang} {cx} {cy})"><circle class="el" r="3" fill="{pal[(k + j * 2) % 4]}" '
-                    f'style="offset-path:path(\'{d}\');animation-duration:{3.2 + k * .5}s;animation-delay:-{j * (1.6 + k * .25):.2f}s"/></g>')
-    nuc = (f'<circle class="npl" cx="{cx}" cy="{cy}" r="9" fill="{c["leaf"]}" opacity=".35"/>'
-           f'<circle cx="{cx - 2.5}" cy="{cy - 2}" r="3.6" fill="{c["leaf"]}"/><circle cx="{cx + 2.6}" cy="{cy - 1}" r="3.6" fill="{col}"/>'
-           f'<circle cx="{cx - .5}" cy="{cy + 3}" r="3.6" fill="{c["ink"]}"/>')
-    return f'<g opacity=".2">{"".join(out)}</g>' + orbits + nuc + els
-
-
-def art_rack(x, y, col, c):
-    """Cascade juggling: three numbered pool balls arc between two hands, with Hi / Lo chevrons pulsing."""
-    nf, q = typo.font(typo.MONO_B), chr(39)
-    lx, rx_, hy = x + 26, x + 86, y + 58
-    d = (f"M{lx} {hy} C{lx - 6} {y - 14} {rx_ + 6} {y - 14} {rx_} {hy} "
-         f"C{rx_ + 6} {y + 20} {lx - 6} {y + 20} {lx} {hy}Z")
-    balls = ""
-    for k, (num, fc) in enumerate((("3", c["leaf"]), ("8", col), ("12", c["ink"]))):
-        nd, nw = nf.path(num, 8.5, 0, 0)
-        balls += (f'<g class="el" style="offset-path:path({q}{d}{q});animation-duration:3.3s;animation-delay:-{k * 1.1:.1f}s">'
-                  f'<circle r="8.5" fill="{fc}"/><circle r="5.2" fill="#fff"/><circle cx="-3.2" cy="-4" r="1.6" fill="#fff" opacity=".6"/>'
-                  f'<path d="{nd}" transform="translate({-nw / 2:.1f} 3)" fill="#101521"/></g>')
-    hands = "".join(f'<path class="hand" d="M{hx - 12} {hy - 2} Q{hx} {hy + 14} {hx + 12} {hy - 2}" fill="none" stroke="{col}" stroke-width="3.4" stroke-linecap="round" style="animation-delay:{i * -.55:.2f}s"/>'
-                    for i, hx in enumerate((lx, rx_)))
-    hilo = (f'<path class="hi" d="M{x + 2} {y + 8} l6 -6 l6 6" fill="none" stroke="{c["leaf"]}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-            f'<path class="lo" d="M{x + 104} {y + 70} l6 6 l6 -6" fill="none" stroke="{col}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(-12 -6)"/>')
-    return hands + balls + hilo
-
-
-def art_tasks(x, y, col, c):
-    """Productivity list: rows tick themselves off one by one, a progress bar fills underneath."""
-    pal = [col, c["ink"], c["leaf"]]
-    rows = ""
-    for k, w in enumerate((62, 46, 72)):
-        ry = y + 6 + k * 19
-        rows += (f'<rect x="{x}" y="{ry}" width="14" height="14" rx="4" fill="none" stroke="{pal[k]}" stroke-width="2"/>'
-                 f'<path class="tk" d="M{x + 3.5} {ry + 7.5} L{x + 6.5} {ry + 10.5} L{x + 11} {ry + 4}" fill="none" stroke="{pal[k]}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="100" style="animation-delay:{k * .9:.1f}s"/>'
-                 f'<rect x="{x + 22}" y="{ry + 4.5}" width="{w}" height="5" rx="2.5" fill="{c["muted"]}" opacity=".5"/>'
-                 f'<rect class="tkl" x="{x + 22}" y="{ry + 6}" width="{w}" height="2" rx="1" fill="{pal[k]}" style="animation-delay:{k * .9:.1f}s"/>')
-    bar = (f'<rect x="{x}" y="{y + 66}" width="100" height="5" rx="2.5" fill="{col}" opacity=".2"/>'
-           f'<rect class="tkb" x="{x}" y="{y + 66}" width="100" height="5" rx="2.5" fill="{c["saffron"]}"/>')
-    return rows + bar
-
-
-ART = {"ultimatecraft": art_voxels, "loci": art_graph, "attendtrack": art_ring, "meridian": art_sky, "terminal": art_terminal, "chain": art_chain,
-       "periodic": art_periodic, "rack": art_rack, "tasks": art_tasks}
-ART_CSS = ("@keyframes hand{0%,100%{transform:translateY(0)}50%{transform:translateY(2.5px)}}.hand{animation:hand 1.65s ease-in-out infinite}"
-           "@keyframes eo{to{offset-distance:100%}}.el{offset-rotate:0deg;animation:eo 3.2s linear infinite}"
-           "@keyframes npl{0%,100%{transform:scale(.8);opacity:.2}50%{transform:scale(1.25);opacity:.5}}.npl{transform-box:fill-box;transform-origin:center;animation:npl 2s ease-in-out infinite}"
-           "@keyframes vd{0%{transform:translateY(-22px);opacity:0}14%,82%{transform:translateY(0);opacity:1}94%,100%{transform:translateY(0);opacity:0}}.vd{animation:vd 5.5s ease-out infinite backwards}"
-           "@keyframes bar{0%,10%{transform:scaleY(0)}35%,85%{transform:scaleY(1)}100%{transform:scaleY(0)}}.bar{transform-box:fill-box;transform-origin:bottom;animation:bar 5s ease-in-out infinite}"
-           "@keyframes pt{0%,100%{opacity:.35}50%{opacity:1}}.pt{animation:pt 3.2s ease-in-out infinite}"
-           "@keyframes rkb{0%,100%{transform:translate(0,0)}50%{transform:translate(2px,-2px)}}.rk0{animation:rkb 2.2s ease-in-out infinite}.rk1{animation:rkb 2.2s ease-in-out infinite;animation-delay:-.7s}.rk2{animation:rkb 2.2s ease-in-out infinite;animation-delay:-1.4s}"
-           "@keyframes cue{0%,10%{transform:translateX(-4px)}45%,100%{transform:translateX(34px)}}.cue{animation:cue 3s cubic-bezier(.3,0,.2,1) infinite alternate}"
-           "@keyframes hl{0%,100%{opacity:.25}50%{opacity:1}}.hi{animation:hl 1.6s ease-in-out infinite}.lo{animation:hl 1.6s ease-in-out infinite;animation-delay:-.8s}"
-           "@keyframes tk{0%,12%{stroke-dasharray:0 100}30%,88%{stroke-dasharray:100 0}100%{stroke-dasharray:0 100}}.tk{animation:tk 5s ease-in-out infinite}"
-           "@keyframes tkl{0%,15%{transform:scaleX(0)}35%,88%{transform:scaleX(1)}100%{transform:scaleX(0)}}.tkl{transform-box:fill-box;transform-origin:left;animation:tkl 5s ease-in-out infinite}"
-           "@keyframes tkb{0%{transform:scaleX(0)}70%,88%{transform:scaleX(1)}100%{transform:scaleX(0)}}.tkb{transform-box:fill-box;transform-origin:left;animation:tkb 5s ease-in-out infinite}"
-"@keyframes tln{0%,8%{transform:scaleX(0)}35%,85%{transform:scaleX(1)}100%{transform:scaleX(0)}}.tln{transform-box:fill-box;transform-origin:left;animation:tln 5s ease-in-out infinite}"
-           "@keyframes car{0%,49%{opacity:1}50%,100%{opacity:0}}.car{animation:car 1s steps(1) infinite}"
-           "@keyframes cmt2{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}"
-           "@keyframes vx{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}.vx1{animation:vx 2.4s ease-in-out infinite}.vx2{animation:vx 2.4s ease-in-out infinite;animation-delay:-.8s}.vx3{animation:vx 2.4s ease-in-out infinite;animation-delay:-1.6s}"
-           "@keyframes gdraw{0%{stroke-dashoffset:100}50%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}"
-           "@keyframes rgp{0%{stroke-dashoffset:var(--c)}45%,85%{stroke-dashoffset:calc(var(--c) * .22)}100%{stroke-dashoffset:var(--c)}}.rgp{stroke-dasharray:var(--c);animation:rgp 5s ease-in-out infinite}"
-           "@keyframes chk{0%,30%{stroke-dasharray:0 100}55%,85%{stroke-dasharray:100 0}100%{stroke-dasharray:0 100}}.chk{animation:chk 5s ease-in-out infinite}"
-           "@keyframes sun{0%{transform:rotate(-75deg)}100%{transform:rotate(75deg)}}.sun{animation:sun 6s ease-in-out infinite alternate}"
-           "@keyframes sunr{0%{r:9;opacity:.8}100%{r:20;opacity:0}}.sunr{animation:sunr 1.8s ease-out infinite}")
-
+ART = {"ultimatecraft": art_voxels, "loci": art_surface, "attendtrack": art_attendance, "meridian": art_sky, "terminal": art_terminal, "chain": art_chain,
+       "periodic": art_atom, "rack": art_rack, "tasks": art_tasks}
+ART_CSS = ("@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}.fl{animation:fl 7s ease-in-out infinite}.fl2{animation:fl2 8s ease-in-out infinite}"
+           "@keyframes fl2{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes eo{to{offset-distance:100%}}.el{offset-rotate:0deg;animation:eo 11s linear infinite}")
 
 
 def project_card(p: dict, mode: str, wide: bool = False) -> str:
-    """Name, description, languages and the project's own drawing. `wide` spans the full README width."""
+    """Name, description, languages and a small solid model of the project. `wide` spans the full README width."""
     c = PAL[mode]
-    w, h = (W, 190) if wide else (420, 246)
-    bf, k = typo.font(typo.BODY), 1.35 if wide else 1.0
-    size = min(24.0, 24.0 * 236 / width(p["name"], 24, .18, .14))
-    ty = 36 if wide else 34
-    name, _ = letters(p["name"], 28, ty, size, c["ink"], .18, .14)
-    dy = 98 if wide else 124
-    lines = bf.wrap(p["desc"], 15, 520 if wide else 364)[:4]
+    w, h = (W, 210) if wide else (420, 300)
+    bf = typo.font(typo.BODY)
+    size = min(24.0, 24.0 * 206 / width(p["name"], 24, .18, .15))
+    ty = 40 if wide else 58
+    name, _ = solid(p["name"], 28, ty, size, c, 5, .18, .15)
+    dy = 104 if wide else 170
+    lines = bf.wrap(p["desc"], 15, 500 if wide else 350)[:4]
     desc = "".join(text(ln, 28, dy + i * 22, 15, c["muted"], typo.BODY) for i, ln in enumerate(lines))
-    langs = text(", ".join(p["chips"]), 28, h - 24, 14, c["ink"], typo.HEAD)
-    art = ART[p.get("art", p["key"])](0, 0, c["saffron"], c)
-    pos = f"translate({w - 28 - 116 * k:.0f} {44 if wide else 28}) scale({k})"
-    edge = cham(1, 1, w - 2, h - 2, 22)
-    body = (f'<path d="{edge}" fill="{c["card"]}" stroke="{c["line"]}" stroke-width="1.5"/>'
-            f'<path d="M28 {ty + size + 14:.0f} h40" stroke="{c["saffron"]}" stroke-width="4"/><g transform="{pos}">{art}</g>{name}{desc}{langs}')
-    return doc(w, h, body, ART_CSS, "", f'{p["name"]}: {p["desc"]}')
+    langs = text(", ".join(p["chips"]), 28, h - 34, 14, c["warm"], typo.HEAD)
+    art_key = p.get("art", p["key"])
+    art = ART[art_key](c)
+    at = f"translate({w - 150} 96) scale(1.2)" if wide else f"translate({w - 98} {84 if art_key == "ultimatecraft" else 74})"
+    body = f'{slab(0, 0, w, h, c, 11, 22)}<g transform="{at}">{art}</g>{name}{desc}{langs}'
+    return doc(w, h, body, ART_CSS, sphere_defs(c), f'{p["name"]}: {p["desc"]}')
 
 
 def build():

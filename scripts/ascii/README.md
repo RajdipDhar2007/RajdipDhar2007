@@ -25,14 +25,9 @@ python scripts/ascii/build_svg.py         # the whole pipeline, one command
 3. `build_svg.py` - one SVG per theme, plus `portrait.gif` (Pillow, + `gifsicle -O3 --lossy=20` when installed)
    and PNG snapshots in `preview/`.
 
-## Timeline (12 s loop)
+## Motion (12 s loop)
 
-| Time | Phase |
-|---|---|
-| 0.0-0.8 s | empty frame |
-| 0.8-2.6 s | scan line sweeps down; each row resolves from 3 scrambled versions |
-| 2.6-3.0 s | saffron/green glitch copies flash twice, then sharp |
-| 3.0-11.6 s | idle: light sweeps across the glyphs, glitch bands, ~48 shimmering glyphs, faint scans |
-| 11.6-12 s | glitch-out, loop |
+Glyphs are sorted into shells by their distance from the face. Nearer shells swing further, so the head seems to turn;
+a soft light passes down once per loop.
 
 `prefers-reduced-motion: reduce` freezes the final frame. SVG budget: < 500 KB (the build fails otherwise).

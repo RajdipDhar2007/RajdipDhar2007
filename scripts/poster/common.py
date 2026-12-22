@@ -11,16 +11,22 @@ from svgkit import esc  # noqa: E402,F401
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets"
 
-# The four colours of the profile. Everything else below is a tint of one of them.
-SAFFRON, WHITE, GREEN, NAVY = "#FF671F", "#FFFFFF", "#046A38", "#06038D"
-
-# page: GitHub's own background; card / line: panel fill and hairlines; ink / muted: text;
-# leaf: the green for thin strokes and text (India green itself is too dark to read on navy)
+# Saffron, white, green and navy, softened: low saturation and no pure white or pure navy, so a full page stays easy on the eyes.
+# page: GitHub's own background; face / side / deep / rim: a solid's front, its edge, the far end of the edge, the lit outline;
+# edge: side of lettering; warm: saffron for small text; icons: keycap glyphs; cap: keycap top; pearl: the "white" of solid objects; ink / muted: text; line: grooves and hairlines
 PAL = {
-    "dark": dict(page="#0D1117", card=NAVY, line="#3F3CC0", ink=WHITE, muted="#C9C8F2", saffron=SAFFRON, leaf="#35B878", green=GREEN, navy=NAVY),
-    "light": dict(page=WHITE, card=WHITE, line="#C4C3E6", ink=NAVY, muted="#4A4886", saffron=SAFFRON, leaf=GREEN, green=GREEN, navy=NAVY),
+    "dark": dict(dark=True, page="#0D1117", face="#182036", side="#33406A", deep="#141B30", rim="#3A4771", cap="#26314F", line="#303C61",
+                 ink="#DEE3F0", muted="#9DA8C6", pearl="#C9D0E3", saffron="#E3A078", leaf="#7FBCA0", indigo="#6877B8", shadow="#04060C", shade=.45,
+                 sky0="#121A30", sky1="#2D3768", type=("#EDBF9F", "#E4E7F1", "#A5D3BD"), edge="#5563A3", warm="#E3A078", icons=("#EBAE88", "#A3B0E6", "#92CDB2")),
+    "light": dict(dark=False, page="#FFFFFF", face="#F3F5FB", side="#C3CBE2", deep="#A4AFD0", rim="#FFFFFF", cap="#FBFCFF", line="#D5DBEC",
+                  ink="#333B68", muted="#626B92", pearl="#E9ECF6", saffron="#DC9063", leaf="#5FA286", indigo="#7C8AC6", shadow="#5B6794", shade=.22,
+                  sky0="#F1F3FA", sky1="#CFD7EE", type=("#C97B4F", "#4A5590", "#468A6E"), edge="#B9C3E4", warm="#A85C35", icons=("#C9774A", "#6473B8", "#4A9175")),
 }
 MODES = ("dark", "light")
+# shared slow movements: a band of light across lettering, a pool of light drifting over panels
+BASE_CSS = ("@keyframes swp{0%,30%{transform:translateX(0)}75%,100%{transform:translateX(1000px)}}.swp{animation:swp 9s ease-in-out infinite}"
+            "@keyframes dri{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--go))}}.dri{animation:dri 18s ease-in-out infinite}")
+BASE_DEFS = ('<linearGradient id="shine"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>')
 REDUCE = "@media (prefers-reduced-motion: reduce){*{animation:none!important}}"
 EPS = 0.01
 
@@ -57,29 +63,12 @@ def doc(w: int, h: int, body: str, css: str = "", defs: str = "", label: str = "
     if pad_y:
         body, h = f'<g transform="translate(0 {pad_y})">{body}</g>', h + 2 * pad_y
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{esc(label)}">'
-            f'<title>{esc(label)}</title><defs>{defs}</defs><style>{css}{REDUCE}</style>{body}</svg>')
+            f'<title>{esc(label)}</title><defs>{BASE_DEFS}{defs}</defs><style>{BASE_CSS}{css}{REDUCE}</style>{body}</svg>')
 
 
 def lin_grad(gid: str, stops: list[tuple[float, str]], x1=0, y1=0, x2=1, y2=0, extra="") -> str:
     s = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops)
     return f'<linearGradient id="{gid}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" {extra}>{s}</linearGradient>'
-
-
-def cham(x: float, y: float, w: float, h: float, cut: float = 18) -> str:
-    """Panel outline: a rectangle with its top-right and bottom-left corners clipped."""
-    return f"M{x} {y} H{x + w - cut} L{x + w} {y + cut} V{y + h} H{x + cut} L{x} {y + h - cut}Z"
-
-
-def wheel(cx: float, cy: float, r: float, color: str, sw: float = 1.0, lit: int = 24, off: str = "") -> str:
-    """24-spoke wheel. Spokes are tapered; with `lit` < 24 the remaining ones use the `off` colour (a 24-step gauge)."""
-    out = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{off or color}" stroke-width="{r * .055 * sw:.2f}"/>'
-    for k in range(24):
-        col = color if k < lit else off
-        a = f'rotate({k * 15} {cx} {cy})'
-        b = r * .022 * sw
-        out += (f'<path d="M{cx} {cy - r * .16:.2f} L{cx + b:.2f} {cy - r * .5:.2f} L{cx} {cy - r * .95:.2f} L{cx - b:.2f} {cy - r * .5:.2f}Z" fill="{col}" transform="{a}"/>'
-                f'<circle cx="{cx}" cy="{cy - r * .94:.2f}" r="{r * .024 * sw:.2f}" fill="{col}" transform="rotate({k * 15 + 7.5} {cx} {cy})"/>')
-    return out + f'<circle cx="{cx}" cy="{cy}" r="{r * .13:.2f}" fill="{color}"/>'
 
 
 def write(path: Path, text: str) -> None:

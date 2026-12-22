@@ -18,5 +18,5 @@ inside `<img>` SVGs. Fonts are in `scripts/fonts` (SIL Open Font License); brand
 
 Content lives in `scripts/poster/*.py` (toolbox in `work.ROWS`, intro text in `readme.py`).
 
-Colours are in `scripts/poster/common.py`: saffron `#FF671F`, white `#FFFFFF`, green `#046A38`, navy `#06038D`, plus tints
-of them for hairlines and small text. The display lettering is drawn in `scripts/poster/lettering.py`.
+Colours are in `scripts/poster/common.py`: softened saffron, white, green and navy. Solids (panels, keys, boxes, spheres, the
+24-spoke wheel) come from `scripts/poster/solid.py`, the extruded lettering from `scripts/poster/lettering.py`.
