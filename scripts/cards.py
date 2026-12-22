@@ -15,10 +15,11 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from poster.common import PAL, MODES, OUT, doc, typo, write  # noqa: E402
+from poster.common import MODES, OUT, doc, screen, typo, write  # noqa: E402
 from poster.hero import W, text  # noqa: E402
-from poster.solid import bar, slab, wheel3d  # noqa: E402
-from poster.lettering import solid, width  # noqa: E402
+from poster.fx import equalizer  # noqa: E402
+from poster.solid import bar, slab  # noqa: E402
+from poster.lettering import letters, solid, width  # noqa: E402
 
 OWNER = "RajdipDhar2007"
 EXCLUDE_LANGS = {"Jupyter Notebook"}  # notebook output dwarfs real code
@@ -95,47 +96,84 @@ def fetch_overview(login: str):
 MILESTONES = [7, 14, 30, 50, 100, 200, 300, 365, 500, 750, 1000, 2000]
 
 
+def reel(v: int, x: float, y: float, h: float, room: float, c: dict, uid: str, t0: float = 0) -> tuple[str, str]:
+    """A number that rolls into place like an odometer: (svg, css)."""
+    s = f"{v:,}"
+    h = min(h, h * room / width(s, h, .19, .16))
+    out, css, cx = "", "", x
+    for i, ch in enumerate(s):
+        w = width(ch, h, .19, .16)
+        if ch == ",":
+            out += solid(ch, cx, y, h, c, 4, .19, .16, uid=f"{uid}{i}", t0=t0 + 1)[0]
+        else:
+            turns, pitch = [*range(10), *range(int(ch) + 1)], h * 1.5
+            strip = "".join(letters(str(d), cx, y - k * pitch, h, f"url(#{uid}f)", .19, .16)[0] for k, d in enumerate(reversed(turns)))
+            last = (len(turns) - 1) * pitch
+            css += f"@keyframes {uid}{i}{{from{{transform:translateY({last:.1f}px)}}to{{transform:translateY(0)}}}}.{uid}{i}{{animation:{uid}{i} {1.6 + i * .25:.2f}s cubic-bezier(.15,.8,.2,1) {t0}s both}}"
+            out += f'<clipPath id="{uid}{i}c"><rect x="{cx - 2:.1f}" y="{y - 4}" width="{w + 6:.1f}" height="{h + 8:.1f}"/></clipPath><g clip-path="url(#{uid}{i}c)"><g class="{uid}{i}">{strip}</g></g>'
+        cx += w + h * .16
+    return (f'<linearGradient id="{uid}f" gradientUnits="userSpaceOnUse" x1="{x}" y1="0" x2="{cx:.0f}" y2="0"><stop offset="0" stop-color="{c["type"][0]}"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="{c["type"][2]}"/></linearGradient>{out}'), css
+
+
 def dashboard_svg(mode: str, stats: dict, langs: list[tuple[str, int]], streak: dict) -> str:
-    """Four total tiles, language shares as solid bars, and the streak on a solid 24-spoke gauge."""
-    c, H = PAL[mode], 448
-    css = "@keyframes gr{from{transform:scaleX(.02)}}.gr{transform-box:fill-box;transform-origin:left;animation:gr 1.8s cubic-bezier(.2,.8,.2,1) both}"
-    css += "@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}.fl{animation:fl 8s ease-in-out infinite}"
+    """Rolling totals, language bars with light flowing through them, and the streak as a burning ring."""
+    c, H = screen(mode), 448
+    tones = (c["saffron"], c["leaf"], c["indigo"], "#FFB37A", "#7DF5C4")
+    css = ("@keyframes gr{from{transform:scaleX(.02)}}.gr{transform-box:fill-box;transform-origin:left;animation:gr 1.6s cubic-bezier(.2,.8,.2,1) both}"
+           "@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.fl{animation:fl 3.6s ease-in-out infinite}"
+           "@keyframes flw{from{transform:translateX(-70px)}to{transform:translateX(230px)}}.flw{animation:flw 1.9s linear infinite}")
     body = ""
 
-    def number(v, x, y, h, room, uid, depth=5):
-        s = f"{v:,}"
-        h = min(h, h * room / width(s, h, .18, .15))
-        return solid(s, x, y, h, c, depth, .18, .15, uid=uid)[0]
+    def number(v, x, y, h, room, uid, t0=0.0):
+        nonlocal css
+        svg, more = reel(v, x, y, h, room, c, uid, t0)
+        css += more
+        return svg
 
     # totals
     tiles = [("commits", "commits this year"), ("prs", "pull requests"), ("stars", "stars"), ("followers", "followers")]
     for i, (key, label) in enumerate(tiles):
-        x = i * 217
-        body += (f'<g class="fl" style="animation-delay:-{i * 2}s">{slab(x, 6, 209, 118, c, 10, 20, uid=f"s{i}")}{number(stats[key], x + 24, 30, 34, 150, f"n{i}")}'
-                 f'{text(label, x + 24, 94, 14, c["muted"])}</g>')
+        x, tone = i * 217, tones[i % 3]
+        body += (f'<g class="fl" style="animation-delay:-{i * .9}s">{slab(x, 8, 209, 118, c, 10, 20, side=tone, uid=f"s{i}")}{number(stats[key], x + 24, 32, 36, 150, f"n{i}", i * .15)}'
+                 f'{text(label, x + 24, 98, 14, "#fff", typo.HEAD)}</g>')
+        eq, ecss = equalizer(x + 146, 60, 6, c, 24, i + 2)
+        body += f'<g class="fl" style="animation-delay:-{i * .9}s">{eq}</g>'
+    css += ecss
 
     # languages (share of code in public repositories)
     top, total = langs[:5], sum(v for _, v in langs) or 1
     peak = max((v for _, v in top), default=1) or 1
-    body += slab(0, 140, 426, 304, c, 11, 22, uid="sl") + text("Languages, by share of code", 26, 178, 16, c["ink"], typo.HEAD)
+    body += slab(0, 140, 426, 304, c, 11, 22, uid="sl", side=c["leaf"]) + text("Languages, by share of code", 26, 178, 17, "#fff", typo.HEAD)
     for i, (name, v) in enumerate(top):
-        y, ln = 208 + i * 43, max(4, 190 * v / peak)
-        body += (text(name, 26, y + 13, 14.5, c["ink"]) + f'<rect x="128" y="{y + 12}" width="204" height="4" rx="2" fill="{c["line"]}"/>'
-                 f'<g class="gr" style="animation-delay:{i * .12:.2f}s">{bar(128, y, ln, 16, c["saffron"], f"b{i}")}</g>'
-                 + text(f"{100 * v / total:.1f}%", 398, y + 13, 13.5, c["muted"], anchor="end"))
+        y, ln = 208 + i * 43, max(6, 190 * v / peak)
+        body += (text(name, 26, y + 13, 14.5, "#fff", typo.HEAD) + f'<rect x="128" y="{y + 12}" width="204" height="4" rx="2" fill="{c["line"]}"/>'
+                 f'<clipPath id="lc{i}"><rect x="128" y="{y}" width="{ln:.1f}" height="16"/></clipPath><g class="gr" style="animation-delay:{i * .12:.2f}s">{bar(128, y, ln, 16, tones[i], f"b{i}")}'
+                 f'<g clip-path="url(#lc{i})"><rect class="flw" x="128" y="{y}" width="60" height="16" fill="url(#shine)" style="animation-delay:-{i * .4:.1f}s"/></g></g>'
+                 + text(f"{100 * v / total:.1f}%", 402, y + 13, 14, ("#8E9BFF" if tones[i] == c["indigo"] else tones[i]), typo.HEAD, "end"))
 
-    # streak
+    # streak: a ring of light towards the next milestone, sparks on two orbits and a flame in the middle
     cur, x = streak["current"], 434
     nxt = next((m for m in MILESTONES if m > cur), cur + 1)
-    lit = max(1, round(24 * cur / nxt)) if cur else 0
-    gauge, wcss = wheel3d(x + 112, 318, 82, c, 18, 30, 16, 0, lit, spoke=c["leaf"])
-    body += slab(x, 140, 426, 304, c, 11, 22, uid="sr") + text("Contribution streak", x + 26, 178, 16, c["ink"], typo.HEAD) + f'<g class="fl">{gauge}</g>'
-    css += wcss
+    share, cx, cy, r = min(1, cur / nxt), x + 112, 312, 70
+    dots = "".join(f'<g class="orb" style="animation-delay:-{k * 1.1:.1f}s;animation-duration:{3 + k % 3}s"><circle cx="{cx}" cy="{cy - r - 14 + k % 2 * 28}" r="{2 + k % 2}" fill="{tones[k % 3]}"/></g>' for k in range(6))
+    flame = (f'<g class="fm"><path d="M{cx} {cy - 44} C{cx + 8} {cy - 22} {cx + 34} {cy - 14} {cx + 30} {cy + 12} C{cx + 28} {cy + 32} {cx + 12} {cy + 40} {cx} {cy + 40} C{cx - 14} {cy + 40} {cx - 30} {cy + 30} {cx - 30} {cy + 10} C{cx - 30} {cy - 6} {cx - 18} {cy - 12} {cx - 16} {cy - 26} C{cx - 8} {cy - 22} {cx - 4} {cy - 32} {cx} {cy - 44}Z" fill="url(#fm)"/></g>'
+             f'<g class="fm" style="animation-delay:-.3s"><path d="M{cx + 1} {cy - 12} C{cx + 6} {cy} {cx + 17} {cy + 6} {cx + 15} {cy + 20} C{cx + 13} {cy + 34} {cx - 13} {cy + 34} {cx - 15} {cy + 20} C{cx - 16} {cy + 8} {cx - 4} {cy + 2} {cx + 1} {cy - 12}Z" fill="#fff"/></g>')
+    arc = f'M{cx} {cy - r} A{r} {r} 0 1 1 {cx - .01} {cy - r}'
+    body += (slab(x, 140, 426, 304, c, 11, 22, uid="sr", side=c["saffron"]) + text("Contribution streak", x + 26, 178, 17, "#fff", typo.HEAD) +
+             f'<circle class="hot" cx="{cx}" cy="{cy}" r="100" fill="url(#hot)"/><path d="{arc}" fill="none" stroke="{c["line"]}" stroke-width="12"/>'
+             f'<path class="ar" d="{arc}" pathLength="100" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="{100 * share:.1f} 100"/>{dots}{flame}')
+    body += (f'<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["leaf"]}"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="{c["saffron"]}"/></linearGradient>'
+             f'<linearGradient id="fm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC48F"/><stop offset=".5" stop-color="{c["saffron"]}"/><stop offset="1" stop-color="#FF4B12"/></linearGradient>'
+             f'<radialGradient id="hot"><stop offset="0" stop-color="{c["saffron"]}" stop-opacity=".8"/><stop offset="1" stop-color="{c["saffron"]}" stop-opacity="0"/></radialGradient></defs>')
+    css += ("@keyframes ar{from{stroke-dasharray:0 100}}.ar{animation:ar 2.2s cubic-bezier(.3,.8,.2,1) both}"
+            f"@keyframes orb{{to{{transform:rotate(360deg)}}}}.orb{{transform-origin:{cx}px {cy}px;animation:orb 4s linear infinite}}"
+            "@keyframes fm{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.94,1.1) skewX(3deg)}50%{transform:scale(1.05,.95)}75%{transform:scale(.96,1.07) skewX(-4deg)}}.fm{transform-box:fill-box;transform-origin:50% 100%;animation:fm .9s ease-in-out infinite}"
+            "@keyframes hot{0%,100%{opacity:.5}50%{opacity:1}}.hot{animation:hot 1.8s ease-in-out infinite}")
     x += 226
     rows = [(cur, "days in a row now"), (streak["longest"], "days, longest run"), (streak["total"], "contributions in total")]
     for i, (v, label) in enumerate(rows):
-        y = 212 + i * 72
-        body += number(v, x, y, 25, 150, f"r{i}", 4) + text(label, x, y + 47, 13, c["muted"])
+        y = 210 + i * 72
+        body += number(v, x, y, 27, 160, f"r{i}", .3 + i * .2) + text(label, x, y + 47, 13, c["muted"])
     label = (f'GitHub: {stats["commits"]} commits this year, {stats["prs"]} pull requests, {stats["stars"]} stars, {stats["followers"]} followers; '
              f'current streak {cur} days, longest {streak["longest"]}, {streak["total"]} contributions in total')
     return doc(W, H, body, css, "", label)

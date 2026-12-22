@@ -15,17 +15,29 @@ OUT = ROOT / "assets"
 # page: GitHub's own background; face / side / deep / rim: a solid's front, its edge, the far end of the edge, the lit outline;
 # edge: side of lettering; warm: saffron for small text; icons: keycap glyphs; cap: keycap top; pearl: the "white" of solid objects; ink / muted: text; line: grooves and hairlines
 PAL = {
-    "dark": dict(dark=True, page="#0D1117", face="#182036", side="#33406A", deep="#141B30", rim="#3A4771", cap="#26314F", line="#303C61",
-                 ink="#DEE3F0", muted="#9DA8C6", pearl="#C9D0E3", saffron="#E3A078", leaf="#7FBCA0", indigo="#6877B8", shadow="#04060C", shade=.45,
-                 sky0="#121A30", sky1="#2D3768", type=("#EDBF9F", "#E4E7F1", "#A5D3BD"), body=("#F0CDB3", "#E4E7F1", "#B4DCC9"), edge="#5563A3", warm="#E3A078", icons=("#EBAE88", "#A3B0E6", "#92CDB2")),
-    "light": dict(dark=False, page="#FFFFFF", face="#F3F5FB", side="#C3CBE2", deep="#A4AFD0", rim="#FFFFFF", cap="#FBFCFF", line="#D5DBEC",
-                  ink="#333B68", muted="#626B92", pearl="#E9ECF6", saffron="#DC9063", leaf="#5FA286", indigo="#7C8AC6", shadow="#5B6794", shade=.22,
-                  sky0="#F1F3FA", sky1="#CFD7EE", type=("#C97B4F", "#4A5590", "#468A6E"), body=("#9A522D", "#3A4478", "#2B6B51"), edge="#B9C3E4", warm="#A85C35", icons=("#C9774A", "#6473B8", "#4A9175")),
+    "dark": dict(dark=True, page="#0D1117", face="#10143C", side="#3442D9", deep="#0A0D30", rim="#4A59F5", cap="#1C2470", line="#2C3796",
+                 ink="#F7F8FF", muted="#B9C2F5", pearl="#FFFFFF", saffron="#FF7A2B", leaf="#12DE8C", indigo="#5468FF", shadow="#02030C", shade=.5,
+                 sky0="#070A28", sky1="#2B31B4", type=("#FF8A3C", "#FFFFFF", "#2BF0A0"), body=("#FFC9A3", "#FFFFFF", "#A9F9D6"), edge="#3E4CF0", warm="#FF9A55", icons=("#FFFFFF", "#FFFFFF", "#FFFFFF")),
+    # only for what stands directly on a white page (titles, chart, labels); panels are dark screens in both themes, see screen()
+    "light": dict(dark=False, page="#FFFFFF", face="#F4F6FF", side="#AEB8FF", deep="#8A97F5", rim="#FFFFFF", cap="#FFFFFF", line="#CDD4FF",
+                  ink="#12185F", muted="#454E93", pearl="#E9ECFF", saffron="#FF671F", leaf="#08A869", indigo="#3542F0", shadow="#3A46A8", shade=.22,
+                  sky0="#F4F6FF", sky1="#C9D1FF", type=("#F25A05", "#1D27D6", "#009A5E"), body=("#B8430A", "#1A2191", "#00704A"), edge="#B7C0FF", warm="#D14E06", icons=("#FFFFFF", "#FFFFFF", "#FFFFFF")),
 }
+
+
+def screen(mode: str) -> dict:
+    """Palette of a panel: a lit dark screen, whatever the page behind it looks like."""
+    return PAL["dark"]
+
+
 MODES = ("dark", "light")
 # shared slow movements: a band of light across lettering, a pool of light drifting over panels
-BASE_CSS = ("@keyframes swp{0%,30%{transform:translateX(0)}75%,100%{transform:translateX(1000px)}}.swp{animation:swp 9s ease-in-out infinite}"
-            "@keyframes dri{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--go))}}.dri{animation:dri 18s ease-in-out infinite}")
+BASE_CSS = ("@keyframes swp{0%,30%{transform:translateX(0)}75%,100%{transform:translateX(1000px)}}.swp{animation:swp 6s ease-in-out infinite}"
+            "@keyframes dri{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--go))}}.dri{animation:dri 11s ease-in-out infinite}"
+            "@keyframes trc{to{stroke-dashoffset:-100}}.trc{animation:trc 7s linear infinite}"
+            "@keyframes enr{to{stroke-dashoffset:-60}}.enr{animation:enr 3.2s linear infinite}"
+            "@keyframes ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.inkd{stroke-dasharray:1 1;animation:ink 1.3s cubic-bezier(.5,0,.2,1) both}"
+            "@keyframes sid{from{opacity:0}}.sid{animation:sid .8s ease-out both}")
 BASE_DEFS = ('<linearGradient id="shine"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>')
 REDUCE = "@media (prefers-reduced-motion: reduce){*{animation:none!important}}"
 EPS = 0.01

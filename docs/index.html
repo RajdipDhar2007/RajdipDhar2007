@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#121A30">
+<meta name="theme-color" content="#070A28">
 <title>Bug Hunter · Rajdip Dhar</title>
 <meta name="description" content="Bug Hunter: a small space shooter. Defend the repo from the bugs. Built by Rajdip Dhar.">
 <style>
@@ -12,33 +12,33 @@
 @font-face{font-family:"Poppins";font-weight:800;src:url(fonts/Poppins-ExtraBold.ttf)}
 @font-face{font-family:"SpaceMono";font-weight:700;src:url(fonts/SpaceMono-Bold.ttf)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0D1117;overflow:hidden;touch-action:none;overscroll-behavior:none;font-family:Poppins,system-ui,sans-serif;color:#DEE3F0;user-select:none;-webkit-user-select:none}
-body{display:flex;align-items:flex-start;justify-content:center;padding-top:4px;background:radial-gradient(900px 600px at 25% 20%,rgba(227,160,120,.07),transparent 70%),radial-gradient(900px 700px at 80% 75%,rgba(127,188,160,.08),transparent 70%),linear-gradient(#121A30,#0D1117)}
-canvas{display:block;border-radius:18px;box-shadow:0 0 0 1px #3A4771,1px 1px 0 #313D66,2px 2px 0 #2D395F,3px 3px 0 #293458,4px 4px 0 #263052,5px 5px 0 #222B4B,6px 6px 0 #1E2744,7px 7px 0 #1B233D,8px 8px 0 #171E36,0 24px 60px rgba(5,8,18,.5);cursor:crosshair;background:#182036}
+html,body{margin:0;height:100%;background:#0D1117;overflow:hidden;touch-action:none;overscroll-behavior:none;font-family:Poppins,system-ui,sans-serif;color:#F7F8FF;user-select:none;-webkit-user-select:none}
+body{display:flex;align-items:flex-start;justify-content:center;padding-top:4px;background:radial-gradient(900px 600px at 25% 20%,rgba(255,122,43,.2),transparent 70%),radial-gradient(900px 700px at 80% 75%,rgba(18,222,140,.18),transparent 70%),linear-gradient(#070A28,#0D1117)}
+canvas{display:block;border-radius:18px;box-shadow:0 0 0 1px #4A59F5,1px 1px 0 #3442D9,2px 2px 0 #2F3CC4,3px 3px 0 #2A35AE,4px 4px 0 #252F99,5px 5px 0 #202884,6px 6px 0 #1B226F,7px 7px 0 #161C5A,8px 8px 0 #111645,0 24px 60px rgba(5,8,18,.5);cursor:crosshair;background:#10143C}
 .bar{position:fixed;left:0;right:0;display:flex;gap:10px;padding:10px 14px;pointer-events:none;z-index:2}
 .mid{display:flex;gap:8px}
 .bar.bot{bottom:0;justify-content:space-between;align-items:center;height:56px;padding:0 14px;background:linear-gradient(transparent,rgba(13,17,23,.9))}
-.btn,.lnk{pointer-events:auto;font:600 12px Poppins,sans-serif;color:#DEE3F0;background:linear-gradient(135deg,#2A355A,#182036);border:1px solid #3A4771;border-radius:12px;padding:8px 14px;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 #141B30;transition:transform .15s,box-shadow .15s,border-color .15s}
-.btn:hover,.lnk:hover{border-color:#E3A078}
-.btn:active,.lnk:active{transform:translateY(3px);box-shadow:0 1px 0 #141B30}
-:focus-visible{outline:2px solid #E3A078;outline-offset:2px}
+.btn,.lnk{pointer-events:auto;font:600 12px Poppins,sans-serif;color:#F7F8FF;background:linear-gradient(135deg,#2B31B4,#141952);border:1px solid #4A59F5;border-radius:12px;padding:8px 14px;text-decoration:none;cursor:pointer;box-shadow:0 4px 0 #060822;transition:transform .15s,box-shadow .15s,border-color .15s}
+.btn:hover,.lnk:hover{border-color:#FF7A2B}
+.btn:active,.lnk:active{transform:translateY(3px);box-shadow:0 1px 0 #060822}
+:focus-visible{outline:2px solid #FF7A2B;outline-offset:2px}
 canvas:focus-visible{outline:none}
-.lnk.star{border-color:#7FBCA0}
+.lnk.star{border-color:#12DE8C}
 @media (max-height:520px){.bar.bot{display:none}}
-@media (max-width:420px){.lnk,.btn{padding:7px 10px;font-size:11px}}
+@media (max-width:420px){.lnk,.btn{padding:7px 7px;font-size:10px;white-space:nowrap}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Bug Hunter game" tabindex="0"></canvas>
-<div class="bar bot"><a class="lnk" href="https://github.com/RajdipDhar2007">&larr; Profile</a><span class="mid"><button class="btn" id="bMute" aria-label="Toggle sound">SOUND ON</button><button class="btn" id="bPause" aria-label="Pause">PAUSE</button></span><a class="lnk star" href="https://github.com/RajdipDhar2007/RajdipDhar2007">&#9733; Star the repo</a></div>
+<div class="bar bot"><a class="lnk" href="https://github.com/RajdipDhar2007">&larr; Profile</a><a class="lnk" href="explore.html">Project World</a><span class="mid"><button class="btn" id="bMute" aria-label="Toggle sound">SOUND ON</button><button class="btn" id="bPause" aria-label="Pause">PAUSE</button></span><a class="lnk star" href="https://github.com/RajdipDhar2007/RajdipDhar2007">&#9733; Star the repo</a></div>
 
 <script>
 (() => {
 'use strict';
 /* ============================================================== setup */
 const W = 540, H = 720, TAU = Math.PI * 2;
-// same softened saffron, white, green and navy as the profile (scripts/poster/common.py)
-const C = { acc: '#E3A078', vio: '#A3B0E6', pink: '#EDBF9F', green: '#7FBCA0', red: '#D9777F', gold: '#E6C48A', ink: '#DEE3F0', mut: '#9DA8C6', line: '#3A4771', deep: '#141B30' };
+// same vivid saffron, white, green and navy as the profile (scripts/poster/common.py)
+const C = { acc: '#FF7A2B', vio: '#8A9AFF', pink: '#FFC48F', green: '#12DE8C', red: '#FF4D6A', gold: '#FFD24A', ink: '#F7F8FF', mut: '#B9C2F5', line: '#4A59F5', deep: '#0A0D30' };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0];
@@ -281,12 +281,12 @@ function stepParts(dt) {
 }
 
 /* ============================================================== drawing */
-function glow(col, blur) { ctx.shadowColor = col; ctx.shadowBlur = blur * 0.45; }
+function glow(col, blur) { ctx.shadowColor = col; ctx.shadowBlur = blur * 0.9; }
 function noGlow() { ctx.shadowBlur = 0; }
 // low-poly hills rolling towards the player, drawn far to near
 const hill = (i, j) => { const n = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return (n - Math.floor(n)) * Math.min(1, Math.abs(i) / 4) + Math.min(1, Math.abs(i) / 7) * 0.5; };
 function drawLand() {
-  const hz = H * 0.6, N = 13, X = 10, go = t * (calm ? 0 : 0.35), base = Math.floor(go), fr = go - base;
+  const hz = H * 0.6, N = 13, X = 10, go = t * (calm ? 0 : 1.1), base = Math.floor(go), fr = go - base;
   const pt = (i, k) => { const z = Math.max(0.25, k - fr + 1.2), s = 1 / z; return [W / 2 + i * 125 * s, hz + 250 * s - hill(i, k + base) * 185 * s]; };
   for (let k = N; k >= -1; k--) {
     const far = k / N;
@@ -295,25 +295,25 @@ function drawLand() {
       const lit = clamp(0.5 + (hill(i + 1, k + base) - hill(i, k + base)) * 0.6, 0, 1);
       for (const [tri, e] of [[[a, b, c], 0.12], [[a, c, d], -0.06]]) {
         const m = clamp(lit + e, 0, 1) * (1 - far * 0.55);
-        ctx.fillStyle = ctx.strokeStyle = `rgb(${36 + m * 38 | 0},${46 + m * 42 | 0},${88 + m * 58 | 0})`; ctx.lineWidth = 0.6;
+        ctx.fillStyle = ctx.strokeStyle = `rgb(${20 + m * 56 | 0},${24 + m * 66 | 0},${104 + m * 140 | 0})`; ctx.lineWidth = 0.6;
         ctx.beginPath(); ctx.moveTo(...tri[0]); ctx.lineTo(...tri[1]); ctx.lineTo(...tri[2]); ctx.closePath(); ctx.fill(); ctx.stroke();
       }
     }
   }
-  const sh = ctx.createLinearGradient(0, hz - 60, 0, H); sh.addColorStop(0, 'rgba(24,32,54,0)'); sh.addColorStop(1, 'rgba(20,27,48,.6)'); ctx.fillStyle = sh; ctx.fillRect(0, hz - 60, W, H);
+  const sh = ctx.createLinearGradient(0, hz - 60, 0, H); sh.addColorStop(0, 'rgba(10,13,48,0)'); sh.addColorStop(1, 'rgba(10,13,48,.55)'); ctx.fillStyle = sh; ctx.fillRect(0, hz - 60, W, H);
 }
 // solid body shading: lit from the upper left
 function solidFill(r, col) { const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r * 1.15); g.addColorStop(0, '#F1EDEA'); g.addColorStop(0.3, col); g.addColorStop(1, C.deep); return g; }
 function drawBg() {
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#121A30'); g.addColorStop(1, '#2D3768');
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070A28'); g.addColorStop(1, '#2B31B4');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   // drifting pools of light
-  for (const [x, y, r, col, sp] of [[120, 200, 260, 'rgba(227,160,120,.13)', 0.15], [430, 240, 280, 'rgba(127,188,160,.13)', 0.11], [270, 560, 240, 'rgba(104,119,184,.16)', 0.09]]) {
+  for (const [x, y, r, col, sp] of [[120, 200, 260, 'rgba(255,122,43,.34)', 0.4], [430, 240, 280, 'rgba(18,222,140,.28)', 0.3], [270, 560, 240, 'rgba(110,90,255,.3)', 0.25]]) {
     const ox = Math.sin(t * sp) * 40, oy = Math.cos(t * sp * 1.3) * 30, rg = ctx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
     rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
   }
   drawLand();
-  for (const s of stars) { if (s.y > H * 0.58) continue; const a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 0.9 + s.tw)); ctx.fillStyle = `rgba(201,208,227,${a * (0.35 + s.l * 0.3)})`; const z = 1 + s.l * 0.7; ctx.fillRect(s.x, s.y, z, z + s.l); }
+  for (const s of stars) { if (s.y > H * 0.58) continue; const a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 2.4 + s.tw)); ctx.fillStyle = `rgba(255,255,255,${a * (0.35 + s.l * 0.3)})`; const z = 1 + s.l * 0.7; ctx.fillRect(s.x, s.y, z, z + s.l); }
 }
 function drawShip() {
   ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(P.tilt * 0.25);
@@ -321,7 +321,7 @@ function drawShip() {
   glow(C.acc, 18);
   ctx.fillStyle = C.ink; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(13, 14); ctx.lineTo(0, 8); ctx.lineTo(-13, 14); ctx.closePath(); ctx.fill();
   noGlow();
-  const g = ctx.createLinearGradient(-13, 0, 13, 0); g.addColorStop(0, '#C9D0E3'); g.addColorStop(0.5, '#8F9BCB'); g.addColorStop(0.5, '#6877B8'); g.addColorStop(1, '#4A5794');
+  const g = ctx.createLinearGradient(-13, 0, 13, 0); g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.5, '#AEB8FF'); g.addColorStop(0.5, '#5468FF'); g.addColorStop(1, '#2B31B4');
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(9, 11); ctx.lineTo(0, 6); ctx.lineTo(-9, 11); ctx.closePath(); ctx.fill();
   ctx.fillStyle = C.deep; ctx.beginPath(); ctx.arc(0, -2, 3, 0, TAU); ctx.fill();
   // flame
@@ -335,11 +335,11 @@ function drawBug(e) {
   if (e.flash > 0) { e.flash -= 1 / 60; ctx.filter = 'brightness(1.5)'; }
   glow(e.col, 12); ctx.strokeStyle = e.col; ctx.lineWidth = 2; ctx.lineCap = 'round';
   if (e.type === 'fly') {
-    ctx.fillStyle = 'rgba(237,191,159,.35)'; ctx.beginPath(); ctx.ellipse(-r * 0.9, -2, r * 0.9, r * 0.45, -0.4 + w * 0.5, 0, TAU); ctx.ellipse(r * 0.9, -2, r * 0.9, r * 0.45, 0.4 - w * 0.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,196,143,.45)'; ctx.beginPath(); ctx.ellipse(-r * 0.9, -2, r * 0.9, r * 0.45, -0.4 + w * 0.5, 0, TAU); ctx.ellipse(r * 0.9, -2, r * 0.9, r * 0.45, 0.4 - w * 0.5, 0, TAU); ctx.fill();
     ctx.fillStyle = solidFill(r, e.col); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.55, r * 0.9, 0, 0, TAU); ctx.fill();
   } else {
     for (let i = -1; i <= 1; i++) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * r * 0.5, i * r * 0.5); ctx.lineTo(s * (r * 1.25 + w * 2 * (i + 1.3)), i * r * 0.7 + w * 2.5 * s); ctx.stroke(); }
-    ctx.fillStyle = solidFill(r, e.type === 'beetle' ? '#6877B8' : '#5FA286'); ctx.beginPath(); ctx.ellipse(0, 2, r * 0.85, r, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = solidFill(r, e.type === 'beetle' ? '#5468FF' : '#0FBF78'); ctx.beginPath(); ctx.ellipse(0, 2, r * 0.85, r, 0, 0, TAU); ctx.fill(); ctx.stroke();
     if (e.type === 'beetle') { ctx.beginPath(); ctx.moveTo(0, -r + 4); ctx.lineTo(0, r + 2); ctx.stroke(); ctx.fillStyle = C.vio; ctx.globalAlpha = 0.6; ctx.fillRect(-r * 0.55, -2, r * 1.1, 4); ctx.globalAlpha = 1; }
     ctx.beginPath(); ctx.moveTo(-4, -r); ctx.lineTo(-9, -r - 8); ctx.moveTo(4, -r); ctx.lineTo(9, -r - 8); ctx.stroke();
   }
@@ -354,7 +354,7 @@ function drawBoss(e) {
   const r = e.r, pulse = 1 + Math.sin(e.age * 4) * 0.04; ctx.scale(pulse, pulse);
   glow(C.red, 30); ctx.strokeStyle = C.red; ctx.lineWidth = 4; ctx.lineCap = 'round';
   for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const a = (i - 2) * 0.35, w = Math.sin(e.age * 5 + i) * 6; ctx.beginPath(); ctx.moveTo(s * r * 0.7, (i - 2) * 14); ctx.lineTo(s * (r + 30 + w), (i - 2) * 22 + 20 * Math.sin(a) + w); ctx.stroke(); }
-  ctx.fillStyle = solidFill(r, '#A6525E'); ctx.beginPath(); ctx.ellipse(0, 4, r * 0.95, r, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = solidFill(r, '#E0304F'); ctx.beginPath(); ctx.ellipse(0, 4, r * 0.95, r, 0, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.fillStyle = 'rgba(20,27,48,.28)'; for (let i = -2; i <= 2; i++) ctx.fillRect(-r * 0.6, i * 16 - 2, r * 1.2, 4);
   ctx.beginPath(); ctx.moveTo(-14, -r); ctx.lineTo(-30, -r - 26); ctx.moveTo(14, -r); ctx.lineTo(30, -r - 26); ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-18, -14, 9, 0, TAU); ctx.arc(18, -14, 9, 0, TAU); ctx.fill();
@@ -375,18 +375,18 @@ function text(s, x, y, size, col, font = 'Poppins', weight = 600, align = 'cente
 // the profile's own lettering (scripts/poster/lettering.py): strokes on a 4 x 6 grid, [width, path]
 const GLYPHS = { '0': [4, 'M1 0 H3 L4 1 V5 L3 6 H1 L0 5 V1Z'], '1': [1.2, 'M0 1.2 L1.2 0 V6'], '2': [4, 'M0 0 H3 L4 1 V2 L3 3 H1 L0 4 V6 H4'], '3': [4, 'M0 0 H3 L4 1 V2 L3 3 L4 4 V5 L3 6 H0 M1.4 3 H3'], '4': [4, 'M0 0 V3.7 H4 M4 0 V6'], '5': [4, 'M4 0 H0 V2.8 H3 L4 3.8 V5 L3 6 H0'], '6': [4, 'M3.6 0 H1 L0 1 V5 L1 6 H3 L4 5 V3.8 L3 2.8 H1.4'], '7': [4, 'M0 0 H4 V1 L1.6 6'], '8': [4, 'M1 0 H3 L4 1 V5 L3 6 H1 L0 5 V1Z M1.4 3 H4'], '9': [4, 'M.4 6 H3 L4 5 V1 L3 0 H1 L0 1 V2.2 L1 3.2 H2.6'], A: [4, 'M0 6 V1 L1 0 H3 L4 1 V6 M1.5 3.7 H4'], B: [4, 'M0 0 H3 L4 1 V2 L3 3 L4 4 V5 L3 6 H0Z M1.4 3 H3'], D: [4, 'M0 0 H2.8 L4 1.2 V4.8 L2.8 6 H0Z'], E: [3.8, 'M3.8 0 H1 L0 1 V5 L1 6 H3.8 M1.4 3 H3.4'], F: [3.8, 'M3.8 0 H1 L0 1 V6 M1.4 3 H3.4'], G: [4, 'M4 0 H1 L0 1 V5 L1 6 H4 V3.2 H2.2'], H: [4, 'M0 0 V6 M4 0 V6 M0 3 H4'], L: [3.6, 'M0 0 V5 L1 6 H3.6'], N: [4, 'M0 6 V0 L4 6 V0'], P: [4, 'M0 6 V0 H3 L4 1 V2.7 L3 3.7 H1.4'], R: [4, 'M0 6 V0 H3 L4 1 V2.7 L3 3.7 H1.4 M2.3 3.7 L4 6'], S: [4, 'M4 0 H1 L0 1 V2 L1 3 H3 L4 4 V5 L3 6 H0'], T: [4, 'M0 0 H4 M2 1.3 V6'], U: [4, 'M0 0 V5 L1 6 H3 L4 5 V0'], V: [4, 'M0 0 V3.6 L2 6 L4 3.6 V0'], W: [5, 'M0 0 V6 L2.5 3 L5 6 V0'] };
 // extruded title centred on x with its top at y, h high and never wider than max
-function title(s, x, y, h, max = W - 60, stops = ['#EDBF9F', '#E4E7F1', '#A5D3BD']) {
+function title(s, x, y, h, max = W - 60, stops = ['#FF8A3C', '#FFFFFF', '#2BF0A0']) {
   const wt = 1.05, gap = 0.95, adv = ch => ch === ' ' ? 2.4 : GLYPHS[ch][0] + wt + gap;
   const units = [...s].reduce((n, ch) => n + adv(ch), 0) - gap;
   const k = Math.min(h / (6 + wt), max / units), dp = Math.max(3, Math.round(k * 0.9)), path = new Path2D();
   let u = wt / 2;
   for (const ch of s) { if (ch !== ' ') path.addPath(new Path2D(GLYPHS[ch][1]), new DOMMatrix([1, 0, 0, 1, u, wt / 2])); u += adv(ch); }
   ctx.save(); ctx.translate(x - units * k / 2, y); ctx.scale(k, k); ctx.lineWidth = wt; ctx.lineJoin = ctx.lineCap = 'round';
-  for (let i = dp; i > 0; i--) { const m = i / dp; ctx.save(); ctx.translate(i / k, i / k); ctx.strokeStyle = `rgb(${85 - 45 * m | 0},${99 - 50 * m | 0},${163 - 81 * m | 0})`; ctx.stroke(path); ctx.restore(); }
+  for (let i = dp; i > 0; i--) { const m = i / dp; ctx.save(); ctx.translate(i / k, i / k); ctx.strokeStyle = `rgb(${62 - 44 * m | 0},${76 - 56 * m | 0},${240 - 160 * m | 0})`; ctx.stroke(path); ctx.restore(); }
   const g = ctx.createLinearGradient(0, 0, units, 6); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
   ctx.strokeStyle = g; ctx.stroke(path); ctx.restore();
 }
-const ROSE = ['#EDBF9F', '#D9777F', '#B9606C'];
+const ROSE = ['#FFB37A', '#FF4D6A', '#D81E4A'];
 function drawHud() {
   text(String(score).padStart(6, '0'), 18, 38, 24, C.ink, 'SpaceMono', 700, 'left', 8);
   text('BEST ' + String(best).padStart(6, '0'), 18, 58, 11, C.mut, 'SpaceMono', 700, 'left');
@@ -414,34 +414,27 @@ function drawHud() {
   }
 }
 function panel(x, y, w, h) {
-  for (let i = 9; i > 0; i--) { const m = i / 9; ctx.fillStyle = `rgb(${51 - 31 * m | 0},${64 - 37 * m | 0},${106 - 58 * m | 0})`; ctx.beginPath(); ctx.roundRect(x + i, y + i, w, h, 22); ctx.fill(); }
-  const f = ctx.createLinearGradient(x, y, x + w, y + h); f.addColorStop(0, '#28325A'); f.addColorStop(0.5, '#182036'); f.addColorStop(1, '#233343');
-  const e = ctx.createLinearGradient(x, y, x + w, y + h); e.addColorStop(0, '#94785F'); e.addColorStop(0.45, C.line); e.addColorStop(1, '#5F8A85');
+  for (let i = 9; i > 0; i--) { const m = i / 9; ctx.fillStyle = `rgb(${52 - 42 * m | 0},${66 - 53 * m | 0},${217 - 169 * m | 0})`; ctx.beginPath(); ctx.roundRect(x + i, y + i, w, h, 22); ctx.fill(); }
+  const f = ctx.createLinearGradient(x, y, x + w, y + h); f.addColorStop(0, '#262D8C'); f.addColorStop(0.5, '#10143C'); f.addColorStop(1, '#0E3F52');
+  const e = ctx.createLinearGradient(x, y, x + w, y + h); e.addColorStop(0, '#FF7A2B'); e.addColorStop(0.45, C.line); e.addColorStop(1, '#12DE8C');
   ctx.fillStyle = f; ctx.strokeStyle = e; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x, y, w, h, 22); ctx.fill(); ctx.stroke();
 }
-// tilted 24-spoke wheel
-function drawWheel(x, y, r) {
-  const a0 = calm ? 0 : t * 0.12;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.22); ctx.scale(0.78, 1);
-  const rim = ctx.createLinearGradient(-r, -r, r, r); rim.addColorStop(0, '#A3B0E6'); rim.addColorStop(1, '#5563A3');
-  for (let i = 12; i > 0; i--) { ctx.strokeStyle = i > 6 ? '#2B3560' : '#3C4A80'; ctx.lineWidth = r * 0.13; ctx.beginPath(); ctx.arc(-i, i * 0.3, r, 0, TAU); ctx.stroke(); }
-  for (let i = 0; i < 24; i++) {
-    ctx.save(); ctx.rotate(a0 + i * TAU / 24);
-    for (const [side, col] of [[-1, '#C9D0E3'], [1, '#8791B4']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, -r * 0.12); ctx.lineTo(side * r * 0.05, -r * 0.48); ctx.lineTo(0, -r * 0.94); ctx.closePath(); ctx.fill(); }
-    ctx.restore();
-  }
-  ctx.strokeStyle = rim; ctx.lineWidth = r * 0.13; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
-  ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, TAU); ctx.fill(); ctx.fillStyle = C.acc; ctx.beginPath(); ctx.arc(0, 0, r * 0.08, 0, TAU); ctx.fill();
-  ctx.restore();
+// tricolour sun cut by sinking bands, as in the profile's header
+function drawSun(x, y, r) {
+  const u = calm ? 0 : t, h = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * (1.9 + 0.12 * Math.sin(u * 2))); h.addColorStop(0, 'rgba(255,122,43,.6)'); h.addColorStop(1, 'rgba(255,122,43,0)'); ctx.fillStyle = h; ctx.fillRect(0, 0, W, y + r * 2.1);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); for (let i = 0; i < 6; i++) { const k = (i / 6 + u * 0.1) % 1; ctx.rect(x - r, y + k * r, 2 * r, 1 + k * 11); } ctx.clip('evenodd');
+  const g = ctx.createLinearGradient(0, y - r, 0, y + r); g.addColorStop(0.04, '#FF7A2B'); g.addColorStop(0.38, '#FFC48F'); g.addColorStop(0.5, '#FFFFFF'); g.addColorStop(0.64, '#9DF7D0'); g.addColorStop(0.95, '#12DE8C');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.restore();
+  for (let i = 0; i < 2; i++) { const k = (u * 0.3 + i / 2) % 1; ctx.strokeStyle = i ? C.green : C.acc; ctx.globalAlpha = 0.7 * (1 - k); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r * (1 + k), 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1;
 }
 function drawMenu() {
-  drawWheel(W / 2, 112, 74);
+  drawSun(W / 2, 112, 82);
   title('BUG HUNTER', W / 2, 212 + (calm ? 0 : Math.sin(t * 0.8) * 4), 60, 460);
   text('Defend the repo from the bugs', W / 2, 306, 15, C.mut, 'Poppins', 400);
   panel(70, 340, W - 140, 172);
   const rows = [['MOVE', 'mouse  /  touch  /  arrows  /  WASD'], ['SHOOT', 'automatic. just stay alive'], ['POWER-UPS', 'R rapid  S weapon  H shield  N nuke'], ['PAUSE', 'P or Esc      SOUND  M']];
   rows.forEach((r, i) => { text(r[0], 92, 378 + i * 36, 11, C.vio, 'SpaceMono', 700, 'left'); text(r[1], 178, 378 + i * 36, 12, C.ink, 'Poppins', 400, 'left'); });
-  const pulse = 0.8 + 0.2 * Math.sin(t * 1.8);
+  const pulse = 0.75 + 0.25 * Math.sin(t * 3.4);
   ctx.globalAlpha = pulse; text('CLICK, TAP OR PRESS ENTER TO START', W / 2, 606, 14, C.ink, 'SpaceMono', 700, 'center', 10); ctx.globalAlpha = 1;
   text('best  ' + String(best).padStart(6, '0') + '   ' + (best ? rank(best) : 'no score yet'), W / 2, 640, 12, C.gold, 'SpaceMono', 700);
   text('built by Rajdip Dhar', W / 2, 700, 11, C.mut, 'Poppins', 400);
@@ -457,13 +450,13 @@ function drawOver() {
   text(rank(score), W / 2, 392, 16, C.gold, 'Poppins', 600);
   text(`wave ${wave}    bugs squashed ${kills}`, W / 2, 424, 12, C.mut, 'SpaceMono', 700);
   if (newBest) text('NEW BEST!', W / 2, 462, 18, C.green, 'SpaceMono', 700, 'center', 12); else text('best ' + best, W / 2, 462, 13, C.mut, 'SpaceMono', 700);
-  if (overT > 0.8) { ctx.globalAlpha = 0.8 + 0.2 * Math.sin(t * 1.8); text('CLICK, TAP OR PRESS ENTER TO RETRY', W / 2, 560, 14, C.ink, 'SpaceMono', 700, 'center', 10); }
+  if (overT > 0.8) { ctx.globalAlpha = 0.75 + 0.25 * Math.sin(t * 3.4); text('CLICK, TAP OR PRESS ENTER TO RETRY', W / 2, 560, 14, C.ink, 'SpaceMono', 700, 'center', 10); }
   ctx.globalAlpha = 1;
 }
 function draw() {
   ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
   ctx.save();
-  if (shake > 0.3 && !calm) ctx.translate(rnd(-shake, shake) * 0.5, rnd(-shake, shake) * 0.5);
+  if (shake > 0.3 && !calm) ctx.translate(rnd(-shake, shake) * 0.8, rnd(-shake, shake) * 0.8);
   drawBg();
   if (state !== 'menu') {
     for (const pw of powers) drawPower(pw);

@@ -31,7 +31,9 @@ def test_generated_svgs_are_valid(mode):
     _ok(hero.section_title("PROJECTS", mode))
     _ok(hero.contact_button("Email", "x@y.z", "gmail", mode))
     _ok(arcade.arcade_card(mode))
-    _ok(work.toolbox(mode))
+    for r, (_, keys) in enumerate(work.ROWS):
+        _ok(work.row_label(r, mode))
+        _ok(work.key_tile(r, len(keys) - 1, mode))
     for art in work.ART:
         _ok(work.project_card(dict(key="x", name="Sample & Co", desc="A <short> description.", chips=["C"], art=art), mode))
     _ok(panels.intro(mode))

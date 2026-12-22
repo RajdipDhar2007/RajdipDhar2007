@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 import sys
+from urllib.parse import quote
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +23,13 @@ def pic(path: str, alt: str, width: str = "100%", extra: str = "", dark: bool = 
 
 def title(slug: str, alt: str) -> str:
     return f'<h3>{pic("assets/titles/" + slug + "-{m}.svg", alt)}</h3>'
+
+
+def keyboard() -> str:
+    """Every key opens Project World with the repositories that use that tool."""
+    from poster.work import ROWS
+    return "\n".join(f'<p>{pic(f"assets/keys/row{r}-{{m}}.svg", label, "16%")}' + "".join(f'<a href="{SITE}explore.html#{quote(name)}">{pic(f"assets/keys/{r}{i}-{{m}}.svg", name, "14%")}</a>' for i, (_, name) in enumerate(keys)) + "</p>"
+                     for r, (label, keys) in enumerate(ROWS))
 
 
 def button(slug: str, alt: str, href: str, width: str) -> str:
@@ -43,12 +51,12 @@ def buttons(p: dict) -> str:
 
 
 def main() -> None:
-    from poster.panels import ASK, INTRO, MAIL
-    about = f"Hi, I'm Rajdip. {' '.join(INTRO)} {ASK}. Write to me at {MAIL}."
+    from poster.panels import ASK, BUILD, INTRO, MAIL
+    about = f"Hi, I'm Rajdip. I build {', '.join(BUILD)}. {' '.join(INTRO)} {ASK}. Write to me at {MAIL}."
     owner = REPO.split("/")[0]
     portrait = pic("assets/ascii/portrait-{m}.svg", "Portrait of Rajdip Dhar drawn in text characters", "320")
     portrait = portrait.replace('src="assets/ascii/portrait-light.svg"', 'src="assets/ascii/portrait.gif"')
-    out = f'''{pic("assets/banners/header-{m}.svg", "Rajdip Dhar, computer science student in Kolkata")}
+    out = f'''<a href="{SITE}explore.html">{pic("assets/banners/header-{m}.svg", "Rajdip Dhar, computer science student in Kolkata")}</a>
 
 <p align="center"><a href="scripts/ascii/">{portrait}</a><a href="mailto:{MAIL}">{pic("assets/sections/intro-{m}.svg", about, "520")}</a></p>
 
@@ -60,13 +68,11 @@ def main() -> None:
 <!-- filled by scripts/featured.py from the pinned repositories -->
 <!-- FEATURED:END -->
 
-{button("repositories", "All my repositories", f"https://github.com/{owner}?tab=repositories", "100%")}
-
-<a href="{SITE}explore.html">{pic("assets/sections/explore-{m}.svg", "Project World: fly around my projects in 3D. Every project is an island; drag to look around and click one to see what it is.")}</a>
+<a href="{SITE}explore.html">{pic("assets/sections/explore-{m}.svg", "Project World: all my repositories as islands in a 3D galaxy. Drag to look around and click one to see what it is.")}</a>
 
 {title("toolbox", "Tools")}
 
-{pic("assets/sections/toolbox-{m}.svg", "Languages: Python, TypeScript, JavaScript, Kotlin, C, HTML. Build with: React, Vite, Android, OpenGL, Git, GitHub. Learning: Django, Solidity, Jupyter, machine learning, data science, LLM apps, automation")}
+{keyboard()}
 
 {title("stats", "On GitHub")}
 

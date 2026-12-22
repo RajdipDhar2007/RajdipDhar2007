@@ -6,7 +6,6 @@ so they stay plain SVG (no filters, no scripts) and render the same everywhere.
 from __future__ import annotations
 import math
 
-SPIN = "@keyframes spin{to{transform:rotate(360deg)}}"
 
 
 def mix(a: str, b: str, f: float) -> str:
@@ -28,13 +27,15 @@ def slab(x: float, y: float, w: float, h: float, c: dict, depth: int = 10, r: fl
     face, side = face or c["face"], side or c["side"]
     layers = "".join(f'<rect x="{x + k}" y="{y + k}" width="{fw}" height="{fh}" rx="{r}" fill="{mix(side, c["deep"], k / depth * .75)}"/>' for k in range(depth, 0, -1))
     lamp = min(fw * .5, 260)
-    return (f'<linearGradient id="{uid}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{mix(face, c["indigo"], .2)}"/><stop offset=".5" stop-color="{face}"/><stop offset="1" stop-color="{mix(face, c["leaf"], .12)}"/></linearGradient>'
+    return (f'<linearGradient id="{uid}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{mix(face, c["indigo"], .3)}"/><stop offset=".5" stop-color="{face}"/><stop offset="1" stop-color="{mix(face, c["leaf"], .16)}"/></linearGradient>'
             f'<linearGradient id="{uid}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{mix(c["rim"], c["saffron"], .55)}"/><stop offset=".45" stop-color="{c["rim"]}"/><stop offset="1" stop-color="{mix(c["rim"], c["leaf"], .55)}"/></linearGradient>'
-            f'<radialGradient id="{uid}l"><stop offset="0" stop-color="{c["indigo"]}" stop-opacity="{.26 if c["dark"] else .18}"/><stop offset="1" stop-color="{c["indigo"]}" stop-opacity="0"/></radialGradient>'
+            f'<radialGradient id="{uid}l"><stop offset="0" stop-color="{c["indigo"]}" stop-opacity=".55"/><stop offset="1" stop-color="{c["indigo"]}" stop-opacity="0"/></radialGradient>'
             f'<clipPath id="{uid}c"><rect x="{x}" y="{y}" width="{fw}" height="{fh}" rx="{r}"/></clipPath>'
             f'{layers}<rect x="{x}" y="{y}" width="{fw}" height="{fh}" rx="{r}" fill="url(#{uid}f)"/>'
             f'<g clip-path="url(#{uid}c)"><ellipse class="dri" style="--go:{fw * .8:.0f}px" cx="{x + fw * .1:.0f}" cy="{y + fh * .25:.0f}" rx="{lamp:.0f}" ry="{max(90, fh * .7):.0f}" fill="url(#{uid}l)"/></g>'
-            f'<rect x="{x + .75}" y="{y + .75}" width="{fw - 1.5}" height="{fh - 1.5}" rx="{r - .75}" fill="none" stroke="url(#{uid}r)" stroke-width="1.5"/>')
+            f'<rect x="{x + .75}" y="{y + .75}" width="{fw - 1.5}" height="{fh - 1.5}" rx="{r - .75}" fill="none" stroke="url(#{uid}r)" stroke-width="1.5"/>'
+            + "".join(f'<rect class="trc" x="{x + 1}" y="{y + 1}" width="{fw - 2}" height="{fh - 2}" rx="{r - 1}" pathLength="100" fill="none" stroke="{col}" stroke-width="{sw}" stroke-opacity="{o}" '
+                      f'stroke-dasharray="{ln} {100 - ln}" stroke-linecap="round" style="animation-delay:-{dl}s"/>' for col, dl in ((c["saffron"], 0), (c["leaf"], 3.5)) for sw, o, ln in ((6, .28, 13), (2.4, 1, 12))))
 
 
 def sphere_defs(c: dict) -> str:
@@ -96,43 +97,3 @@ def keycap(cx: float, cy: float, size: float, h: int, c: dict, art: str, cls: st
     face = (f'<g transform="{KEY} {cx} {cy - h - 5})"><rect x="{-t}" y="{-t}" width="{2 * t}" height="{2 * t}" rx="{r}" fill="{c["cap"]}" stroke="{c["rim"]}" stroke-width="1.6"/>{art}</g>')
     shadow = f'<g transform="{KEY} {cx + 7} {cy + 9})"><rect x="{-s}" y="{-s}" width="{size}" height="{size}" rx="{r}" fill="{c["shadow"]}" opacity="{c["shade"]}"/></g>'
     return f'{shadow}<g class="{cls}" style="{style}">{base}{cap}{face}</g>'
-
-
-# ------------------------------------------------------------------ 24-spoke wheel
-def _ring(r0: float, r1: float) -> str:
-    c = lambda r, s: f"M{-r} 0 A{r} {r} 0 1 {s} {r} 0 A{r} {r} 0 1 {s} {-r} 0Z"  # noqa: E731
-    return c(r1, 1) + c(r0, 0)
-
-
-def wheel3d(cx: float, cy: float, r: float, c: dict, depth: int = 18, yaw: float = 36, pitch: float = 16, seconds: float = 90,
-            lit: int = 24, uid: str = "w", rim: str = "", spoke: str = "") -> tuple[str, str]:
-    """(svg, css). A solid wheel turned away from the viewer; it spins in its own plane. With lit < 24 it is a gauge."""
-    ya, pi = math.radians(yaw), math.radians(pitch)
-    m = f"{math.cos(ya):.4f} {math.sin(ya) * math.sin(pi):.4f} 0 {math.cos(pi):.4f}"
-    nx, ny = math.sin(ya), -math.cos(ya) * math.sin(pi)                  # one unit of thickness on screen
-    at = lambda k, body: f'<g transform="matrix({m} {cx - nx * k:.2f} {cy - ny * k:.2f})">{body}</g>'  # noqa: E731
-    rim, spoke = rim or c["indigo"], spoke or c["pearl"]
-    a, b, w = r * .17, r * .9, r * .034
-    light = dark = off = ""
-    for k in range(24):
-        t = f'transform="rotate({k * 15})"'
-        l, rgt = f"M0 {-a} L{-w:.2f} {-r * .5:.2f} L0 {-b:.2f}Z", f"M0 {-a} L{w:.2f} {-r * .5:.2f} L0 {-b:.2f}Z"
-        if k < lit:
-            light, dark = light + f'<path d="{l}" {t}/>', dark + f'<path d="{rgt}" {t}/>'
-        else:
-            off += f'<path d="{l}{rgt}" {t}/>'
-    blade = "".join(f'<path d="M0 {-a} L{-w:.2f} {-r * .5:.2f} L0 {-b:.2f} L{w:.2f} {-r * .5:.2f}Z" transform="rotate({k * 15})"/>' for k in range(24))
-    studs = "".join(f'<circle cx="0" cy="{-r * .94:.2f}" r="{r * .017:.2f}" transform="rotate({k * 15 + 7.5})"/>' for k in range(24))
-    spin = lambda body: f'<g class="{uid}s">{body}</g>' if seconds else body  # noqa: E731
-    ring = _ring(r * .885, r)
-    disc = lambda rad, fill: f'<circle r="{rad:.1f}" fill="{fill}"/>'  # noqa: E731
-    half = depth // 2
-    out = "".join(at(k, f'<path d="{ring}" fill="{darken(rim, .3 + .3 * k / depth)}"/>') for k in range(depth, half, -1))
-    out += "".join(at(half + k, spin(f'<use href="#{uid}b" fill="{darken(spoke, .55)}"/>')) for k in (3, 2, 1))
-    out += at(half, spin(f'<g fill="{lighten(spoke, .15)}">{light}</g><g fill="{darken(spoke, .3)}">{dark}</g><g fill="{c["line"]}">{off}</g>'))
-    out += "".join(at(k, f'<path d="{ring}" fill="{darken(rim, .3 + .3 * k / depth)}"/>' + disc(r * .16, darken(rim, .45))) for k in range(half, 0, -1))
-    out += at(0, f'<path d="{ring}" fill="url(#{uid}g)"/>' + spin(f'<g fill="{lighten(spoke, .1)}">{studs}</g>') + disc(r * .16, f"url(#{uid}g)") + disc(r * .06, c["saffron"]))
-    defs = (f'<defs><g id="{uid}b">{blade}</g><linearGradient id="{uid}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{lighten(rim, .42)}"/><stop offset=".55" stop-color="{rim}"/>'
-            f'<stop offset="1" stop-color="{darken(rim, .3)}"/></linearGradient></defs>')
-    css = SPIN + f".{uid}s{{transform-origin:0 0;animation:spin {seconds}s linear infinite}}" if seconds else ""
-    return defs + out, css

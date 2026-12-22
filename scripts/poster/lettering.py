@@ -59,14 +59,32 @@ def _bake(text, x, y, h, color, weight, gap, extra):
     return f'<path d="{"".join(d_all)}" fill="none" stroke="{color}" stroke-width="{weight * h:.1f}" stroke-linejoin="round" stroke-linecap="round" {extra}/>'
 
 
-def solid(text: str, x: float, y: float, h: float, c: dict, depth: int = 6, weight: float = .17, gap: float = .15, uid: str = "t", sweep: bool = False) -> tuple[str, float]:
-    """Extruded lettering with a soft saffron-white-green face: (svg, width including the depth). `sweep` adds a slow band of light."""
+def glyphs(text: str, x: float, y: float, h: float, weight: float = .15, gap: float = .13) -> list[str]:
+    """One path per letter, placed as letters() places them."""
+    out, lay = [], list(_layout(text, h, weight, gap))[:-1]
+    for (gx, s, d) in lay:
+        k, seg = 1 - weight, ""
+        for cmd, args in re.findall(r"([MLHVZ])([^MLHVZ]*)", d):
+            v = [float(n) for n in args.split()]
+            px, py = lambda n: f"{x + gx + n * s:.1f}", lambda n: f"{y + weight * h / 2 + n * s * k:.1f}"  # noqa: E731
+            seg += cmd + ("" if cmd == "Z" else px(v[0]) if cmd == "H" else py(v[0]) if cmd == "V" else f"{px(v[0])} {py(v[1])}")
+        out.append(seg)
+    return out
+
+
+def solid(text: str, x: float, y: float, h: float, c: dict, depth: int = 6, weight: float = .17, gap: float = .15, uid: str = "t", sweep: bool = False, t0: float = 0) -> tuple[str, float]:
+    """Extruded saffron-white-green lettering that draws itself: (svg, width including the depth).
+
+    `sweep` keeps it alive afterwards: a spark runs along every stroke."""
     from .solid import mix
     d, w = letters(text, x, y, h, "currentColor", weight, gap)
-    layers = "".join(f'<use href="#{uid}" x="{k}" y="{k}" color="{mix(c["edge"], c["deep"], .7 * k / depth)}"/>' for k in range(depth, 0, -1))
-    stops = "".join(f'<stop offset="{o}" stop-color="{col}"/>' for o, col in zip((0, .45, 1), c["type"]))
-    defs = (f'<defs><g id="{uid}">{d}</g><linearGradient id="{uid}g" gradientUnits="userSpaceOnUse" x1="{x}" y1="{y}" x2="{x + w:.0f}" y2="{y + h}">{stops}</linearGradient>'
-            + (f'<mask id="{uid}m"><use href="#{uid}" color="#fff"/></mask>' if sweep else "") + "</defs>")
-    face = letters(text, x, y, h, f"url(#{uid}g)", weight, gap)[0]
-    light = (f'<g mask="url(#{uid}m)"><g class="swp"><rect x="{x - 90}" y="{y - 10}" width="60" height="{h + 20}" fill="url(#shine)" transform="skewX(-18)"/></g></g>') if sweep else ""
-    return f"{defs}{layers}{face}{light}", w + depth
+    sw = weight * h
+    layers = "".join(f'<use href="#{uid}" x="{k}" y="{k}" color="{mix(c["edge"], c["deep"], .8 * k / depth)}"/>' for k in range(depth, 0, -1))
+    stops = "".join(f'<stop offset="{o}" stop-color="{col}"/>' for o, col in zip((0, .48, 1), c["type"]))
+    defs = f'<defs><g id="{uid}">{d}</g><linearGradient id="{uid}g" gradientUnits="userSpaceOnUse" x1="{x}" y1="{y}" x2="{x + w:.0f}" y2="{y + h}">{stops}</linearGradient></defs>'
+    pen = f'fill="none" stroke-linejoin="round" stroke-linecap="round"'
+    marks = glyphs(text, x, y, h, weight, gap)
+    face = "".join(f'<path class="inkd" pathLength="1" style="animation-delay:{t0 + i * .07:.2f}s" d="{g}"/>' for i, g in enumerate(marks))
+    spark = "".join(f'<path class="enr" pathLength="60" style="animation-delay:-{i * .37:.2f}s" d="{g}"/>' for i, g in enumerate(marks)) if sweep else ""
+    return (f'{defs}<g class="sid" style="animation-delay:{t0 + .5:.1f}s">{layers}</g><g {pen} stroke="url(#{uid}g)" stroke-width="{sw:.1f}">{face}</g>'
+            + (f'<g {pen} stroke="{"#fff" if c["dark"] else "#FFE3CF"}" stroke-width="{max(1.6, sw * .3):.1f}" stroke-dasharray="4 56" opacity=".95">{spark}</g>' if sweep else "")), w + depth

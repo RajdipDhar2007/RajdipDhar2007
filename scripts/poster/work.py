@@ -1,11 +1,11 @@
-"""Toolbox keyboard and project cards (cards are written by scripts/featured.py from the pinned repositories)."""
+"""Tool keys and project cards (cards are written by scripts/featured.py from the pinned repositories)."""
 from __future__ import annotations
 import math
 
-from .common import PAL, MODES, OUT, doc, icon, typo, write
-from .hero import raised, text, W
-from .lettering import solid, width
-from .solid import box, keycap, lighten, on_top, slab, sphere, sphere_defs
+from .common import PAL, MODES, OUT, doc, icon, screen, typo, write
+from .hero import raised, text
+from .lettering import letters, solid, width
+from .solid import box, keycap, lighten, mix, on_top, slab, sphere, sphere_defs
 
 # ------------------------------------------------------------------ toolbox
 ROWS = [
@@ -24,23 +24,28 @@ def key_art(key: str, col: str) -> str:
     return icon(key, -17, -17, 34, col)
 
 
-def toolbox(mode: str) -> str:
-    """Every tool is a key; a slow press travels across the board."""
-    c, rh = PAL[mode], 136
-    H = rh * len(ROWS) + 26
-    css = "@keyframes ky{0%,88%,100%{transform:translateY(0)}94%{transform:translateY(6px)}}.ky{animation:ky 12s ease-in-out infinite}"
-    body = slab(0, 0, W, H, c, 12, 24)
-    x0, pitch = 160, 113
-    for r, (label, items) in enumerate(ROWS):
-        y, tone = 12 + r * rh, ("saffron", "indigo", "leaf")[r]
-        body += sphere(36, y + 58, 7, tone)
-        for i, (key, name) in enumerate(items):
-            cx = x0 + pitch * (i + .5)
-            art = key_art(key, c["icons"][r])
-            body += keycap(cx, y + 66, 68, 11, c, art, "ky", f"animation-delay:{r * .5 + i * .35:.2f}s") + text(name, cx - 4, y + 118, min(13.5, 13.5 * 100 / typo.font(typo.MEDIUM).width(name, 13.5)), c["muted"], anchor="middle")
-    heads, hcss = raised([(label, 54, 12 + r * rh + 64, 17, typo.HEAD) for r, (label, _) in enumerate(ROWS)], c)
-    names = "; ".join(f"{label}: " + ", ".join(n for _, n in items) for label, items in ROWS)
-    return doc(W, H, body + heads, css + hcss, sphere_defs(c), names)
+ROW_TONE = ("saffron", "indigo", "leaf")
+KEY_CSS = ("@keyframes ky{0%,100%{transform:translateY(0)}12%{transform:translateY(-13px)}24%{transform:translateY(5px)}34%{transform:translateY(0)}}.ky{animation:ky 4.2s ease-in-out infinite}"
+           "@keyframes gw{0%,34%,100%{opacity:.25;transform:scale(.8)}12%{opacity:.9;transform:scale(1.1)}}.gw{transform-box:fill-box;transform-origin:center;animation:gw 4.2s ease-in-out infinite}")
+
+
+def row_label(r: int, mode: str) -> str:
+    """Name of a row of keys; it stands on the page, not on a panel."""
+    c = PAL[mode]
+    head, css = raised([(ROWS[r][0], 30, 66, 18.5, typo.HEAD)], c)
+    css += "@keyframes png{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}.png{transform-box:fill-box;transform-origin:center;animation:png 1.8s ease-out infinite}"
+    return doc(140, 124, f'<circle class="png" cx="14" cy="60" r="7" fill="{c[ROW_TONE[r]]}"/><circle cx="14" cy="60" r="7" fill="{c[ROW_TONE[r]]}"/>{head}', css, "", ROWS[r][0])
+
+
+def key_tile(r: int, i: int, mode: str) -> str:
+    """One tool as a glowing key. Every key is its own image, so every key is its own link."""
+    c, page = screen(mode), PAL[mode]
+    key, name = ROWS[r][1][i]
+    col, d = c[ROW_TONE[r]], f"animation-delay:{(i + r * 1.5) * .22 - 4.2:.2f}s"
+    k = dict(c, side=mix(col, "#000000", .3), deep=mix(col, "#000000", .62), cap=col, rim=lighten(col, .45), shade=.35 if c["dark"] else .2)
+    size = min(14, 14 * 112 / typo.font(typo.HEAD).width(name, 14))
+    halo = f'<radialGradient id="g"><stop offset="0" stop-color="{col}" stop-opacity=".85"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient><ellipse class="gw" style="{d}" cx="60" cy="58" rx="58" ry="46" fill="url(#g)"/>'
+    return doc(120, 124, f'{halo}{keycap(60, 72, 74, 13, k, key_art(key, "#FFFFFF"), "ky", d)}{text(name, 60, 118, size, page["ink"], typo.HEAD, "middle")}', KEY_CSS, "", name)
 
 
 # ------------------------------------------------------------------ project models: small solids, drawn around (0, 0) in about 150 x 110
@@ -67,20 +72,20 @@ def art_atom(c):
     d = "M-58 0 A58 19 0 1 1 58 0 A58 19 0 1 1 -58 0Z"
     out, front = "", ""
     for k, a in enumerate((0, 60, -60)):
-        path = f'<path d="{d}" fill="none" stroke="{c["muted"]}" stroke-opacity=".6" stroke-width="1.5"/>'
+        path = f'<path d="{d}" fill="none" stroke="{c["muted"]}" stroke-opacity=".8" stroke-width="1.8"/>'
         el = f'<g class="el" style="offset-path:path(\'{d}\');animation-delay:-{k * 3.1:.1f}s">{sphere(0, 0, 5, ("saffron", "leaf", "indigo")[k])}</g>'
         out += f'<g transform="translate(0 -12) rotate({a})"><g clip-path="url(#up)">{path}{el}</g></g>'
         front += f'<g transform="translate(0 -12) rotate({a})"><g clip-path="url(#dn)">{path}{el}</g></g>'
     nucleus = sphere(-6, -16, 9, "indigo") + sphere(6, -16, 9, "saffron") + sphere(0, -7, 9, "leaf")
     return (f'<clipPath id="up"><rect x="-70" y="-30" width="140" height="30"/></clipPath><clipPath id="dn"><rect x="-70" y="0" width="140" height="30"/></clipPath>'
-            f'<g opacity=".55">{tiles}</g>{out}{nucleus}{front}')
+            f'<g opacity=".9">{tiles}</g>{out}{nucleus}{front}')
 
 
 def art_attendance(c):
     """A week as columns; the short one is a missed day."""
     out = box(-52, -26, -30, 104, 52, 6, c["indigo"])
     for k, h in enumerate((38, 50, 16, 58, 46)):
-        out += _g(box(-46 + k * 19, -10, -24, 13, 20, h, c["leaf"] if h > 20 else c["saffron"]), "gu", 0)
+        out += _g(box(-46 + k * 19, -10, -24, 13, 20, h, c["leaf"] if h > 20 else c["saffron"]), "gu", k * .35)
     return out
 
 
@@ -147,27 +152,47 @@ def art_chain(c):
 
 ART = {"ultimatecraft": art_voxels, "loci": art_surface, "attendtrack": art_attendance, "meridian": art_sky, "terminal": art_terminal, "chain": art_chain,
        "periodic": art_atom, "rack": art_rack, "tasks": art_tasks}
-ART_CSS = ("@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}.fl{animation:fl 7s ease-in-out infinite}.fl2{animation:fl2 8s ease-in-out infinite}"
-           "@keyframes fl2{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes eo{to{offset-distance:100%}}.el{offset-rotate:0deg;animation:eo 11s linear infinite}")
+ART_CSS = ("@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}.fl{animation:fl 3.2s ease-in-out infinite}.fl2{animation:fl2 3.4s ease-in-out infinite}"
+           "@keyframes fl2{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes gu{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.gu{animation:gu 2.4s ease-in-out infinite}@keyframes eo{to{offset-distance:100%}}.el{offset-rotate:0deg;animation:eo 4s linear infinite}")
 
 
 CARD_W, CARD_H, PAD = 420, 300, 5                # PAD: clear edge, so cards can sit side by side without a table
 
 
-def project_card(p: dict, mode: str) -> str:
-    """Name, description, languages and a small solid model of the project. Every card has the same size."""
-    c, w, h = PAL[mode], CARD_W, CARD_H
-    size = min(24.0, 24.0 * 206 / width(p["name"], 24, .18, .15))
-    name, _ = solid(p["name"], 28, 58, size, c, 5, .18, .15, sweep=True)
+def _watermark(chips: list[str], c: dict, col: str, w: float, y: float, h: float = 50) -> tuple[str, str]:
+    """The languages as huge ghost letters drifting along the bottom of the card."""
+    word = "  ".join(x.upper().replace("JUPYTER NOTEBOOK", "JUPYTER") for x in chips) + "  "
+    span = width(word.rstrip(), h, .17, .15) + 70
+    n = int(w // span) + 2
+    one = letters(word.rstrip(), 24, y, h, "currentColor", .17, .15)[0]
+    row = "".join(f'<use href="#wm" x="{k * span:.0f}"/>' for k in range(n))
+    svg = (f'<defs><g id="wm">{one}</g><linearGradient id="wmf" gradientUnits="userSpaceOnUse" x1="0" x2="{w}"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".12" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>'
+           f'<mask id="wmm"><rect y="{y - 12}" width="{w}" height="{h + 26}" fill="url(#wmf)"/></mask></defs>'
+           f'<g mask="url(#wmm)"><g class="wm"><g color="{c["deep"]}" opacity=".8" transform="translate(4 5)">{row}</g><g color="{col}" opacity=".34">{row}</g></g></g>')
+    return svg, f"@keyframes wm{{to{{transform:translateX(-{span:.1f}px)}}}}.wm{{animation:wm {span / 26:.1f}s linear infinite}}"
+
+
+def project_card(p: dict, mode: str, n: int = 0) -> str:
+    """Name, description and a small solid model, over the languages as a moving watermark. Every card has the same size."""
+    c, w, h = screen(mode), CARD_W, CARD_H
+    col = c[("saffron", "leaf", "indigo")[n % 3]]
+    size = min(26.0, 26.0 * 212 / width(p["name"], 26, .19, .15))
+    name, _ = solid(p["name"], 26, 52, size, c, 6, .19, .15, sweep=True)
     lines = typo.font(typo.BODY).wrap(p["desc"], 15.5, 345)[:4]
-    copy, css = raised([(ln, 28, 170 + i * 23, 15.5, typo.MEDIUM) for i, ln in enumerate(lines)], c, depth=1)
-    langs = text(", ".join(p["chips"]), 28, h - 30, 14, c["warm"], typo.HEAD)
+    copy, css = raised([(ln, 26, 142 + i * 22, 15.5, typo.MEDIUM) for i, ln in enumerate(lines)], c, depth=1)
+    mark, wcss = _watermark(p["chips"], c, lighten(col, .25), w - 11, h - 73)
     art_key = p.get("art", p["key"])
-    at = f"translate({w - 98} {84 if art_key == 'ultimatecraft' else 74})"
-    body = f'<g transform="translate({PAD} {PAD})">{slab(0, 0, w, h, c, 11, 22)}<g transform="{at}">{ART[art_key](c)}</g>{name}{copy}{langs}</g>'
-    return doc(w + 2 * PAD, h + 2 * PAD, body, ART_CSS + css, sphere_defs(c), f'{p["name"]}: {p["desc"]}')
+    glow = (f'<radialGradient id="cg"><stop offset="0" stop-color="{col}" stop-opacity=".75"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient><clipPath id="cc"><rect width="{w - 11}" height="{h - 11}" rx="22"/></clipPath>'
+            f'<g clip-path="url(#cc)"><ellipse class="cg" cx="{w - 98}" cy="70" rx="150" ry="110" fill="url(#cg)"/>{mark}</g>')
+    at = f"translate({w - 98} {74 if art_key == 'ultimatecraft' else 64}) scale(.86)"
+    body = f'<g transform="translate({PAD} {PAD})">{slab(0, 0, w, h, c, 11, 22, side=col)}{glow}<g transform="{at}">{ART[art_key](c)}</g>{name}{copy}</g>'
+    css += wcss + "@keyframes cg{0%,100%{transform:scale(.85);opacity:.6}50%{transform:scale(1.15);opacity:1}}.cg{transform-box:fill-box;transform-origin:center;animation:cg 3.6s ease-in-out infinite}"
+    return doc(w + 2 * PAD, h + 2 * PAD, body, ART_CSS + css, sphere_defs(c), f'{p["name"]}: {p["desc"]} Languages: {", ".join(p["chips"])}')
 
 
 def build():
     for m in MODES:
-        write(OUT / "sections" / f"toolbox-{m}.svg", toolbox(m))
+        for r, (_, keys) in enumerate(ROWS):
+            write(OUT / "keys" / f"row{r}-{m}.svg", row_label(r, m))
+            for i in range(len(keys)):
+                write(OUT / "keys" / f"{r}{i}-{m}.svg", key_tile(r, i, m))

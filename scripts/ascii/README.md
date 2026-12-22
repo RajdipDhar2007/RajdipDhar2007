@@ -27,7 +27,7 @@ python scripts/ascii/build_svg.py         # the whole pipeline, one command
 
 ## Motion (12 s loop)
 
-Glyphs are sorted into shells by their distance from the face. Nearer shells swing further, so the head seems to turn;
-a soft light passes down once per loop.
+A scan decodes every row from noise. Glyphs are sorted into shells by their distance from the face, and nearer shells swing
+further, so the head seems to turn. Radar, falling digits and two sweeps of colour run on top.
 
 `prefers-reduced-motion: reduce` freezes the final frame. SVG budget: < 500 KB (the build fails otherwise).

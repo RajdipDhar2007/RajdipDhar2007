@@ -1,6 +1,6 @@
 """README teaser for the playable game: a scripted mini playfield next to the pitch."""
 from __future__ import annotations
-from .common import PAL, doc, typo
+from .common import PAL, doc, screen, typo
 from .lettering import solid
 from .solid import darken, lighten, mix, slab
 
@@ -10,9 +10,9 @@ GAME_URL = "https://rajdipdhar2007.github.io/RajdipDhar2007/"
 def arcade_card(mode: str) -> str:
     """README teaser for the playable game: a looping mini playfield next to the pitch and a PLAY button."""
     import random
-    c = PAL[mode]
+    c = screen(mode)
     W, H = 860, 356
-    page_c, c = c, dict(PAL["dark"], card="#10172B")           # the playfield is a dark screen in both themes
+    page_c, c = c, dict(PAL["dark"], card="#0A0D30")           # the playfield is a dark screen in both themes
     field = c["card"]
     mf = typo.font(typo.MONO_B)
     rr = random.Random(12)
@@ -144,11 +144,11 @@ def arcade_card(mode: str) -> str:
     from .hero import text
     c = page_c
     tx = 336
-    title, _ = solid("BUG HUNTER", tx, 62, 38, c, 8, .18, .14, sweep=True)
+    title, _ = solid("BUG HUNTER", tx, 58, 44, c, 9, .18, .14, sweep=True)
     lines = ["A small space shooter that runs in the browser.", "Shoot the bugs, dodge what they throw back,", "and try to get past the SEGFAULT boss."]
-    copy = "".join(text(ln, tx, 150 + k * 26, 17, c["muted"], typo.BODY) for k, ln in enumerate(lines))
+    copy = "".join(text(ln, tx, 152 + k * 26, 17, c["ink"], typo.MEDIUM) for k, ln in enumerate(lines))
     bx, by, bw, bh, dp = tx, 242, 184, 52, 9
-    ink = "#2A2340"
+    ink = "#0B0E33"
     base = "".join(f'<rect x="{bx + k * .5}" y="{by + k}" width="{bw}" height="{bh}" rx="16" fill="{darken(c["saffron"], .3 + .35 * k / dp)}"/>' for k in range(dp, 0, -1))
     play = (f'{base}<g class="prs"><rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="16" fill="url(#btn)"/><path class="tri" d="M{bx + 28} {by + 16} v20 l17 -10Z" fill="{ink}"/>'
             f'{text("Play it", bx + 64, by + 33, 19, ink, typo.HEAD)}</g>')
@@ -158,16 +158,16 @@ def arcade_card(mode: str) -> str:
     css = fcss + ("@keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}.wob{transform-box:fill-box;transform-origin:center;animation:wob 1.4s ease-in-out infinite}"
            "@keyframes pwh{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.8;transform:scale(1.5)}}.pwh{transform-box:fill-box;transform-origin:center;animation:pwh 1s ease-in-out infinite}"
            "@keyframes pwsp{to{transform:rotate(360deg)}}.pwsp{transform-box:fill-box;transform-origin:center;animation:pwsp 2.4s linear infinite}"
-           "@keyframes prs{0%,84%,100%{transform:translateY(0)}92%{transform:translateY(6px)}}.prs{animation:prs 6s ease-in-out infinite}"
+           "@keyframes prs{0%,84%,100%{transform:translateY(0)}92%{transform:translateY(6px)}}.prs{animation:prs 3s ease-in-out infinite}"
            "@keyframes sh{" + "".join(f"{k * 2.5:g}%{{transform:translateX({-70 * _m.cos(2 * _m.pi * k / 40):.1f}px)}}" for k in range(41)) + "}.sh{animation:sh 4.4s linear infinite}"
            "@keyframes st{0%{transform:translateY(0);opacity:.2}50%{opacity:1}100%{transform:translateY(40px);opacity:.2}}.st{animation:st 5s linear infinite}"
            "@keyframes fl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.7)}}.fl{transform-box:fill-box;transform-origin:top;animation:fl .8s ease-in-out infinite}"
-           "@keyframes tri{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}.tri{animation:tri 3s ease-in-out infinite}")
-    body = (f'{slab(0, 0, W, H, c, 12, 24)}<clipPath id="pf"><rect x="{fx}" y="{fy}" width="{fw}" height="{fh}" rx="13"/></clipPath>'
+           "@keyframes tri{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}.tri{animation:tri 1.1s ease-in-out infinite}")
+    body = (f'{slab(0, 0, W, H, c, 12, 24, side=c["saffron"])}<clipPath id="pf"><rect x="{fx}" y="{fy}" width="{fw}" height="{fh}" rx="13"/></clipPath>'
             f'<g transform="{turn}">{shell}<rect x="{fx - 9}" y="{fy - 9}" width="{fw + 18}" height="{fh + 18}" rx="20" fill="{c["cap"]}" stroke="{c["rim"]}" stroke-width="1.5"/>'
             f'<rect x="{fx}" y="{fy}" width="{fw}" height="{fh}" rx="13" fill="url(#glass)"/>'
             f'<g clip-path="url(#pf)">{stars}{bugs}{booms}{bullets}{pickups}{ship}{hud}<path d="M{fx} {fy} h150 l-120 {fh} h-30Z" fill="#fff" opacity=".035"/></g></g>{title}{copy}{play}')
-    defs = (f'<linearGradient id="glass" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="{field}"/><stop offset="1" stop-color="#263056"/></linearGradient>'
+    defs = (f'<linearGradient id="glass" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="{field}"/><stop offset="1" stop-color="#2B31B4"/></linearGradient>'
             f'<linearGradient id="btn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{lighten(c["saffron"], .28)}"/><stop offset="1" stop-color="{c["saffron"]}"/></linearGradient>')
     return doc(W, H, body, css, defs, "Bug Hunter, a playable arcade shooter. Click to play.")
 

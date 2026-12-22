@@ -12,15 +12,15 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from poster.common import PAL, MODES, OUT, doc, write  # noqa: E402
+from poster.common import PAL, MODES, OUT, doc, typo, write  # noqa: E402
 from poster.hero import text  # noqa: E402
 from poster.lettering import solid  # noqa: E402
 from cards import gql, OWNER  # noqa: E402
 
 WEEKS = 36
 LEVELS = {
-    "dark": ["#222B45", "#4B5A9C", "#69AD92", "#E0A27C", "#EFE3D4"],
-    "light": ["#E4E8F3", "#F2D3BC", "#E0A07A", "#6FAE94", "#6473B8"],
+    "dark": ["#1C2470", "#4A5BFF", "#12DE8C", "#FF7A2B", "#FFFFFF"],
+    "light": ["#DDE2FF", "#FFC49A", "#FF7A2B", "#08B873", "#3542F0"],
 }
 
 
@@ -68,7 +68,8 @@ def city_svg(mode: str, grid: list[list[int]]) -> str:
         return 3 + 92 * math.sqrt(min(v, vmax) / vmax) if v else 2
 
     css = ("@keyframes up{from{transform:scaleY(.04)}}.bar{transform-box:fill-box;transform-origin:50% 100%;animation:up 2s cubic-bezier(.3,.8,.2,1) both}"
-           "@keyframes gl{0%,100%{opacity:0}50%{opacity:.4}}.gl{animation:gl 4s ease-in-out infinite}")
+           "@keyframes gl{0%,100%{opacity:0}12%{opacity:.85}30%{opacity:0}}.gl{animation:gl 3.6s linear infinite}"
+           "@keyframes dr{0%{transform:translate(-60px,-14px)}100%{transform:translate(900px,150px)}}.dr{animation:dr 9s linear infinite}@keyframes bb{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}.bb{animation:bb 1.3s ease-in-out infinite}@keyframes ry{0%,100%{opacity:.15}50%{opacity:.55}}.ry{animation:ry .7s linear infinite}@keyframes pr{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.2)}}.pr{transform-box:fill-box;transform-origin:center;animation:pr .16s linear infinite}")
     body = ""
     # bars, back (far weekday) to front
     m = .09
@@ -88,10 +89,13 @@ def city_svg(mode: str, grid: list[list[int]]) -> str:
         front = poly((p01[0], p01[1] - h), (p11[0], p11[1] - h), p11, p01)
         right = poly((p10[0], p10[1] - h), (p11[0], p11[1] - h), p11, p10)
         delay = i * .02 + j * .02
-        glow = f'<polygon class="gl" points="{top}" fill="#fff" style="animation-delay:{(i * .09 + j * .05) % 3.2:.2f}s"/>' if lvl(v) >= 4 else ""
+        glow = f'<polygon class="gl" points="{top}" fill="#fff" style="animation-delay:{i * .09 + j * .05 - 3.6:.2f}s"/>' if v else ""
         body += (f'<g class="bar" style="animation-delay:{delay:.2f}s"><polygon points="{front}" fill="{_shade(base, .74)}"/><polygon points="{right}" fill="{_shade(base, .54)}"/>'
                  f'<polygon points="{top}" fill="{_shade(base, 1.1)}"/>{glow}</g>')
-    body += solid(f"{total:,}", 32, 22, 38, c, 6, .18, .15, sweep=True)[0] + text(f"contributions in the last {nw} weeks", 32, 94, 16, c["muted"])
+    body += solid(f"{total:,}", 32, 20, 46, c, 8, .18, .15, sweep=True)[0] + text(f"contributions in the last {nw} weeks", 32, 98, 17, c["ink"], typo.HEAD)
+    # a drone patrols the skyline
+    body += (f'<g class="dr"><g class="bb"><path class="ry" d="M0 66 L-26 150 H26Z" fill="{c["leaf"]}"/><rect x="-15" y="54" width="30" height="11" rx="5.500" fill="{c["ink"]}"/><circle cx="0" cy="62" r="4" fill="{c["saffron"]}"/>'
+             f'<path d="M-13 56 L-23 49 M13 56 L23 49" stroke="{c["ink"]}" stroke-width="2.500"/><rect class="pr" x="-34" y="46" width="22" height="3" rx="1.500" fill="{c["indigo"]}"/><rect class="pr" x="12" y="46" width="22" height="3" rx="1.500" fill="{c["indigo"]}"/></g></g>')
     body += text("Less", 32, H - 20, 13, c["muted"])
     x = 82
     for col in pal:

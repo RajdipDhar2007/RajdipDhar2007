@@ -28,15 +28,21 @@ CURATED_ART = {"ultimatecraft": "ultimatecraft", "loci": "loci", "attendtrack": 
 ART_BY_LANG = {"c": "ultimatecraft", "c++": "ultimatecraft", "kotlin": "attendtrack", "java": "attendtrack", "swift": "attendtrack",
                "typescript": "loci", "solidity": "chain", "python": "terminal", "javascript": "terminal", "html": "terminal", "css": "terminal"}
 
+SHORT = {"AUTUMN-INTERNSHIP-PROGRAM-ON-DATA-SCIENCE-2026": "Data Science 2026", "IDEAS_TIH_Quiz_Autumn_26": "IDEAS Quiz", "data-analytics-assignments": "Data Analytics",
+         "Red_Tape_Navigator": "Red Tape Navigator", "Python_Crash_Course": "Python Crash Course"}
+
 QUERY = """query($l:String!){user(login:$l){
   pinnedItems(first:6,types:REPOSITORY){nodes{... on Repository{...F}}}
+  repositories(first:60,privacy:PUBLIC,ownerAffiliations:OWNER,isFork:false,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{...F}}
   }}
-fragment F on Repository{name description homepageUrl url isArchived
+fragment F on Repository{name description homepageUrl url isArchived stargazerCount repositoryTopics(first:12){nodes{topic{name}}}
   primaryLanguage{name} languages(first:3,orderBy:{field:SIZE,direction:DESC}){nodes{name}}
   latestRelease{releaseAssets(first:20){nodes{name downloadUrl}}}}"""
 
 
 def pretty(name: str) -> str:
+    if name in SHORT:
+        return SHORT[name]
     words = re.sub(r"[_-]+", " ", name).split()
     return " ".join(words[:2]) if len(" ".join(words)) > 16 else " ".join(words)
 
@@ -101,16 +107,19 @@ def main() -> None:
     print("pinned:", [p["repo"] for p in projects])
 
     keep = set()
-    for p in projects:
+    for i, p in enumerate(projects):
         for m in MODES:
-            write(OUT / "projects" / f"{p['key']}-{m}.svg", work.project_card(p, m))
+            write(OUT / "projects" / f"{p['key']}-{m}.svg", work.project_card(p, m, i))
             keep.add(f"{p['key']}-{m}.svg")
     for f in (OUT / "projects").glob("*.svg"):
         if f.name not in keep:
             f.unlink()
 
-    # the same projects as islands of docs/explore.html
-    world = [dict(name=p["name"], desc=p["desc"], langs=p["chips"], art=p["art"], url=p["url"], link=list(p["link"]) if p["link"] else None) for p in projects]
+    # docs/explore.html shows every public repository: the pinned ones on the inner ring, the rest further out
+    pins = {n["name"] for n in pinned}
+    rest = [project(n, i) | dict(node=n) for i, n in enumerate(u["repositories"]["nodes"]) if n["name"] not in pins and n["name"] != login]
+    world = [dict(name=p["name"], desc=p["desc"], langs=p["chips"], art=p["art"], url=p["url"], link=list(p["link"]) if p["link"] else None, pin=p["repo"] in pins, stars=n.get("stargazerCount", 0),
+                  topics=[t["topic"]["name"] for t in n.get("repositoryTopics", {}).get("nodes", [])]) for p, n in [*zip(projects, pinned), *((r, r["node"]) for r in rest)]]
     WORLD.write_text("window.PROJECTS = " + json.dumps(world, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8", newline="\n")
 
     text = README.read_text(encoding="utf-8")
