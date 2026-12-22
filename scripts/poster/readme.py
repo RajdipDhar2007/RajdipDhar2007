@@ -31,7 +31,7 @@ def card(p: dict, wide: bool = False) -> str:
 
 def main() -> None:
     owner = REPO.split("/")[0]
-    portrait = pic("assets/ascii/portrait-{m}.svg", "Portrait of Rajdip Dhar drawn in text characters", "400", 'align="left"')
+    portrait = pic("assets/ascii/portrait-{m}.svg", "Portrait of Rajdip Dhar drawn in text characters", "320", 'align="left"')
     portrait = portrait.replace('src="assets/ascii/portrait-light.svg"', 'src="assets/ascii/portrait.gif"')
     out = f'''{pic("assets/banners/header-{m}.svg", "Rajdip Dhar, computer science student in Kolkata")}
 

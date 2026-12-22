@@ -1,6 +1,6 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/banners/header-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/banners/header-light.svg"><img alt="Rajdip Dhar, computer science student in Kolkata" src="assets/banners/header-light.svg" width="100%" ></picture>
 
-<a href="scripts/ascii/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ascii/portrait-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/ascii/portrait-light.svg"><img alt="Portrait of Rajdip Dhar drawn in text characters" src="assets/ascii/portrait.gif" width="400" align="left"></picture></a>
+<a href="scripts/ascii/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/ascii/portrait-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/ascii/portrait-light.svg"><img alt="Portrait of Rajdip Dhar drawn in text characters" src="assets/ascii/portrait.gif" width="320" align="left"></picture></a>
 
 Hi, I'm Rajdip. I'm doing my B.Tech in Computer Science at **Heritage Institute of Technology, Kolkata** (2026 to 2030).
 

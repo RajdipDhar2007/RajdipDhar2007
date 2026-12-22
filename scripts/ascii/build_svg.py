@@ -35,7 +35,6 @@ T = 12.0
 HIDE_AT = 11.85
 CW, LH, FS = 6.0, 10.0, 10
 PX, Y0 = 20, 92
-GUTTER = 34                                     # empty strip on the right: the README text flows beside the picture
 SCRAMBLE = "#$%01{}<>"
 RAMP = " .`:-=+*cs#%@"
 
@@ -157,7 +156,7 @@ def build(mode: str) -> str:
     desc = f"Animated ASCII portrait of {NAME}: it renders, scans, glitches into focus, then idles with sweeping light."
     defs = (f'<linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["accent"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["accent"]}" stop-opacity=".4"/></linearGradient>'
             f'<linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="{c["accent"]}" stop-opacity="0"/><stop offset=".7" stop-color="{c["accent"]}" stop-opacity=".34"/><stop offset="1" stop-color="{c["accent"]}" stop-opacity="0"/></linearGradient>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 {Y0 - PAD} {W + GUTTER} {H}" width="{W + GUTTER}" height="{H}" role="img" aria-label="{esc(desc)}">'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 {Y0 - PAD} {W} {H}" width="{W}" height="{H}" role="img" aria-label="{esc(desc)}">'
             f'<title>{esc(desc)}</title><defs>{defs}<g id="fs">{"".join(static_rows)}</g></defs><style>{style}</style>'
             f'<path d="{cham(1, Y0 - PAD + 1, W - 2, H - 2, 26)}" fill="{card}" stroke="{c["line"]}" stroke-width="2"/>'
             f'<g class="{stage}">{brackets}{bands}<g fill="{c["text"]}"><g id="fig">{"".join(rows_svg)}</g></g>{fx}'
