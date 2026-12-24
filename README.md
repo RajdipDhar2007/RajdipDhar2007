@@ -22,7 +22,7 @@
 
 <h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/titles/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/titles/stats-light.svg"><img alt="On GitHub" src="assets/titles/stats-light.svg" width="100%" ></picture></h3>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats/dashboard-dark.svg?v=1798081941"><source media="(prefers-color-scheme: light)" srcset="assets/stats/dashboard-light.svg?v=1798081941"><img alt="GitHub stats: commits, pull requests, stars, followers, languages and contribution streak" src="assets/stats/dashboard-light.svg?v=1798081941" width="100%" ></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats/dashboard-dark.svg?v=1798111460"><source media="(prefers-color-scheme: light)" srcset="assets/stats/dashboard-light.svg?v=1798111460"><img alt="GitHub stats: commits, pull requests, stars, followers, languages and contribution streak" src="assets/stats/dashboard-light.svg?v=1798111460" width="100%" ></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/3d/contribution-dark.svg?v=1798111344"><source media="(prefers-color-scheme: light)" srcset="assets/3d/contribution-light.svg?v=1798111344"><img alt="3D chart of contributions over the last 36 weeks" src="assets/3d/contribution-light.svg?v=1798111344" width="100%" ></picture>
 
