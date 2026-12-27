@@ -29,4 +29,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GH_STATS_PAT || secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
-        run: bash .github/publish.sh "chore: refresh featured work [skip ci]" python scripts/refresh.py featured
+        run: |
+          bash .github/publish.sh "chore: refresh featured work [skip ci]" python scripts/refresh.py featured

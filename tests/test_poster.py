@@ -187,3 +187,11 @@ def test_every_theme_is_complete(part, monkeypatch):
 
 def test_stamp_is_ist():
     assert greeting.stamp(dt.datetime(2026, 1, 1, 0, 0, tzinfo=dt.timezone.utc)) == "updated 2026-01-01 05:30 IST"
+
+
+@pytest.mark.parametrize("name", ["greeting", "stats", "3d-chart", "featured"])
+def test_workflows_are_valid_yaml_and_publish(name):
+    yaml = pytest.importorskip("yaml")
+    flow = yaml.safe_load((ROOT / ".github" / "workflows" / f"{name}.yml").read_text(encoding="utf-8"))
+    steps = next(iter(flow["jobs"].values()))["steps"]
+    assert "publish.sh" in steps[-1]["run"] and "refresh.py" in steps[-1]["run"]

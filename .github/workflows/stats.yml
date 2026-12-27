@@ -29,4 +29,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GH_STATS_PAT || secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
-        run: bash .github/publish.sh "chore: refresh stats dashboard [skip ci]" python scripts/refresh.py stats
+        run: |
+          bash .github/publish.sh "chore: refresh stats dashboard [skip ci]" python scripts/refresh.py stats
