@@ -190,6 +190,28 @@ def project_card(p: dict, mode: str, n: int = 0) -> str:
     return doc(w + 2 * PAD, h + 2 * PAD, body, ART_CSS + css, sphere_defs(c), f'{p["name"]}: {p["desc"]} Languages: {", ".join(p["chips"])}')
 
 
+def caption(p: dict, mode: str, n: int = 0, tall: bool = False) -> str:
+    """Name, description and languages; stands under a project film, or beside it (`tall`, exactly as high as the film)."""
+    c, w = screen(mode), CARD_W
+    h = 286.67 - 2 * PAD if tall else 228
+    col = c[("saffron", "pearl", "leaf")[n % 3]]
+    size = min(30.0, 30.0 * (w - 70) / width(p["name"], 30, .19, .15))
+    name, _ = solid(p["name"], 24, 24, size, c, 6, .19, .15, sweep=True)
+    fs, top = (19, 104) if tall else (16.5, 90)
+    lines = typo.font(typo.BODY).wrap(p["desc"], fs, w - 66)[:4]
+    copy, css = raised([(ln, 24, top + i * fs * 1.4, fs, typo.MEDIUM) for i, ln in enumerate(lines)], c, depth=1)
+    x, chips = 24, ""
+    for i, lang in enumerate(p["chips"]):
+        tw = typo.font(typo.HEAD).width(lang, 13)
+        if x + tw + 34 > w - 24:
+            break
+        dot = (c["saffron"], "#FFFFFF", c["leaf"])[i % 3]
+        chips += f'<circle class="tw" cx="{x + 5}" cy="{h - 34:.0f}" r="5" fill="{dot}" style="animation-delay:-{i * .6}s"/>{text(lang, x + 17, h - 29.5, 13, c["muted"], typo.HEAD)}'
+        x += tw + 40
+    css += "@keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}.tw{animation:tw 1.8s ease-in-out infinite}"
+    return doc(w + 2 * PAD, round(h + 2 * PAD), f'<g transform="translate({PAD} {PAD})">{slab(0, 0, w, h, c, 9, 22, side=col)}{name}{copy}{chips}</g>', css, "", f'{p["name"]}: {p["desc"]} Languages: {", ".join(p["chips"])}')
+
+
 def build():
     for m in MODES:
         for r, (_, keys) in enumerate(ROWS):

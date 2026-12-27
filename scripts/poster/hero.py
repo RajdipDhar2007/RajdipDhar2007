@@ -136,7 +136,7 @@ def greeting_svg(mode: str, line: str, stamp: str, scene: str = "morning", hour:
     eq, ecss = fx.equalizer(x1 - 76, 46, 11, c, 24, 8)
     day = 6 <= hour < 18
     streak, scss = fx.comets(x0, x1, y, ["#fff"], "dy", 3)
-    stops = "".join(f'<stop offset="{o / 24:.3f}" stop-color="{col}"/>' for o, col in ((0, "#2A33C9"), (4.5, "#4A3BE0"), (6, c["saffron"]), (8, "#FFC48F"), (12, "#FFFFFF"), (16, "#7DF5C4"), (18, c["leaf"]), (19.5, "#3646E8"), (24, "#2A33C9")))
+    stops = "".join(f'<stop offset="{o / 24:.3f}" stop-color="{col}"/>' for o, col in ((0, "#1A2AA8"), (4.5, "#3A3FB8"), (6, c["saffron"]), (8, "#FFC48F"), (12, "#FFFFFF"), (16, "#7DF5C4"), (18, c["leaf"]), (19.5, "#2A3DBE"), (24, "#1A2AA8")))
     col = c["saffron"] if day else c["indigo"]
     mark = (f'<g transform="translate({X(hour):.1f} {y})">' + "".join(f'<circle class="png" r="12" fill="none" stroke="{col}" stroke-width="3" style="animation-delay:-{k * .8}s"/>' for k in range(3))
             + f'<circle r="13" fill="{col}"/><circle r="7" fill="#fff"/></g>')

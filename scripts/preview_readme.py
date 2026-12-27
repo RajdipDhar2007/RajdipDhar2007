@@ -13,13 +13,13 @@ html = subprocess.run(["gh", "api", "markdown", "-f", f"text={(ROOT / 'README.md
 bg, fg = ("#0D1117", "#E6EDF3") if mode == "dark" else ("#FFFFFF", "#1F2328")
 page = (f"<base href='file:///{ROOT.as_posix()}/'><style>body{{margin:0;background:{bg};color:{fg};font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5}}"
         f"article{{max-width:888px;margin:0 auto;padding:32px 32px}}img{{max-width:100%}}details{{margin:16px 0}}table{{border-collapse:collapse;width:100%}}td{{padding:6px 13px}}a{{color:#4493f8}}</style><article>{html}</article>")
-out = ROOT / "scripts" / "ascii" / "_work" / "readme.html"
+out = ROOT / "scripts" / "ascii" / "_work" / f"readme-{mode}-{width}.html"
 out.write_text(page, encoding="utf-8")
 with sync_playwright() as p:
     b = launch(p)
     ctx = b.new_context(color_scheme=mode, viewport={"width": width, "height": 900})
     pg = ctx.new_page()
     pg.goto(out.as_uri())
-    pg.wait_for_timeout(1500)
+    pg.wait_for_timeout(4500)
     pg.screenshot(path=str(ROOT / "preview" / f"readme-{mode}-{width}.png"), full_page=True)
     print(pg.evaluate("document.body.scrollHeight"))

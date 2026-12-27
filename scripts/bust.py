@@ -4,7 +4,7 @@ GitHub's image proxy (camo) caches README images, so a regenerated SVG at the sa
 stale for hours. The live workflows call this after rewriting their assets: it bumps ?v=<timestamp>
 on that group's image URLs, which makes the README bytes change and the proxy fetch a fresh copy.
 
-    python scripts/bust.py live|stats|3d|featured
+    python scripts/bust.py live|stats|3d|featured|theme
 """
 from __future__ import annotations
 import re
@@ -13,8 +13,8 @@ import time
 from pathlib import Path
 
 README = Path(__file__).resolve().parents[1] / "README.md"
-GROUPS = {"live": ("assets/live/",), "stats": ("assets/stats/",), "3d": ("assets/3d/",), "featured": ("assets/projects/",)}
-_REF = re.compile(r"(assets/(?:live|stats|3d|projects)/[\w.-]+?\.svg)(\?v=\d+)?")
+GROUPS = {"theme": ("assets/",), "live": ("assets/live/",), "stats": ("assets/stats/",), "3d": ("assets/3d/",), "featured": ("assets/projects/",)}
+_REF = re.compile(r"(assets/(?:live|stats|3d|projects|sections|buttons)/[\w.-]+?\.svg)(\?v=\d+)?")
 
 
 def bump(text: str, group: str, version: int) -> str:

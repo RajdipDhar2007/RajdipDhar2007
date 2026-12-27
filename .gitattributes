@@ -2,3 +2,6 @@
 *.svg text eol=lf
 *.gif binary
 *.png binary
+*.webp binary
+*.jpg binary
+*.sh text eol=lf

@@ -15,19 +15,32 @@ OUT = ROOT / "assets"
 # page: GitHub's own background; face / side / deep / rim: a solid's front, its edge, the far end of the edge, the lit outline;
 # edge: side of lettering; warm: saffron for small text; icons: keycap glyphs; cap: keycap top; pearl: the "white" of solid objects; ink / muted: text; line: grooves and hairlines
 PAL = {
-    "dark": dict(dark=True, page="#0D1117", face="#10143C", side="#3442D9", deep="#0A0D30", rim="#4A59F5", cap="#1C2470", line="#2C3796",
-                 ink="#F7F8FF", muted="#B9C2F5", pearl="#FFFFFF", saffron="#FF7A2B", leaf="#12DE8C", indigo="#5468FF", shadow="#02030C", shade=.5,
-                 sky0="#070A28", sky1="#2B31B4", type=("#FF8A3C", "#FFFFFF", "#2BF0A0"), body=("#FFC9A3", "#FFFFFF", "#A9F9D6"), edge="#3E4CF0", warm="#FF9A55", icons=("#FFFFFF", "#FFFFFF", "#FFFFFF")),
+    "dark": dict(dark=True, page="#0D1117", face="#0D111C", side="#23306E", deep="#05070F", rim="#44528C", cap="#1A2350", line="#2A3356",
+                 ink="#F7F8FF", muted="#B7BECF", pearl="#FFFFFF", saffron="#FF7A1F", leaf="#17B862", indigo="#3A50C8", shadow="#02030C", shade=.5,
+                 sky0="#070A28", sky1="#2B31B4", type=("#FF8A2A", "#FFFFFF", "#2CCB76"), body=("#FFD3B0", "#FFFFFF", "#BFF0D3"), edge="#26357F", warm="#FF9A55", icons=("#FFFFFF", "#FFFFFF", "#FFFFFF")),
     # only for what stands directly on a white page (titles, chart, labels); panels are dark screens in both themes, see screen()
     "light": dict(dark=False, page="#FFFFFF", face="#F4F6FF", side="#AEB8FF", deep="#8A97F5", rim="#FFFFFF", cap="#FFFFFF", line="#CDD4FF",
-                  ink="#12185F", muted="#454E93", pearl="#E9ECFF", saffron="#FF671F", leaf="#08A869", indigo="#3542F0", shadow="#3A46A8", shade=.22,
-                  sky0="#F4F6FF", sky1="#C9D1FF", type=("#F25A05", "#1D27D6", "#009A5E"), body=("#B8430A", "#1A2191", "#00704A"), edge="#B7C0FF", warm="#D14E06", icons=("#FFFFFF", "#FFFFFF", "#FFFFFF")),
+                  ink="#12185F", muted="#454E93", pearl="#E9ECFF", saffron="#FF671F", leaf="#0A8A48", indigo="#1A2AA8", shadow="#3A46A8", shade=.22,
+                  sky0="#F4F6FF", sky1="#C9D1FF", type=("#F25A05", "#1A2AA8", "#04803F"), body=("#B8430A", "#1A2191", "#046A38"), edge="#B7C0FF", warm="#D14E06", icons=("#FFFFFF", "#FFFFFF", "#FFFFFF")),
+}
+
+
+# the ground of the panels through the day (see scripts/daypart.py); dark enough for white text at every hour
+GROUND = {
+    "sunrise": dict(face="#3B1B34", side="#C4553C", deep="#1D0C1B", rim="#E98A5A", line="#6B3A55", indigo="#A8447A", edge="#7A2C4E", muted="#EBC9CF"),
+    "day": dict(face="#0E3A66", side="#2E7FC4", deep="#06203B", rim="#6DB3EC", line="#2F6496", indigo="#2B78C4", edge="#1C5A96", muted="#CFE2F4"),
+    "noon": dict(face="#0C4F6B", side="#E0A52A", deep="#08293A", rim="#F3CE6A", line="#2C7C98", indigo="#1B86AC", edge="#0F6A8C", muted="#D2EAF2"),
+    "afternoon": dict(face="#46290F", side="#C9822A", deep="#241407", rim="#E9B25E", line="#7A5426", indigo="#94601E", edge="#7A4A14", muted="#EFD9B8"),
+    "evening": dict(face="#33153E", side="#8A3C8A", deep="#180820", rim="#D9667A", line="#5E3470", indigo="#8C3FA0", edge="#5E2A78", muted="#E2C8E4"),
+    "night": dict(),
+    "midnight": dict(face="#06070F", side="#1A1F44", deep="#020308", rim="#2E3768", line="#1C2242", indigo="#232B74", edge="#1A2260", muted="#9AA3C4"),
 }
 
 
 def screen(mode: str) -> dict:
-    """Palette of a panel: a lit dark screen, whatever the page behind it looks like."""
-    return PAL["dark"]
+    """Palette of a panel: a lit dark screen in the colours of the hour, whatever the page behind it looks like."""
+    from daypart import current
+    return {**PAL["dark"], **GROUND[current()]}
 
 
 MODES = ("dark", "light")

@@ -2,8 +2,9 @@ name: Live greeting
 
 on:
   schedule:
-    # hourly on the IST hour (= :30 UTC); this includes the slot boundaries 05:00, 12:00, 17:00, 22:00 IST
-    - cron: "30 * * * *"
+    # looks change on the hour in Kolkata, which is :30 UTC: 05, 07, 11, 14, 17, 20 and 23 IST (scripts/daypart.py)
+    - cron: "31 * * * *"
+    - cron: "1 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,19 +23,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install fonttools
-      - run: python scripts/greeting.py
-      - name: Bust the README image cache
-        run: python scripts/bust.py live
-      - name: Commit
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md assets/live/
-          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-          git commit -m "chore: refresh greeting [skip ci]"
-          # other workflows may push at the same time: rebase and retry instead of failing
-          for attempt in 1 2 3 4 5; do
-            git pull --rebase --autostash && git push && exit 0
-            echo "push failed (attempt $attempt), retrying"; sleep $((attempt * 3))
-          done
-          exit 1
+
+      # Also puts the whole README into the look of the hour when a new part of the day has begun in Kolkata.
+      # The default GITHUB_TOKEN reads public data. Optionally add a PAT secret named GH_STATS_PAT
+      # (read-only) to include private contributions.
+      - name: Redraw and publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_STATS_PAT || secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: bash .github/publish.sh "chore: refresh greeting [skip ci]" python scripts/refresh.py greeting

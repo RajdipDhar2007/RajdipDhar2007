@@ -12,6 +12,7 @@ README = ROOT / "README.md"
 REPO = "RajdipDhar2007/RajdipDhar2007"
 SITE = "https://rajdipdhar2007.github.io/RajdipDhar2007/"
 sys.path.insert(0, str(ROOT / "scripts"))
+from daypart import current  # noqa: E402
 
 
 def pic(path: str, alt: str, width: str = "100%", extra: str = "", dark: bool = True) -> str:
@@ -21,14 +22,26 @@ def pic(path: str, alt: str, width: str = "100%", extra: str = "", dark: bool = 
             f'<img alt="{alt}" src="{path.format(m="light")}" width="{width}" {extra}></picture>')
 
 
+def movie(name: str, alt: str, width: str = "100%", themed: bool = False) -> str:
+    """A ray-traced loop from assets/films; visitors who ask for less motion get its still.
+
+    Films lit by the hour come in seven versions (name-noon.webp ...); keys and titles come in two, for dark and light pages (`themed`)."""
+    calm, src = "(prefers-reduced-motion: reduce)", "assets/films/" + name + ("" if themed else "-" + current())
+    if not themed:
+        return f'<picture><source media="{calm}" srcset="{src}-still.webp"><img alt="{alt}" src="{src}.webp" width="{width}"></picture>'
+    dark = "(prefers-color-scheme: dark)"
+    return (f'<picture><source media="{calm} and {dark}" srcset="{src}-dark-still.webp"><source media="{calm}" srcset="{src}-light-still.webp">'
+            f'<source media="{dark}" srcset="{src}-dark.webp"><img alt="{alt}" src="{src}-light.webp" width="{width}"></picture>')
+
+
 def title(slug: str, alt: str) -> str:
-    return f'<h3>{pic("assets/titles/" + slug + "-{m}.svg", alt)}</h3>'
+    return f'<h3>{movie("title-" + slug, alt, themed=True)}</h3>'
 
 
 def keyboard() -> str:
     """Every key opens Project World with the repositories that use that tool."""
     from poster.work import ROWS
-    return "\n".join(f'<p>{pic(f"assets/keys/row{r}-{{m}}.svg", label, "16%")}' + "".join(f'<a href="{SITE}explore.html#{quote(name)}">{pic(f"assets/keys/{r}{i}-{{m}}.svg", name, "14%")}</a>' for i, (_, name) in enumerate(keys)) + "</p>"
+    return "\n".join(f'<p>{pic(f"assets/keys/row{r}-{{m}}.svg", label, "16%")}' + "".join(f'<a href="{SITE}explore.html#{quote(name)}">{movie(f"key-{r}{i}", name, "14%", themed=True)}</a>' for i, (_, name) in enumerate(keys)) + "</p>"
                      for r, (label, keys) in enumerate(ROWS))
 
 
@@ -36,29 +49,36 @@ def button(slug: str, alt: str, href: str, width: str) -> str:
     return f'<a href="{href}">{pic("assets/buttons/" + slug + "-{m}.svg", alt, width)}</a>'
 
 
+def film(p: dict) -> str:
+    name = p["key"] if (ROOT / "assets" / "films" / f'{p["key"]}-{current()}.webp').exists() else "default"
+    return f'<a href="{p["url"]}">{movie(name, p["name"] + " in 3D", "50%")}</a>'
+
+
 def card(p: dict) -> str:
     img = pic("assets/projects/" + p["key"] + "-{m}.svg", (p["name"] + ": " + p["desc"]).replace("&", "&amp;").replace('"', "&quot;"), "50%")
     return f'<a href="{p["url"]}">{img}</a>'
 
 
-def buttons(p: dict) -> str:
-    """The row under a card: download (or live site) and source; together exactly as wide as the card."""
+def buttons(p: dict, wide: bool = False) -> str:
+    """The row under a card: download (or live site) and source; as wide as the card, or as the page when `wide`."""
+    end, w = ("-wide", "50%") if wide else ("", "25%")
     if not p["link"]:
-        return button("source-wide", f'{p["name"]} source code', p["url"], "50%")
+        return button("source-wide", f'{p["name"]} source code', p["url"], "100%" if wide else "50%")
     href, label = p["link"]
     slug = {"Open the live site": "live", "Download the build": "download-build"}.get(label) or label.lower().replace(" for ", "-")
-    return button(slug, f'{label}: {p["name"]}', href, "25%") + button("source", f'{p["name"]} source code', p["url"], "25%")
+    return button(slug + end, f'{label}: {p["name"]}', href, w) + button("source" + end, f'{p["name"]} source code', p["url"], w)
 
 
 def main() -> None:
     from poster.panels import ASK, BUILD, INTRO, MAIL
     about = f"Hi, I'm Rajdip. I build {', '.join(BUILD)}. {' '.join(INTRO)} {ASK}. Write to me at {MAIL}."
     owner = REPO.split("/")[0]
-    portrait = pic("assets/ascii/portrait-{m}.svg", "Portrait of Rajdip Dhar drawn in text characters", "320")
-    portrait = portrait.replace('src="assets/ascii/portrait-light.svg"', 'src="assets/ascii/portrait.gif"')
-    out = f'''<a href="{SITE}explore.html">{pic("assets/banners/header-{m}.svg", "Rajdip Dhar, computer science student in Kolkata")}</a>
+    out = f'''<!-- THEME:{current()} -->
+<a href="{SITE}explore.html">{movie("hero", "Rajdip Dhar, computer science student in Kolkata: the name standing in the Hooghly at sunset, in front of Howrah Bridge and the Indian flag")}</a>
 
-<p align="center"><a href="scripts/ascii/">{portrait}</a><a href="mailto:{MAIL}">{pic("assets/sections/intro-{m}.svg", about, "520")}</a></p>
+<a href="scripts/ascii/">{movie("desk", "A desk at night: a portrait of Rajdip Dhar drawn in text characters on the monitor, TaskFlow on a laptop, a small Indian flag, marigolds and a clay cup of chai")}</a>
+
+<a href="mailto:{MAIL}">{pic("assets/sections/intro-{m}.svg", about)}</a>
 
 {pic("assets/live/greeting-{m}.svg", "What time it is in Kolkata and what Rajdip is probably doing")}
 
@@ -68,7 +88,7 @@ def main() -> None:
 <!-- filled by scripts/featured.py from the pinned repositories -->
 <!-- FEATURED:END -->
 
-<a href="{SITE}explore.html">{pic("assets/sections/explore-{m}.svg", "Project World: all my repositories as islands in a 3D galaxy. Drag to look around and click one to see what it is.")}</a>
+<a href="{SITE}explore.html">{movie("world", "Project World: all my repositories as islands in a 3D galaxy. Drag to look around and click one to see what it is.")}</a>
 
 {title("toolbox", "Tools")}
 
@@ -82,17 +102,13 @@ def main() -> None:
 
 {title("play", "Play")}
 
-<a href="{SITE}">{pic("assets/sections/arcade-{m}.svg", "Bug Hunter, a small space shooter that runs in the browser. Click to play.")}</a>
+<a href="{SITE}">{movie("arcade", "Bug Hunter, a small space shooter that runs in the browser. Click to play.")}</a>
 
 {title("connect", "Get in touch")}
 
-<p>
-<a href="mailto:rajdipdharofficial@gmail.com">{pic("assets/contact/email-{m}.svg", "Email Rajdip", "32%")}</a>
-<a href="https://www.linkedin.com/in/rajdip-dhar">{pic("assets/contact/linkedin-{m}.svg", "Rajdip on LinkedIn", "32%")}</a>
-<a href="https://github.com/{owner}">{pic("assets/contact/github-{m}.svg", "Rajdip on GitHub", "32%")}</a>
-</p>
+<p align="center"><a href="mailto:rajdipdharofficial@gmail.com">{movie("contact-email", "Email Rajdip", "33%")}</a><a href="https://www.linkedin.com/in/rajdip-dhar">{movie("contact-linkedin", "Rajdip on LinkedIn", "33%")}</a><a href="https://github.com/{owner}">{movie("contact-github", "Rajdip on GitHub", "33%")}</a></p>
 
-{pic("assets/banners/footer-{m}.svg", "")}
+{movie("footer", "")}
 '''
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from bust import carry, carry_blocks

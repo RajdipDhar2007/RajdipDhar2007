@@ -1,10 +1,10 @@
 # How this profile is built
 
-Everything on the README is generated, so it stays consistent in dark and light mode.
+The big pictures are ray-traced films (see below); everything else is a drawn SVG. All of it is generated, so it stays consistent in dark and light mode.
 
 | Command | Regenerates |
 |---|---|
-| `python scripts/poster/build.py` | header, footer, section titles, toolbox, game teaser, contact buttons, **README.md** (no network) |
+| `python scripts/poster/build.py` | introduction, row labels, link buttons, **README.md**, plus the earlier drawn header, titles, keys and banners, which the README no longer shows (no network) |
 | `python scripts/ascii/build_svg.py` | the animated ASCII portrait (SVG + GIF), see `scripts/ascii/README.md` |
 | `python scripts/featured.py` | project cards from the pinned repositories (needs `GITHUB_TOKEN` or `gh auth login`) |
 | `python scripts/city.py` | the 3D contribution chart (same token) |
@@ -18,7 +18,32 @@ inside `<img>` SVGs. Fonts are in `scripts/fonts` (SIL Open Font License); brand
 
 Content lives in `scripts/poster/*.py` (toolbox in `work.ROWS`, intro text in `readme.py`).
 
-Colours are in `scripts/poster/common.py`: vivid saffron, white, emerald and electric blue. Solids (panels, keys, boxes, spheres) come from `scripts/poster/solid.py`, the extruded lettering from `scripts/poster/lettering.py`.
+Colours are in `scripts/poster/common.py`: flag saffron, white and green on a dark chakra navy. Solids (panels, keys, boxes, spheres) come from `scripts/poster/solid.py`, the extruded lettering from `scripts/poster/lettering.py`.
+
+## Seven looks a day
+
+`scripts/daypart.py` names the parts of the day in Kolkata: sunrise 05, day 07, noon 11, afternoon 14, evening 17, night 20, midnight 23.
+The four hourly workflows run `scripts/refresh.py`; the first one to run in a new part of the day redraws the panels in its colours and points
+the README at the films lit for it. Panel colours are `GROUND` in `scripts/poster/common.py`, skies are `SKIES` in `scripts/render/lib.py`.
+GitHub starts scheduled workflows late at busy times, so a change can lag. Preview any look with
+`DAYPART=noon python scripts/refresh.py greeting --force`.
+
+## Ray-traced films
+
+`scripts/render/` holds the 3D scenes. They are modelled in code and rendered with Blender Cycles through the `bpy` package, so no Blender
+install is needed (Python 3.13, `pip install bpy pillow playwright`, a GPU helps a lot).
+
+| Command | Makes |
+|---|---|
+| `python scripts/render/capture.py` | what plays on the screens: the ASCII portrait and Bug Hunter being played |
+| `python scripts/render/hero.py [part of the day]` | the header: Howrah Bridge, the river, the name, the flag, under seven skies |
+| `python scripts/render/devices.py [project key]` | one film per project, with its own screenshots from `assets/source/shots` |
+| `python scripts/render/parts.py desk\|titles\|keys\|world\|arcade\|contact\|footer` | the rest |
+| `python scripts/render/encode.py [name]` | animated WebP and a still for each in `assets/films` |
+
+`--lit` renders the studio scenes (projects, arcade, contact) in daylight; `encode.py` grades both versions for the hour.
+Render the headers before the desk: its window shows them. Add `--test` to a render for one quick frame in `preview/render`. Finished frames are kept, so delete the folder of a film to render it again.
+A newly pinned project shows `default.webp` until `devices.py` has a scene named after its key.
 
 `scripts/poster/panels.py` draws the introduction, the link buttons and the Project World banner. `docs/explore.html` is Project World,
 a dependency-free 3D scene; its islands come from `docs/projects.js`, which `scripts/featured.py` rewrites from the pinned repositories.

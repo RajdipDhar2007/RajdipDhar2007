@@ -149,7 +149,7 @@ def dashboard_svg(mode: str, stats: dict, langs: list[tuple[str, int]], streak: 
         body += (text(name, 26, y + 13, 14.5, "#fff", typo.HEAD) + f'<rect x="128" y="{y + 12}" width="204" height="4" rx="2" fill="{c["line"]}"/>'
                  f'<clipPath id="lc{i}"><rect x="128" y="{y}" width="{ln:.1f}" height="16"/></clipPath><g class="gr" style="animation-delay:{i * .12:.2f}s">{bar(128, y, ln, 16, tones[i], f"b{i}")}'
                  f'<g clip-path="url(#lc{i})"><rect class="flw" x="128" y="{y}" width="60" height="16" fill="url(#shine)" style="animation-delay:-{i * .4:.1f}s"/></g></g>'
-                 + text(f"{100 * v / total:.1f}%", 402, y + 13, 14, ("#8E9BFF" if tones[i] == c["indigo"] else tones[i]), typo.HEAD, "end"))
+                 + text(f"{100 * v / total:.1f}%", 402, y + 13, 14, "#fff", typo.HEAD, "end"))
 
     # streak: a ring of light towards the next milestone, sparks on two orbits and a flame in the middle
     cur, x = streak["current"], 434

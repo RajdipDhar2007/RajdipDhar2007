@@ -9,12 +9,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import cards  # noqa: E402
+import daypart  # noqa: E402
 import featured  # noqa: E402
 import greeting  # noqa: E402
+from poster.solid import mix  # noqa: E402
 from poster import arcade, hero, lettering, panels, work  # noqa: E402
 
 SVG_BUDGET_KB = 500
-TOTAL_BUDGET_MB = 3.5
+TOTAL_BUDGET_MB = 20                                 # what one visitor downloads: ray-traced loops are heavy, keep them in check
+FILM_BUDGET_MB = 5
 
 
 def _ok(svg: str):
@@ -36,9 +39,11 @@ def test_generated_svgs_are_valid(mode):
         _ok(work.key_tile(r, len(keys) - 1, mode))
     for art in work.ART:
         _ok(work.project_card(dict(key="x", name="Sample & Co", desc="A <short> description.", chips=["C"], art=art), mode))
+    for tall in (False, True):
+        _ok(work.caption(dict(name="Sample & Co", desc="A <short> description.", chips=["C", "Python"]), mode, 1, tall))
     _ok(panels.intro(mode))
     _ok(panels.explore(mode))
-    for slug in panels.BUTTONS:
+    for slug in panels.SIZES:
         _ok(panels.button(slug, mode))
     _ok(cards.dashboard_svg(mode, {"commits": 1, "prs": 2, "stars": 3, "followers": 4}, [("C", 10), ("Python", 5)], {"total": 9, "current": 2, "longest": 3}))
     for scene in hero.SCENES:
@@ -72,8 +77,12 @@ def test_committed_assets_fit_the_budget():
     assert files, "run: python scripts/poster/build.py"
     for p in (f for f in files if f.suffix == ".svg"):
         assert p.stat().st_size / 1024 < SVG_BUDGET_KB, f"{p} is over {SVG_BUDGET_KB} KB"
+    for p in (f for f in files if f.suffix == ".webp"):
+        assert p.stat().st_size / 1e6 < FILM_BUDGET_MB, f"{p} is over {FILM_BUDGET_MB} MB"
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    refs = {r for r in re.findall(r'(?:src|srcset)="(assets/[^"?]+)', text) if "-still." not in r}
     for other in ("light", "dark"):                      # a visitor loads one theme, never both
-        loaded = sum(p.stat().st_size for p in files if f"-{other}." not in p.name and f"-{other}-" not in p.name)
+        loaded = sum((ROOT / r).stat().st_size for r in refs if f"-{other}." not in r)
         assert loaded / 1e6 < TOTAL_BUDGET_MB, f"theme payload is {loaded / 1e6:.1f} MB"
     assert (ROOT / "assets" / "ascii" / "portrait.gif").stat().st_size < 2e6   # GitHub camo limit is 5 MB; keep it < 2 MB
 
@@ -104,10 +113,27 @@ def test_every_download_label_has_a_button():
     names = ["a.apk", "a.msi", "a.exe", "a-win.zip", "a.dmg", "a.zip", "a.AppImage", "a.tar.gz"]
     links = [featured.pick_asset([dict(name=n, downloadUrl="https://x/" + n)]) for n in names] + [("https://x", "Open the live site"), None]
     for link in links:
-        html = buttons(dict(name="A", url="https://y", link=link))
-        for slug in re.findall(r'src="assets/buttons/([\w-]+)-light\.svg"', html):
-            assert slug in panels.BUTTONS, slug
-        assert sum(map(int, re.findall(r'width="(\d+)%"', html))) == 50
+        for wide, total in ((False, 50), (True, 100)):
+            html = buttons(dict(name="A", url="https://y", link=link), wide)
+            for slug in re.findall(r'src="assets/buttons/([\w-]+)-light\.svg"', html):
+                assert slug in panels.SIZES, slug
+            assert sum(map(int, re.findall(r'width="(\d+)%"', html))) == total
+
+
+def test_projects_fill_every_row():
+    p = dict(key="nofilm", name="A", desc="d", url="https://y", link=None)
+    for n in (1, 2, 3, 6):
+        for row in featured.build_featured([p] * n).split("\n"):
+            for line in row.split("<br>"):
+                assert sum(map(int, re.findall(r'width="(\d+)%"', line))) == 100
+        assert "assets/films/default-" in featured.build_featured([p] * n)
+
+
+def test_every_film_has_a_still():
+    films = [f for f in (ROOT / "assets" / "films").glob("*.webp") if not f.stem.endswith("-still")]
+    assert films, "run: python scripts/render/encode.py"
+    for f in films:
+        assert f.with_name(f.stem + "-still.webp").exists(), f.name
 
 
 def test_streak_math():
@@ -131,6 +157,32 @@ def test_greeting_weekend_scenes(day, scene):
     # 2026-01-03 is a Saturday, 01-04 a Sunday, 01-05 a Monday; 06:00 UTC = 11:30 IST
     assert greeting.greeting(dt.datetime(2026, 1, day, 6, tzinfo=dt.timezone.utc))[1] == scene
     assert greeting.greeting(dt.datetime(2026, 1, day, 12, tzinfo=dt.timezone.utc))[1] == (scene if scene != "morning" else "evening")
+
+
+@pytest.mark.parametrize("ist_hour,part", [(0, "midnight"), (4, "midnight"), (5, "sunrise"), (7, "day"), (11, "noon"), (14, "afternoon"), (17, "evening"), (20, "night"), (23, "midnight")])
+def test_theme_follows_the_clock_in_kolkata(ist_hour, part):
+    assert daypart.at(dt.datetime(2026, 1, 1, ist_hour, 1, tzinfo=daypart.IST)) == part
+
+
+def _contrast(a, b):
+    def lum(h):
+        v = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        v = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in v]
+        return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+    x, y = sorted((lum(a), lum(b)), reverse=True)
+    return (x + .05) / (y + .05)
+
+
+@pytest.mark.parametrize("part", daypart.PARTS)
+def test_every_theme_is_complete(part, monkeypatch):
+    monkeypatch.setenv("DAYPART", part)
+    from poster.common import screen
+    c = screen("dark")
+    glow = mix(mix(c["face"], c["indigo"], .3), c["indigo"], .55)          # the lightest spot of a panel
+    assert _contrast(c["face"], c["muted"]) > 4.5 and _contrast(glow, "#FFFFFF") > 4.5
+    _ok(panels.intro("dark"))
+    for name in ("hero", "desk", "world", "arcade", "footer", "default", "contact-email", "contact-linkedin", "contact-github"):
+        assert (ROOT / "assets" / "films" / f"{name}-{part}.webp").exists(), f"{name}-{part}"
 
 
 def test_stamp_is_ist():

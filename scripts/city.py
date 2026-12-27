@@ -19,8 +19,8 @@ from cards import gql, OWNER  # noqa: E402
 
 WEEKS = 36
 LEVELS = {
-    "dark": ["#1C2470", "#4A5BFF", "#12DE8C", "#FF7A2B", "#FFFFFF"],
-    "light": ["#DDE2FF", "#FFC49A", "#FF7A2B", "#08B873", "#3542F0"],
+    "dark": ["#1B2136", "#0B6B3A", "#17B862", "#FF7A1F", "#FFFFFF"],
+    "light": ["#E3E7F2", "#9AD9B5", "#0A8A48", "#FF7A1F", "#1A2AA8"],
 }
 
 

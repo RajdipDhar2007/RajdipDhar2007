@@ -1,0 +1,137 @@
+"""Turn the rendered frames into animated WebP for the README, with a still of each for visitors who prefer less motion.
+
+    python scripts/render/encode.py [name ...]        # names may be prefixes: hero, footer-noon, key-
+"""
+from __future__ import annotations
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from daypart import LIT, PARTS  # noqa: E402
+WORK, OUT = ROOT / "preview" / "render", ROOT / "assets" / "films"
+FONT = str(ROOT / "scripts" / "fonts" / "Poppins-SemiBold.ttf")
+INK = {"dark": "#F0F3FA", "light": "#1F2328"}          # key names stand on the page itself
+
+# folder prefix: (milliseconds per frame, quality, corner radius, frame of the still)
+SPEC = {"hero": (62, 50, 30, 7), "desk": (90, 74, 34, 5), "world": (80, 58, 34, 4), "arcade": (75, 66, 34, 6), "footer": (62, 70, 34, 6),
+        "title-": (70, 78, 0, 35), "key-": (80, 78, 0, 24), "contact-": (75, 76, 26, 2), "": (85, 68, 26, 6)}
+
+
+def spec(name: str):
+    return next(v for k, v in SPEC.items() if name.startswith(k))
+
+
+# colour grade of the studio films: (red, green, blue gain), (colour and strength of light falling from the top)
+GRADE = {"sunrise": ((1.10, .90, .90), ("#FF8A70", .30)), "day": ((1, 1, 1), ("#FFFFFF", 0)), "noon": ((1.09, 1.08, 1.0), ("#FFF6C8", .22)), "afternoon": ((1.08, .95, .72), ("#FFB040", .26)),
+         "evening": ((1.12, .88, 1.02), ("#B0408A", .20)), "night": ((1, 1, 1), ("#FFFFFF", 0)), "midnight": ((.66, .72, .96), ("#1C2C90", .10))}
+# sky behind the ribbons of the footer, top to bottom
+BACK = {"sunrise": ("#8A7CC0", "#FFB38A"), "day": ("#2E7FD0", "#A9D4F0"), "noon": ("#127CC8", "#BFE4F4"), "afternoon": ("#5F93BC", "#FFD890"),
+        "evening": ("#3A2A72", "#F0704A"), "night": ("#0B1336", "#26376F"), "midnight": ("#02040C", "#0E1430")}
+
+
+def graded(im: Image.Image, part: str, strength: float = 1.0) -> Image.Image:
+    gain, (light, amount) = GRADE[part]
+    a = np.asarray(im.convert("RGB"), np.float32) / 255
+    a = a * (1 + (np.array(gain, np.float32) - 1) * strength)
+    fall = np.linspace(1, .15, a.shape[0], dtype=np.float32)[:, None, None] * amount * strength
+    a = 1 - (1 - np.clip(a, 0, 1)) * (1 - fall * np.array([int(light[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32))
+    return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).convert("RGBA")
+
+
+def on_sky(im: Image.Image, part: str) -> Image.Image:
+    top, low = (np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], np.float32) for c in BACK[part])
+    k = np.linspace(0, 1, im.height, dtype=np.float32)[:, None, None]
+    sky = Image.fromarray(np.broadcast_to(top + (low - top) * k, (im.height, im.width, 3)).astype(np.uint8)).convert("RGBA")
+    sky.alpha_composite(im)
+    return graded(sky, part, .6)
+
+
+def corners(size, r):
+    k = 4
+    m = Image.new("L", (size[0] * k, size[1] * k))
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, size[0] * k - 1, size[1] * k - 1), r * k, fill=255)
+    return m.resize(size, Image.LANCZOS)
+
+
+def save(name: str, frames: list, ms: int, q: int, still: int):
+    OUT.mkdir(parents=True, exist_ok=True)
+    frames[0].save(OUT / f"{name}.webp", save_all=True, append_images=frames[1:], duration=ms, loop=0, quality=q, method=4, minimize_size=False, kmin=0, kmax=0 if name.startswith(("key", "title")) else 9)
+    frames[still % len(frames)].save(OUT / f"{name}-still.webp", quality=84, method=6)
+    return f"{name}.webp {len(frames)} frames, {(OUT / f'{name}.webp').stat().st_size / 1e6:.2f} MB"
+
+
+def key_label(name: str) -> str:
+    from poster.work import ROWS
+    r, i = map(int, name[4:6])
+    return ROWS[r][1][i][1]
+
+
+def edged(im: Image.Image, pad: int = 8) -> Image.Image:
+    k = (im.width - 2 * pad) / im.width
+    small = im.resize((im.width - 2 * pad, round(im.height * k)), Image.LANCZOS)
+    out = Image.new("RGBA", im.size)
+    out.paste(small, (pad, (im.height - small.height) // 2))
+    return out
+
+
+def load(folder: str) -> list:
+    return [Image.open(f).convert("RGBA") for f in sorted((WORK / folder).glob("*.png"))]
+
+
+def jobs(wanted) -> list[tuple[str, str]]:
+    """(name of the film, folder with its frames). Studio films use the daylight or the evening render, then a grade for the hour."""
+    out = []
+    for d in sorted(p.name for p in WORK.iterdir() if p.is_dir() and p.name not in ("portrait", "game", "desk", "hero") and any(p.glob("*.png"))):
+        if d.startswith(("hero-", "desk-", "key-", "title-")):
+            out.append((d, d))
+        elif not d.endswith("-lit"):
+            for part in PARTS:
+                lit = part in LIT and (WORK / f"{d}-lit").is_dir()
+                out.append((f"{d}-{part}", f"{d}-lit" if lit else d))
+    return [j for j in out if not wanted or any(j[0].startswith(w) for w in wanted)]
+
+
+def encode(job):
+    name, folder = job
+    ms, q, radius, still = spec(name)
+    frames, part = load(folder), name.rsplit("-", 1)[1]
+    if name.startswith("title-"):
+        return [save(name, frames, ms, q, still)]
+    if not name.startswith("key-"):
+        if name.startswith("hero-"):                        # moving water is expensive; the page shows it about 860 wide
+            frames = [f.resize((1120, 525), Image.LANCZOS) for f in frames]
+        elif name.startswith("footer-"):
+            frames = [on_sky(f, part) for f in frames]
+        elif not name.startswith("desk-"):
+            frames = [graded(f, part, .55 if name.startswith("world-") else 1) for f in frames]
+        mask = corners(frames[0].size, radius)
+        for f in frames:
+            f.putalpha(mask)
+        if radius == 26:                                     # these stand side by side on the page: leave a clear edge
+            frames = [edged(f) for f in frames]
+        return [save(name, frames, ms, q, still)]
+    done, label = [], key_label(name)
+    for mode, ink in INK.items():
+        out = []
+        size = 27
+        while ImageFont.truetype(FONT, size).getlength(label) > 236:
+            size -= 1
+        for f in frames:
+            im = Image.new("RGBA", (240, 244))
+            im.paste(f, (0, 0))
+            ImageDraw.Draw(im).text((120, 224), label, font=ImageFont.truetype(FONT, size), fill=ink, anchor="mm")
+            out.append(im)
+        done.append(save(f"{name}-{mode}", out, ms, q, still))
+    return done
+
+
+if __name__ == "__main__":
+    # one process per film, but not one per core: every one of them holds all its frames in memory
+    with ProcessPoolExecutor(8) as pool:
+        for lines in pool.map(encode, jobs(sys.argv[1:])):
+            print("\n".join(lines), flush=True)

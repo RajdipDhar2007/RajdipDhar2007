@@ -86,10 +86,16 @@ def project(node: dict, idx: int) -> dict:
 
 
 def build_featured(projects: list[dict]) -> str:
-    """Two equal cards per row with their buttons under them. No whitespace between the images: 50% + 50% must fit on one line."""
-    from poster.readme import buttons, card
-    pairs = [projects[i:i + 2] for i in range(0, len(projects), 2)]
-    return "\n".join(f'<p>{"".join(map(card, two))}<br>{"".join(map(buttons, two))}</p>' for two in pairs)
+    """Two projects per row: film, words, buttons. No whitespace between the images: 50% + 50% must fit on one line."""
+    from poster.readme import buttons, card, film
+    rows = []
+    for i in range(0, len(projects), 2):
+        two = projects[i:i + 2]
+        if len(two) == 2:
+            rows.append(f'<p>{"".join(map(film, two))}<br>{"".join(map(card, two))}<br>{"".join(map(buttons, two))}</p>')
+        else:                                                    # the last of an odd number fills the row: film left, words right
+            rows.append(f'<p>{film(two[0])}{card(two[0])}<br>{buttons(two[0], wide=True)}</p>')
+    return "\n".join(rows)
 
 
 def replace_block(text: str, name: str, content: str) -> str:
@@ -109,7 +115,7 @@ def main() -> None:
     keep = set()
     for i, p in enumerate(projects):
         for m in MODES:
-            write(OUT / "projects" / f"{p['key']}-{m}.svg", work.project_card(p, m, i))
+            write(OUT / "projects" / f"{p['key']}-{m}.svg", work.caption(p, m, i, tall=len(projects) % 2 == 1 and i == len(projects) - 1))
             keep.add(f"{p['key']}-{m}.svg")
     for f in (OUT / "projects").glob("*.svg"):
         if f.name not in keep:

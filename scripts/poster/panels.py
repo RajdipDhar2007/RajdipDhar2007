@@ -33,25 +33,24 @@ def _key(x, y, w, h, c, col, uid, depth=8, r=15) -> tuple[str, str]:
 
 
 def intro(mode: str) -> str:
-    """Sits beside the portrait (320 wide): name drawn, trades typed, lines rising in."""
-    c, w, h = screen(mode), 520, 326
-    head, _ = solid("HI, I'M RAJDIP", 26, 26, 33, c, 7, .19, .15, sweep=True)
-    lead = "I build "
-    x = 26 + typo.font(typo.HEAD).width(lead, 22)
-    trade, tcss = fx.typed(BUILD, x, 104, 22, "bd", c["saffron"], "#fff")
-    lines, y = [], 138
+    """Under the desk film: name drawn, trades typed, lines rising in, and the internship button."""
+    c, w = screen(mode), W
+    head, _ = solid("HI, I'M RAJDIP", 34, 30, 44, c, 8, .19, .15, sweep=True)
+    x = 34 + typo.font(typo.HEAD).width("I build ", 28)
+    trade, tcss = fx.typed(BUILD, x, 128, 28, "bd", c["saffron"], "#fff")
+    lines, y = [], 170
     for para in INTRO:
-        for ln in typo.font(typo.MEDIUM).wrap(para, 15.4, w - 62):
-            lines.append((ln, 26, y, 15.4, typo.MEDIUM))
-            y += 22
-        y += 6
+        for ln in typo.font(typo.MEDIUM).wrap(para, 19, w - 80):
+            lines.append((ln, 34, y, 19, typo.MEDIUM))
+            y += 28
+        y += 7
     copy, css = raised(lines, c, depth=1)
-    base, cap = _key(24, 252, w - 60, 46, c, c["saffron"], "ask", 8)
-    ask = f'{base}<g class="prs">{cap}{icon("gmail", 42, 265, 20, INK)}{text(ASK, 74, 272, 16, INK, typo.HEAD)}{text(MAIL, 74, 289, 11.5, INK)}{_arrow(w - 62, 275, INK)}</g>'
-    rise = "".join(f'<g class="up" style="animation-delay:-{i * 1.3:.1f}s">{text(t, x_, h, 17, col, typo.MONO_B)}</g>' for i, (t, x_, col) in enumerate((("{ }", 40, c["leaf"]), ("</>", 150, c["saffron"]), ("0101", 250, c["indigo"]), ("fn()", 350, c["leaf"]), ("#", 430, c["saffron"]), ("=>", 470, "#fff"))))
-    up = "@keyframes up{0%{transform:translateY(10px);opacity:0}20%{opacity:.4}100%{transform:translateY(-330px);opacity:0}}.up{animation:up 7.8s linear infinite}"
-    return doc(w, h, f'{slab(0, 0, w, h, c, 10, 22)}<clipPath id="ic"><rect width="{w - 10}" height="{h - 10}" rx="22"/></clipPath><g clip-path="url(#ic)">{rise}</g>{head}{text(lead, 26, 104, 22, "#fff", typo.HEAD)}{trade}{copy}{ask}',
-               css + tcss + PRESS + NUDGE + GLOW + up, "", "Hi, I'm Rajdip. I build " + ", ".join(BUILD) + ". " + " ".join(INTRO) + f" {ASK}: {MAIL}")
+    by = y - 6
+    h = by + 88
+    base, cap = _key(34, by, w - 84, 58, c, c["saffron"], "ask", 9)
+    ask = f'{base}<g class="prs">{cap}{icon("gmail", 58, by + 17, 25, INK)}{text(ASK, 100, by + 26, 20, INK, typo.HEAD)}{text(MAIL, 100, by + 46, 14.5, INK)}{_arrow(w - 82, by + 29, INK)}</g>'
+    return doc(w, h, f'{slab(0, 0, w, h, c, 10, 24, side=c["saffron"])}{head}{text("I build ", 34, 128, 28, "#fff", typo.HEAD)}{trade}{copy}{ask}',
+               css + tcss + PRESS + NUDGE + GLOW, "", "Hi, I'm Rajdip. I build " + ", ".join(BUILD) + ". " + " ".join(INTRO) + f" {ASK}: {MAIL}")
 
 
 def _arrow(x, y, col, down=False) -> str:
@@ -64,18 +63,19 @@ def _arrow(x, y, col, down=False) -> str:
 BUTTONS = {
     "download-windows": ("Download", "for Windows", "down"), "download-android": ("Download", "for Android", "down"), "download-macos": ("Download", "for macOS", "down"),
     "download-linux": ("Download", "for Linux", "down"), "download-build": ("Download", "latest build", "down"),
-    "live": ("Open it", "live site", "go"), "source": ("Source", "on GitHub", "code"), "source-wide": ("Source code", "on GitHub", "code"),
+    "live": ("Open it", "live site", "go"), "source": ("Source", "on GitHub", "code"),
 }
+SIZES = [s + w for s in BUTTONS for w in ("", "-wide")]            # a quarter or half of the page
 
 
 def button(slug: str, mode: str) -> str:
     """Push button. Two of them are as wide as a project card, the wide one is exactly that wide."""
-    label, sub, kind = BUTTONS[slug]
+    label, sub, kind = BUTTONS[slug.removesuffix("-wide")]
     c = screen(mode)
-    cell = 430 if slug == "source-wide" else 215
+    cell = 430 if slug.endswith("-wide") else 215
     w, h = cell - 2 * PAD - 5, 54
-    base, cap = _key(PAD, 5, w, h, c, c[{"down": "saffron", "go": "leaf", "code": "indigo"}[kind]], "btn")
-    ink = "#fff" if kind == "code" else INK
+    base, cap = _key(PAD, 5, w, h, c, c[{"down": "saffron", "go": "leaf", "code": "pearl"}[kind]], "btn")
+    ink = INK
     mark = f'<g class="spn">{icon("github", PAD + 18, 18, 27, ink)}</g>' if kind == "code" else _arrow(PAD + 32, 31, ink, kind == "down")
     end = _arrow(PAD + w - 26, 32, ink) if cell > 215 else ""
     face = f'{mark}{text(label, PAD + 62, 30, 17, ink, typo.HEAD)}{text(sub, PAD + 62, 47, 12, ink)}{end}'
@@ -123,9 +123,15 @@ def explore(mode: str) -> str:
                css + rcss, sphere_defs(c), "Project World: all my repositories as islands in a 3D galaxy")
 
 
-def build():
+def build_themed():
+    """The panels in this file that the README shows; redrawn whenever the look of the hour changes."""
     for m in MODES:
         write(OUT / "sections" / f"intro-{m}.svg", intro(m))
-        write(OUT / "sections" / f"explore-{m}.svg", explore(m))
-        for slug in BUTTONS:
+        for slug in SIZES:
             write(OUT / "buttons" / f"{slug}-{m}.svg", button(slug, m))
+
+
+def build():
+    build_themed()
+    for m in MODES:
+        write(OUT / "sections" / f"explore-{m}.svg", explore(m))
