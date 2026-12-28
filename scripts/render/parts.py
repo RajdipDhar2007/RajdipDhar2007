@@ -445,19 +445,39 @@ def arcade():
         bevel(b, .015)
         buttons.append(b)
     parent(g, scr, bez, marq, title, stick, *buttons)
-    # the bugs, out of the screen
-    shell, legm, eye = mat("shell", "#0A9A50", .15, metal=.3, coat=1), mat("legs", "#0B3A22", .4), mat("eye", "#FF5A00", emit=1.8)
+    # the bugs, out of the screen: glitch neon as in the game, torn into magenta and cyan, with stray pixels around them
+    neon = {"mag": "#FF1FC8", "cyan": "#10D8FF", "vio": "#4A12E8"}
+    legm, eye = mat("legs", "#1A1030", .3, coat=.6), mat("eye", "#FFFFFF", emit=2.2)
+    ghost = {k: mat("ghost" + k, neon[k], .6, emit=.35, alpha=.2) for k in ("mag", "cyan")}
+    pixel = {k: mat("pixel" + k, neon[k], .4, emit=1.0) for k in ("mag", "cyan")}
 
-    def bug():
-        q = empty()
+    def bug(tone):
+        shell, trim = mat("shell" + tone, neon[tone], .16, metal=.25, coat=1, emit=.05), pixel["cyan" if tone != "cyan" else "mag"]
+        limbs = [rods("leg", [((s * .2, y, 0), (s * .42, y * 1.3, .1)), ((s * .42, y * 1.3, .1), (s * .52, y * 1.6, -.14))], .018, trim, 10) for s in (-1, 1) for y in (-.2, .02, .24)]
+        limbs += [rods("ant", [((s * .06, -.44, .12), (s * .16, -.62, .28))], .01, trim, 8) for s in (-1, 1)]
         body, head = prim("uv_sphere", shell, radius=.3, segments=48, ring_count=24), prim("uv_sphere", shell, radius=.17, location=(0, -.32, .02), segments=40, ring_count=20)
         body.scale = (.85, 1.1, .62)
-        seam = box(0, .02, .185, .012, .5, .03, legm)
-        kids = [body, head, seam] + [prim("uv_sphere", eye, radius=.042, location=(s * .09, -.45, .07)) for s in (-1, 1)]
-        kids += [rods("leg", [((s * .2, y, 0), (s * .42, y * 1.3, .1)), ((s * .42, y * 1.3, .1), (s * .52, y * 1.6, -.14))], .018, legm, 10) for s in (-1, 1) for y in (-.2, .02, .24)]
-        kids += [rods("ant", [((s * .06, -.44, .12), (s * .16, -.62, .28))], .01, legm, 8) for s in (-1, 1)]
-        return parent(q, *kids)
-    bugs = [bug() for _ in range(3)]
+        whole = parent(empty(), body, head, box(0, .02, .185, .012, .5, .03, legm), *limbs, *[prim("uv_sphere", eye, radius=.042, location=(s * .09, -.45, .07)) for s in (-1, 1)])
+        torn = []
+        for k in ("mag", "cyan"):
+            b, h = prim("uv_sphere", ghost[k], radius=.3, segments=40, ring_count=20), prim("uv_sphere", ghost[k], radius=.17, location=(0, -.32, .02), segments=32, ring_count=16)
+            b.scale = (.85, 1.1, .62)
+            torn.append(parent(empty(), b, h))
+        dots = [box(0, 0, 0, 1, 1, 1, pixel[("mag", "cyan")[i % 2]]) for i in range(9)]
+        return parent(empty(), whole, *torn, *dots), whole, torn, dots
+    bugs = [bug(t) for t in ("mag", "cyan", "vio")]
+
+    def tear(i, t):
+        """The pattern changes twelve times in the loop; two of those are violent."""
+        _, whole, torn, dots = bugs[i]
+        beat = int(t * 12 + i * 1.7) % 12
+        r, wild = random.Random(beat * 31 + i), beat in (2, 7)
+        whole.location = (r.uniform(-.09, .09) if wild else 0, 0, 0)
+        for k, o in zip((-1, 1), torn):
+            o.location = (k * (.17 if wild else .07), .02, -.03 * k)
+        for d in dots:
+            a, q, z = r.uniform(0, TAU), r.uniform(.4, .68), r.uniform(.025, .06)
+            d.location, d.scale = (q * math.cos(a), q * math.sin(a), r.uniform(-.1, .3)), (z * 2.2, z, z)
     words = [text3d("BUG", 1.15, .26, mat("w1", ORANGE, .2, coat=1), .022, align="LEFT", spacing=1.05), text3d("HUNTER", 1.15, .26, mat("w2", "#0B1A8C" if LIT else IVORY, .2, coat=1), .022, align="LEFT", spacing=1.05)]
     for o, z in zip(words, (2.12, 1.16)):
         o.location = (-.55, .5, z)
@@ -473,10 +493,11 @@ def arcade():
         stick.rotation_euler = (.12 * math.cos(2 * TAU * t), .3 * math.sin(2 * TAU * t), 0)
         for i, b in enumerate(buttons):
             b.location.z = 1.4 - .025 * max(0, math.sin(TAU * (4 * t + i / 4)))
-        for i, (q, p) in enumerate(zip(bugs, ((2.35, .1, 2.62), (3.75, .9, 1.75), (3.2, -.6, .55)))):
+        for i, (q, p) in enumerate(zip([b[0] for b in bugs], ((2.35, .1, 2.62), (3.75, .9, 1.75), (3.2, -.6, .55)))):
             a = TAU * (t + i / 3)
             q.location = (p[0] + .22 * math.sin(a), p[1], p[2] + .13 * math.sin(2 * a))
             q.rotation_euler = (math.radians(38), .22 * math.sin(a), .5 * math.cos(a) + (i - 1) * .3)
+            tear(i, t)
         go.location.y = -.06 * math.sin(2 * TAU * t)
         cam.location.x = .6 * math.sin(TAU * t)
         aim(cam, (0, .3, 1.66))
