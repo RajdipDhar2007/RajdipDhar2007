@@ -135,12 +135,14 @@ def above(w, h, scale=2):
     s.camera = o
 
 
-PANELS = {"intro": (8.6, 3.92), "strip": (8.6, 1.34), "card": (4.2, 2.28), "tall": (4.2, 2.77)}
+PANELS = {"intro": (8.6, 3.92), "strip": (8.6, 1.34), "card": (4.2, 2.28), "tall": (4.2, 2.77), "half": (4.3, 4.0)}
 
 
 def panels():
     """Granite plates in a brass frame with a bead of saffron, white and green enamel let into the lower edge."""
     for name, (w, h) in PANELS.items():
+        if (OUT / f"panel-{name}.webp").exists() and "--all" not in sys.argv:             # only what is missing, unless asked
+            continue
         above(w, h)
         flat_rig(w, h)
         frame = slab(w - .03, h - .03, .16, .2, brass(), .05)

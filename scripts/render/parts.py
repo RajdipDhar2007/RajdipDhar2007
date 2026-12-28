@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lib import *  # noqa: E402,F403
-from devices import LIT, TAG, laptop, two_screens, stage, fade  # noqa: E402
+from devices import LIT, TAG, stage  # noqa: E402
 
 ICONS = json.loads((ROOT / "scripts" / "icons.json").read_text(encoding="utf-8"))
 ORANGE, IVORY, LEAF = "#FF6E00", "#F4F2EC", "#0A8A48"

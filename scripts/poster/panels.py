@@ -19,6 +19,7 @@ MAIL = "rajdipdharofficial@gmail.com"
 PRESS = "@keyframes prs{0%,80%,100%{transform:translateY(0)}90%{transform:translateY(6px)}}.prs{animation:prs 3.4s ease-in-out infinite}"
 NUDGE = "@keyframes ndg{0%,100%{transform:translate(0,0)}50%{transform:translate(var(--nx),var(--ny))}}.ndg{animation:ndg 1.1s ease-in-out infinite}"
 INK = "#0B0E33"
+HALF = 430                                                    # two of these stand side by side on the page
 GLOW = ("@keyframes glo{0%,100%{opacity:.25}50%{opacity:.8}}.glo{animation:glo 2s ease-in-out infinite}"
         "@keyframes gls{0%,55%{transform:translateX(0)}100%{transform:translateX(620px)}}.gls{animation:gls 3s ease-in infinite}")
 
@@ -34,23 +35,22 @@ def _key(x, y, w, h, c, col, uid, depth=8, r=15) -> tuple[str, str]:
 
 
 def intro(mode: str) -> str:
-    """Under the kinetic mirror, on granite: the name in lacquer, trades typed, lines rising in, and the internship button."""
-    c, w, k = screen(mode), W, Kit()
-    head, _ = k.lettering("HI, I'M RAJDIP", 38, 34, 46)
-    x = 38 + typo.font(typo.HEAD).width("I build ", 28)
-    trade, tcss = fx.typed(BUILD, x, 132, 28, "bd", c["saffron"], "#fff")
-    lines, y = [], 174
+    """Beside the rooftop, on granite: the name in lacquer, trades typed, lines rising in, and the internship button."""
+    c, w, h, k = screen(mode), HALF, 400, Kit()
+    head, _ = k.lettering("HI, I'M RAJDIP", 28, 32, 40, room=w - 60)
+    x = 28 + typo.font(typo.HEAD).width("I build ", 21)
+    trade, tcss = fx.typed(BUILD, x, 110, 21, "bd", c["saffron"], "#fff")
+    lines, y = [], 145
     for para in INTRO:
-        for ln in typo.font(typo.MEDIUM).wrap(para, 19, w - 80):
-            lines.append((ln, 38, y, 19, typo.MEDIUM))
-            y += 28
+        for ln in typo.font(typo.MEDIUM).wrap(para, 16, w - 56):
+            lines.append((ln, 28, y, 16, typo.MEDIUM))
+            y += 23.5
         y += 7
     copy, css = raised(lines, c, depth=1)
-    by = y - 6
-    h = by + 94
-    ask = (f'<g class="prs">{k.put("button-ask-s", 36, by, w - 72, 62)}{k.sheen(44, by + 7, w - 88, 48, 12, .55)}{icon("gmail", 62, by + 18, 25, INK)}{text(ASK, 104, by + 30, 20, INK, typo.HEAD)}'
-           f'{text(MAIL, 104, by + 48, 14.5, INK)}{_arrow(w - 74, by + 31, INK)}</g>')
-    return doc(w, h, f'{k.panel("panel-intro", w, h)}{head}{text("I build ", 38, 132, 28, "#fff", typo.HEAD)}{trade}{copy}{ask}',
+    by = h - 88
+    ask = (f'<g class="prs">{k.put("button-long-s", 24, by, w - 48, 58)}{k.sheen(32, by + 7, w - 64, 44, 12, .55)}{icon("gmail", 42, by + 17, 24, INK)}{text(ASK, 78, by + 28, 17.5, INK, typo.HEAD)}'
+           f'{text(MAIL, 78, by + 45, 13.5, INK)}{_arrow(w - 50, by + 29, INK)}</g>')
+    return doc(w, h, f'{k.panel("panel-half", w, h)}{head}{text("I build ", 28, 110, 21, "#fff", typo.HEAD)}{trade}{copy}{ask}',
                css + tcss + PRESS + NUDGE + k.css, k.defs(), "Hi, I'm Rajdip. I build " + ", ".join(BUILD) + ". " + " ".join(INTRO) + f" {ASK}: {MAIL}")
 
 

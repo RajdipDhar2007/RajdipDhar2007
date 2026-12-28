@@ -48,7 +48,8 @@ install is needed (Python 3.13, `pip install bpy pillow playwright`, a GPU helps
 | `python scripts/render/capture.py` | what plays on the arcade screen: Bug Hunter being played |
 | `python scripts/render/hero.py [part of the day]` | the header: Howrah Bridge, the river, the name, the flag, under seven skies; the bridge, the far bank, the boats and the sky are in `kolkata.py` |
 | `python scripts/render/devices.py [project key]` | one film per project, with its own screenshots from `assets/source/shots` |
-| `python scripts/render/mirror.py [part of the day]` | the kinetic mirror: 11,620 discs that flip from the flag through brass to the portrait in `assets/source/profile-vector.svg` |
+| `python scripts/render/rooftop.py [part of the day]` | the rooftop beside the introduction: laptop, chai, the ASCII portrait, plants (`quarter.py`), the laptop (`macbook.py`) and an old city where no two houses are alike (`houses.py`); kites by day, fireworks after dark |
+| `python scripts/render/ascii_film.py` | the letters on that display, from `preview/portrait-source.webp` (kept out of the repository); run it before `encode.py rooftop` |
 | `python scripts/render/parts.py titles\|keys\|world\|arcade\|contact\|footer` | the rest |
 | `python scripts/render/encode.py [name]` | animated WebP and a still for each in `assets/films` |
 

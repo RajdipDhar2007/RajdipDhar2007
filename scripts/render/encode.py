@@ -3,12 +3,13 @@
     python scripts/render/encode.py [name ...]        # names may be prefixes: hero, footer-noon, key-
 """
 from __future__ import annotations
+import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -18,7 +19,8 @@ FONT = str(ROOT / "scripts" / "fonts" / "Poppins-SemiBold.ttf")
 INK = {"dark": "#F0F3FA", "light": "#1F2328"}          # key names stand on the page itself
 
 # folder prefix: (milliseconds per frame, quality, corner radius, frame of the still)
-SPEC = {"hero": (62, 43, 30, 7), "mirror": (75, 40, 30, 58), "world": (80, 58, 34, 4), "arcade": (75, 66, 34, 6), "footer": (62, 70, 34, 6),
+SPEC = {"rooftop-night": (85, 42, 40, 36), "rooftop-midnight": (85, 46, 40, 36),       # fireworks change the light on everything
+        "hero": (62, 43, 30, 7), "rooftop": (85, 58, 40, 36), "world": (80, 58, 34, 4), "arcade": (75, 66, 34, 6), "footer": (62, 70, 34, 6),
         "title-": (70, 78, 0, 35), "key-": (80, 78, 0, 24), "contact-": (75, 76, 26, 2), "": (85, 68, 26, 6)}
 
 
@@ -69,6 +71,41 @@ def settled(frames: list, slack: int = 5) -> list:
     return out
 
 
+def bloom(im: Image.Image) -> Image.Image:
+    a = np.asarray(im.convert("RGB"), np.float32) / 255
+    sky = np.linspace(1, 0, a.shape[0], dtype=np.float32)[:, None, None] > .42                 # not the screens on the table
+    lit = Image.fromarray((np.clip((a - .45) / .55, 0, 1) * a * sky * 255).astype(np.uint8))
+    glow = sum(np.asarray(lit.filter(ImageFilter.GaussianBlur(r)), np.float32) / 255 * k for r, k in ((3, .55), (10, .6), (28, .5)))
+    return Image.fromarray(((1 - (1 - a) * (1 - np.clip(glow, 0, 1))) * 255).astype(np.uint8)).convert("RGBA")
+
+
+def lay(im: Image.Image, picture: Image.Image, at, k: float) -> Image.Image:
+    """Put a picture on a dark screen in the scene, in perspective; what the glass reflects stays on top."""
+    (w, h), z = picture.size, 3
+    rows, want = [], []
+    for (u, v), (x, y) in zip(((0, 0), (w, 0), (w, h), (0, h)), [(p[0] * z, p[1] * z) for p in at]):
+        rows += [(x, y, 1, 0, 0, 0, -u * x, -u * y), (0, 0, 0, x, y, 1, -v * x, -v * y)]
+        want += [u, v]
+    co = np.linalg.solve(np.array(rows, float), np.array(want, float))
+    big = (im.width * z, im.height * z)
+    pic = picture.convert("RGBA").transform(big, Image.PERSPECTIVE, tuple(co), Image.BICUBIC).resize(im.size, Image.LANCZOS)
+    a, p = np.asarray(im.convert("RGB"), np.float32) / 255, np.asarray(pic, np.float32) / 255
+    return Image.fromarray((np.clip(1 - (1 - a) * (1 - np.clip(p[..., :3] * k, 0, 1) * p[..., 3:]), 0, 1) * 255 + .5).astype(np.uint8)).convert("RGBA")
+
+
+def screens(frames: list, part: str) -> list:
+    """The projects on the laptop, one fading into the next, and the portrait in letters on the display."""
+    at = json.loads((WORK / "screens.json").read_text())
+    k, n = {"evening": .95, "night": .86, "midnight": .8}.get(part, 1), len(frames)
+    shots = [ImageOps.fit(Image.open(ROOT / "assets" / "source" / "shots" / f"{s}.jpg").convert("RGB"), (1280, 800), Image.LANCZOS) for s in ("task-1", "craft-1", "periodic-1")]
+    out = []
+    for i, f in enumerate(frames):
+        q = i / n * len(shots)
+        a, fade = int(q), min(1, max(0, (q % 1 - .9) * 10))
+        out.append(lay(lay(f, Image.blend(shots[a], shots[(a + 1) % len(shots)], fade), at["laptop"], k), Image.open(WORK / "ascii" / f"{i:03d}.png"), at["ascii"], k))
+    return out
+
+
 def corners(size, r):
     k = 4
     m = Image.new("L", (size[0] * k, size[1] * k))
@@ -78,8 +115,8 @@ def corners(size, r):
 
 def save(name: str, frames: list, ms: int, q: int, still: int):
     OUT.mkdir(parents=True, exist_ok=True)
-    # frames that stand alone: all of a key or title, one in nine of a film, none of the mirror, which mostly rests
-    keys = dict(kmin=0, kmax=0) if name.startswith(("key", "title")) else dict(kmin=199, kmax=200) if name.startswith("mirror") else dict(kmin=0, kmax=9)
+    # frames that stand alone: all of a key or title, one in nine of a film, none of the rooftop, which mostly rests
+    keys = dict(kmin=0, kmax=0) if name.startswith(("key", "title")) else dict(kmin=199, kmax=200) if name.startswith("rooftop") else dict(kmin=0, kmax=9)
     frames[0].save(OUT / f"{name}.webp", save_all=True, append_images=frames[1:], duration=ms, loop=0, quality=q, method=4, minimize_size=False, **keys)
     frames[still % len(frames)].save(OUT / f"{name}-still.webp", quality=84, method=6)
     return f"{name}.webp {len(frames)} frames, {(OUT / f'{name}.webp').stat().st_size / 1e6:.2f} MB"
@@ -106,8 +143,8 @@ def load(folder: str) -> list:
 def jobs(wanted) -> list[tuple[str, str]]:
     """(name of the film, folder with its frames). Studio films use one render, then a grade for the hour."""
     out = []
-    for d in sorted(p.name for p in WORK.iterdir() if p.is_dir() and p.name not in ("portrait", "game", "desk", "mirror", "hero", "kit") and any(p.glob("*.png"))):
-        if d.startswith(("hero-", "mirror-", "key-", "title-")):
+    for d in sorted(p.name for p in WORK.iterdir() if p.is_dir() and p.name not in ("portrait", "game", "desk", "mirror", "rooftop", "hero", "kit") and any(p.glob("*.png"))):
+        if d.startswith(("hero-", "rooftop-", "key-", "title-")):
             out.append((d, d))
         elif not d.endswith("-lit"):
             for part in PARTS:
@@ -124,8 +161,10 @@ def encode(job):
     if not name.startswith("key-"):
         if name.startswith("hero-"):                        # moving water is expensive; the page shows it about 860 wide
             frames = [f.resize((1120, 525), Image.LANCZOS) for f in frames]
-        elif name.startswith("mirror-"):
-            frames = settled([f.resize((1120, 490), Image.LANCZOS) for f in frames])
+        elif name.startswith("rooftop-"):                    # the camera stands still, so only what moves is stored
+            if part in ("night", "midnight"):                 # lamps and fireworks bloom, as in a real camera
+                frames = [bloom(f) for f in frames]
+            frames = settled(screens(frames, part))
         elif name.startswith("footer-"):
             frames = [on_sky(f, part) for f in frames]
         else:

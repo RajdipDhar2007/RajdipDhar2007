@@ -15,6 +15,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from daypart import current  # noqa: E402
 
 
+SIDE = "415"          # pixels, not a share: two fit side by side on a full page, and on a phone they stack so the text stays readable
+
+
 def pic(path: str, alt: str, width: str = "100%", extra: str = "", dark: bool = True) -> str:
     """<picture> with dark/light sources; `path` contains {m} for the mode."""
     return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{path.format(m="dark")}">'
@@ -76,9 +79,7 @@ def main() -> None:
     out = f'''<!-- THEME:{current()} -->
 <a href="{SITE}explore.html">{movie("hero", "Rajdip Dhar, computer science student in Kolkata: the name standing in the Hooghly at sunset, in front of Howrah Bridge and the Indian flag")}</a>
 
-<a href="scripts/ascii/">{movie("mirror", "A kinetic mirror on a gallery wall: more than eleven thousand enamel discs flip from the Indian flag through a wave of brass to a portrait of Rajdip Dhar, with a brass bowl of marigolds on the floor")}</a>
-
-<a href="mailto:{MAIL}">{pic("assets/sections/intro-{m}.svg", about)}</a>
+<p align="center"><a href="https://github.com/{owner}?tab=repositories">{movie("rooftop", "A rooftop in Kolkata: a laptop showing my projects, a clay cup of steaming chai and a display where falling letters form my portrait; behind them potted plants, a string of bulbs, old houses and Howrah Bridge", SIDE)}</a><a href="mailto:{MAIL}">{pic("assets/sections/intro-{m}.svg", about, SIDE)}</a></p>
 
 {pic("assets/live/greeting-{m}.svg", "What time it is in Kolkata and what Rajdip is probably doing")}
 

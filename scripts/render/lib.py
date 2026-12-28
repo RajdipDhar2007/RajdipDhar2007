@@ -363,6 +363,7 @@ def render(name: str, frames: int, pose, still: float = 0.0):
     if "--test" in sys.argv:
         s.cycles.samples = max(16, s.cycles.samples // 2)
         s.render.resolution_percentage = 60 if "--full" not in sys.argv else 100
+        s.frame_set(int(still * frames))
         pose(still)
         s.render.filepath = str(WORK / f"{name}-test.png")
         bpy.ops.render.render(write_still=True)
