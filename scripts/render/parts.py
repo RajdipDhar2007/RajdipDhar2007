@@ -505,7 +505,7 @@ def footer():
 
     # the words
     rnd, lines = random.Random(5), []
-    for s, width, z in (("Thank you for visiting", 7.5, .28), ("Please follow me or leave a star", 6.5, -1.08)):
+    for s, width, z in (("Thank you for visiting", 7.5, .28), ("Please follow me and leave a star", 6.5, -1.08)):
         m, write, wipe = leaf_gold(s)
         o, body = cast(s, width, m, (.024, .016)[len(lines)])
         o.location.z = z
