@@ -13,7 +13,6 @@ README = Path(__file__).resolve().parents[1] / "README.md"
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30), "IST")
 START = [(5, "sunrise"), (7, "day"), (11, "noon"), (14, "afternoon"), (17, "evening"), (20, "night"), (23, "midnight")]    # first hour of each
 PARTS = [name for _, name in START]
-LIT = ("sunrise", "day", "noon", "afternoon")          # these use the daylight renders of the studio
 
 
 def at(now: dt.datetime) -> str:

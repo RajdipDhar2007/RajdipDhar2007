@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import cards  # noqa: E402
 import daypart  # noqa: E402
 import featured  # noqa: E402
+import city  # noqa: E402
 import greeting  # noqa: E402
 from poster.solid import mix  # noqa: E402
 from poster import arcade, hero, lettering, panels, work  # noqa: E402
@@ -52,6 +53,29 @@ def test_generated_svgs_are_valid(mode):
 
 def greeting_svg(mode, scene):
     return hero.greeting_svg(mode, "Night in Kolkata", "updated now", scene)
+
+
+def test_chart_draws_one_column_per_active_day():
+    for grid in ([[0] * 7] * 36, [[0, 1, 2, 3, 0, 500, 9]] * 36, [[0] * 6 + [4]]):
+        svg = city.city_svg("dark", grid)
+        _ok(svg)
+        assert svg.count('clip-path="url(#base)"') == sum(v > 0 for col in grid for v in col)
+
+
+def test_big_numbers_and_empty_accounts_fit():
+    for n in (0, 9, 12345, 1234567):
+        svg = cards.dashboard_svg("dark", dict(commits=n, prs=n, stars=n, followers=n), [("Jupyter Notebook", 1)] if n else [], dict(total=n, current=n, longest=n))
+        _ok(svg)
+
+
+def test_kit_has_every_letter_in_every_colour():
+    from poster import kit
+    for ch in kit.spots("glyphs"):
+        for tone in "swg":
+            assert (kit.DIR / f"g-{tone}-{ord(ch)}.webp").exists(), ch
+    k = kit.Kit()
+    k.lettering("AAA", 0, 0, 20, "s")
+    assert len(k.used) == 1                              # a part is embedded once, however often it is used
 
 
 def test_text_is_outlined_not_font_dependent():

@@ -1,4 +1,4 @@
-"""Contribution city: an isometric, animated 3D bar chart of the last 36 weeks, built from live GitHub data.
+"""Contribution city: lacquered columns in the colours of the flag, one for each day of the last 36 weeks, from live GitHub data.
 
     python scripts/city.py     # needs GITHUB_TOKEN / GH_TOKEN (or `gh auth login` locally)
 
@@ -12,16 +12,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from poster.common import PAL, MODES, OUT, doc, typo, write  # noqa: E402
-from poster.hero import text  # noqa: E402
-from poster.lettering import solid  # noqa: E402
+from poster.common import MODES, OUT, doc, typo, write  # noqa: E402
+from poster.hero import W, text  # noqa: E402
+from poster.kit import Kit, spots  # noqa: E402
 from cards import gql, OWNER  # noqa: E402
 
 WEEKS = 36
-LEVELS = {
-    "dark": ["#1B2136", "#0B6B3A", "#17B862", "#FF7A1F", "#FFFFFF"],
-    "light": ["#E3E7F2", "#9AD9B5", "#0A8A48", "#FF7A1F", "#1A2AA8"],
-}
 
 
 def fetch_grid(login: str) -> list[list[int]]:
@@ -41,68 +37,65 @@ def fetch_grid(login: str) -> list[list[int]]:
     return grid
 
 
-def _shade(hexcol: str, k: float) -> str:
-    r, g, b = (int(hexcol[i:i + 2], 16) for i in (1, 3, 5))
-    return "#%02X%02X%02X" % tuple(max(0, min(255, int(v * k))) for v in (r, g, b))
-
-
 def city_svg(mode: str, grid: list[list[int]]) -> str:
-    c = PAL[mode]
-    W, H = 830, 392
-    ux, uy, vx, vy = 19.0, 3.4, -9.0, 9.0      # screen vectors of one week (along the row) and one weekday (towards the viewer)
-    x0, y0 = 40 + 6 * 9.0 + 6, 176
-    pal = LEVELS[mode]
-    nw = len(grid)
+    """Saffron, white and green from the oldest week to the newest; the height is the number of contributions of the day.
+
+    Columns and platform were ray-traced by one camera (scripts/render/kit.py), so they fit. What a render cannot know, how neighbours
+    shade each other, is added here from their heights."""
+    k, at = Kit(), spots("chart")
+    H = round(at["size"][1])
+    (ox, oy), (ux, uy), (vx, vy) = at["origin"], at["week"], at["day"]
+    (cw, ch), (tx, ty) = at["column"]["size"], at["column"]["top"]
+    nw, f = len(grid), at["fill"] / 2
     nz = sorted(v for col in grid for v in col if v)
     vmax = nz[int(len(nz) * .94)] if nz else 1       # robust cap: one huge day must not flatten everything else
-    qs = [nz[int(len(nz) * q)] for q in (.25, .5, .75)] if nz else [1, 1, 1]
-    total = sum(sum(col) for col in grid)
+    total = sum(nz)
+    most = 104                                       # pixels; must stay below the height of the rendered column
 
-    def pt(i, j):
-        return x0 + i * ux + j * vx, y0 + i * uy + j * vy
+    def hgt(i, j):
+        v = grid[i][j] if 0 <= i < nw and 0 <= j < 7 else 0
+        return 5 + (most - 5) * math.sqrt(min(v, vmax) / vmax) if v else 0
 
-    def lvl(v):
-        return 0 if v == 0 else 1 + sum(v > q for q in qs)
+    def corner(a, b):
+        return a * f * ux + b * f * vx, a * f * uy + b * f * vy
+    bl, fl, fr, br = corner(-1, -1), corner(-1, 1), corner(1, 1), corner(1, -1)
+    pts = lambda *ps: " ".join(f"{x:.1f},{y:.1f}" for x, y in ps)                             # noqa: E731
+    up = lambda p, h: (p[0], p[1] - h)                                                       # noqa: E731
+    css = ("@keyframes ris{from{transform:translateY(130px)}}.ris{animation:ris 1.5s cubic-bezier(.2,.85,.3,1.08) both}"
+           "@keyframes wav{0%,16%,100%{transform:translateY(0)}5%{transform:translateY(-9px)}11%{transform:translateY(3px)}}.wav{animation:wav 9s ease-in-out infinite}"
+           "@keyframes kit{0%,100%{transform:translate(0,0) rotate(-5deg)}25%{transform:translate(34px,-10px) rotate(7deg)}50%{transform:translate(64px,10px) rotate(0)}75%{transform:translate(20px,16px) rotate(-9deg)}}.kit{transform-origin:440px 66px;animation:kit 11s ease-in-out infinite}")
+    body = f'<clipPath id="all"><rect width="{W}" height="{H}" rx="22"/></clipPath><g clip-path="url(#all)">{k.put("chart", 0, 0, W, H)}'
+    # a kite over the older weeks, its thread tied to the platform
+    kx, ky = 396, 12
+    body += f'<g class="kit"><path d="M{kx + 42} {ky + 60} C{kx + 20} {ky + 120} {kx - 30} {ky + 150} {kx - 60} {ky + 230}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9"/>{k.put("kite", kx, ky, 91, 105)}</g>'
 
-    def hgt(v):
-        return 3 + 92 * math.sqrt(min(v, vmax) / vmax) if v else 2
-
-    css = ("@keyframes up{from{transform:scaleY(.04)}}.bar{transform-box:fill-box;transform-origin:50% 100%;animation:up 2s cubic-bezier(.3,.8,.2,1) both}"
-           "@keyframes gl{0%,100%{opacity:0}12%{opacity:.85}30%{opacity:0}}.gl{animation:gl 3.6s linear infinite}"
-           "@keyframes dr{0%{transform:translate(-60px,-14px)}100%{transform:translate(900px,150px)}}.dr{animation:dr 9s linear infinite}@keyframes bb{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}.bb{animation:bb 1.3s ease-in-out infinite}@keyframes ry{0%,100%{opacity:.15}50%{opacity:.55}}.ry{animation:ry .7s linear infinite}@keyframes pr{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.2)}}.pr{transform-box:fill-box;transform-origin:center;animation:pr .16s linear infinite}")
-    body = ""
-    # bars, back (far weekday) to front
-    m = .09
-    au, av = (ux * (1 - 2 * m), uy * (1 - 2 * m)), (vx * (1 - 2 * m), vy * (1 - 2 * m))
-    last = max(((i, j) for i in range(nw) for j in range(7) if grid[i][j] > 0), default=(nw - 1, 0))
-    for i, j in sorted(((i, j) for i in range(nw) for j in range(7)), key=lambda t: (t[1], t[0])):
-        v = grid[i][j]
-        h = hgt(v)
-        px, py = pt(i, j)
-        px, py = px + (ux + vx) * m, py + (uy + vy) * m
-        p00, p10, p11, p01 = (px, py), (px + au[0], py + au[1]), (px + au[0] + av[0], py + au[1] + av[1]), (px + av[0], py + av[1])
-        base = pal[lvl(v)]
-
-        def poly(*ps):
-            return " ".join(f"{x:.1f},{y:.1f}" for x, y in ps)
-        top = poly((p00[0], p00[1] - h), (p10[0], p10[1] - h), (p11[0], p11[1] - h), (p01[0], p01[1] - h))
-        front = poly((p01[0], p01[1] - h), (p11[0], p11[1] - h), p11, p01)
-        right = poly((p10[0], p10[1] - h), (p11[0], p11[1] - h), p11, p10)
-        delay = i * .02 + j * .02
-        glow = f'<polygon class="gl" points="{top}" fill="#fff" style="animation-delay:{i * .09 + j * .05 - 3.6:.2f}s"/>' if v else ""
-        body += (f'<g class="bar" style="animation-delay:{delay:.2f}s"><polygon points="{front}" fill="{_shade(base, .74)}"/><polygon points="{right}" fill="{_shade(base, .54)}"/>'
-                 f'<polygon points="{top}" fill="{_shade(base, 1.1)}"/>{glow}</g>')
-    body += solid(f"{total:,}", 32, 20, 46, c, 8, .18, .15, sweep=True)[0] + text(f"contributions in the last {nw} weeks", 32, 98, 17, c["ink"], typo.HEAD)
-    # a drone patrols the skyline
-    body += (f'<g class="dr"><g class="bb"><path class="ry" d="M0 66 L-26 150 H26Z" fill="{c["leaf"]}"/><rect x="-15" y="54" width="30" height="11" rx="5.500" fill="{c["ink"]}"/><circle cx="0" cy="62" r="4" fill="{c["saffron"]}"/>'
-             f'<path d="M-13 56 L-23 49 M13 56 L23 49" stroke="{c["ink"]}" stroke-width="2.500"/><rect class="pr" x="-34" y="46" width="22" height="3" rx="1.500" fill="{c["indigo"]}"/><rect class="pr" x="12" y="46" width="22" height="3" rx="1.500" fill="{c["indigo"]}"/></g></g>')
-    body += text("Less", 32, H - 20, 13, c["muted"])
-    x = 82
-    for col in pal:
-        body += f'<polygon points="{x},{H - 31} {x + 11},{H - 25} {x},{H - 19} {x - 11},{H - 25}" fill="{col}" stroke="{c["muted"]}" stroke-width=".6"/>'
-        x += 26
-    body += text("More", x - 4, H - 20, 13, c["muted"])
-    return doc(W, H, body, css, "", f"3D contribution city: {total} contributions in the last {nw} weeks")
+    for j in range(7):                                                                       # far weekday first, and from the far end of each row
+        for i in reversed(range(nw)):
+            h = hgt(i, j)
+            if not h:
+                continue
+            cx, cy = ox + (i + .5) * ux + (j + .5) * vx, oy + (i + .5) * uy + (j + .5) * vy
+            tone = "swg"[min(2, i * 3 // nw)]
+            shades = ""
+            for near, a, b in ((hgt(i, j + 1), fl, fr), (hgt(i - 1, j), bl, fl)):          # the two faces we see darken towards whatever they stand against
+                if near < h:
+                    q = min(h - near, 26)
+                    shades += f'<polygon points="{pts(up(a, near), up(b, near), up(b, near + q), up(a, near + q))}" fill="url(#occ)"/>'
+            around = [hgt(i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
+            dark = .5 * (1 - math.exp(-sum(max(0, n - h) for n in around) / 8 / 26))
+            if dark > .04:
+                shades += f'<polygon points="{pts(up(bl, h), up(fl, h), up(fr, h), up(br, h))}" opacity="{dark:.2f}"/>'
+            wait = i * .035 + j * .03
+            body += (f'<g transform="translate({cx:.1f} {cy:.1f})" clip-path="url(#base)"><g class="ris" style="animation-delay:{wait:.2f}s"><g class="wav" style="animation-delay:{2.5 + i * .07 + j * .05:.2f}s">'
+                     f'{k.put("column-" + tone, -tx, -h - ty, cw, ch)}{shades}</g></g></g>')
+    body += k.lettering(f"{total:,}", 34, 30, 50)[0] + text(f"contributions in the last {nw} weeks", 35, 114, 18, "#fff", typo.HEAD)
+    x, y = ox + 7 * vx, oy + 7 * vy                                                          # names of the two ends, below the front edge
+    body += text(f"{nw} weeks ago", x - 4, y + 44, 13.5, "#D5DAE6") + text("this week", x + nw * ux - 6, y + nw * uy + 44, 13.5, "#D5DAE6", anchor="end")
+    body += text(f"The taller the column, the busier the day. The busiest had {max(nz, default=0):,}.", W - 28, H - 24, 13.5, "#D5DAE6", anchor="end") + "</g>"
+    s = .4                                                                                   # a hair of play, so no seam shows
+    base = f'<clipPath id="base"><path d="M{bl[0] - s:.2f} {bl[1]:.2f} L{fl[0]:.2f} {fl[1] + s:.2f} L{fr[0] + s:.2f} {fr[1]:.2f} V-400 H{bl[0] - s:.2f}Z"/></clipPath>'
+    occ = '<linearGradient id="occ" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-opacity=".62"/><stop offset=".35" stop-opacity=".26"/><stop offset="1" stop-opacity="0"/></linearGradient>'
+    return doc(W, H, body, css + k.css, base + occ + k.defs(), f"3D contribution chart: {total} contributions in the last {nw} weeks")
 
 
 def main() -> None:

@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from daypart import LIT, PARTS  # noqa: E402
+from daypart import PARTS  # noqa: E402
 WORK, OUT = ROOT / "preview" / "render", ROOT / "assets" / "films"
 FONT = str(ROOT / "scripts" / "fonts" / "Poppins-SemiBold.ttf")
 INK = {"dark": "#F0F3FA", "light": "#1F2328"}          # key names stand on the page itself
@@ -27,11 +27,12 @@ def spec(name: str):
 
 
 # colour grade of the studio films: (red, green, blue gain), (colour and strength of light falling from the top)
-GRADE = {"sunrise": ((1.10, .90, .90), ("#FF8A70", .30)), "day": ((1, 1, 1), ("#FFFFFF", 0)), "noon": ((1.09, 1.08, 1.0), ("#FFF6C8", .22)), "afternoon": ((1.08, .95, .72), ("#FFB040", .26)),
-         "evening": ((1.12, .88, 1.02), ("#B0408A", .20)), "night": ((1, 1, 1), ("#FFFFFF", 0)), "midnight": ((.66, .72, .96), ("#1C2C90", .10))}
-# sky behind the ribbons of the footer, top to bottom
-BACK = {"sunrise": ("#8A7CC0", "#FFB38A"), "day": ("#2E7FD0", "#A9D4F0"), "noon": ("#127CC8", "#BFE4F4"), "afternoon": ("#5F93BC", "#FFD890"),
-        "evening": ("#3A2A72", "#F0704A"), "night": ("#0B1336", "#26376F"), "midnight": ("#02040C", "#0E1430")}
+# gentle on purpose: saffron, white and green must stay saffron, white and green at every hour
+GRADE = {"sunrise": ((1.06, .97, .95), ("#FF9A60", .18)), "day": ((1, 1, 1), ("#FFFFFF", 0)), "noon": ((1.05, 1.05, 1.0), ("#FFF6C8", .14)), "afternoon": ((1.06, .99, .90), ("#FFC060", .16)),
+         "evening": ((1.06, .97, .96), ("#FF8A40", .10)), "night": ((1, 1, 1), ("#FFFFFF", 0)), "midnight": ((.90, .88, .90), ("#1C2C90", .03))}
+# behind the ribbons of the footer, top to bottom: the dark of the studio, warmed or cooled by the hour
+BACK = {"sunrise": ("#1C1418", "#2A1C1A"), "day": ("#10141D", "#1C2434"), "noon": ("#10141D", "#1C2434"), "afternoon": ("#171310", "#2A2018"),
+        "evening": ("#140F1A", "#2A1A1C"), "night": ("#0C101A", "#161E30"), "midnight": ("#06080E", "#0E1420")}
 
 
 def graded(im: Image.Image, part: str, strength: float = 1.0) -> Image.Image:
@@ -84,15 +85,14 @@ def load(folder: str) -> list:
 
 
 def jobs(wanted) -> list[tuple[str, str]]:
-    """(name of the film, folder with its frames). Studio films use the daylight or the evening render, then a grade for the hour."""
+    """(name of the film, folder with its frames). Studio films use one render, then a grade for the hour."""
     out = []
-    for d in sorted(p.name for p in WORK.iterdir() if p.is_dir() and p.name not in ("portrait", "game", "desk", "hero") and any(p.glob("*.png"))):
+    for d in sorted(p.name for p in WORK.iterdir() if p.is_dir() and p.name not in ("portrait", "game", "desk", "hero", "kit") and any(p.glob("*.png"))):
         if d.startswith(("hero-", "desk-", "key-", "title-")):
             out.append((d, d))
         elif not d.endswith("-lit"):
             for part in PARTS:
-                lit = part in LIT and (WORK / f"{d}-lit").is_dir()
-                out.append((f"{d}-{part}", f"{d}-lit" if lit else d))
+                out.append((f"{d}-{part}", d))
     return [j for j in out if not wanted or any(j[0].startswith(w) for w in wanted)]
 
 
@@ -132,6 +132,6 @@ def encode(job):
 
 if __name__ == "__main__":
     # one process per film, but not one per core: every one of them holds all its frames in memory
-    with ProcessPoolExecutor(8) as pool:
+    with ProcessPoolExecutor(10) as pool:
         for lines in pool.map(encode, jobs(sys.argv[1:])):
             print("\n".join(lines), flush=True)

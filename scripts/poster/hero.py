@@ -125,25 +125,22 @@ HOURS = {"morning": 9, "afternoon": 14, "evening": 19, "night": 23, "saturday": 
 
 
 def greeting_svg(mode: str, line: str, stamp: str, scene: str = "morning", hour: float | None = None) -> str:
-    """The day as a glowing tube, night to dawn to noon to dusk; the marker pulses at the current time in Kolkata."""
-    c, H = screen(mode), 134
+    """The day as a glowing tube let into granite, night to dawn to noon to dusk; the pearl stands at the current time in Kolkata."""
+    from .kit import Kit, spots
+    c, H, k, at = screen(mode), 134, Kit(), spots("day")
     hour = HOURS[scene] if hour is None else hour
-    x0, x1, y = 30, W - 42, 80
+    x0, x1, y = at["x0"], at["x1"], at["y"]
     X = lambda t: x0 + (x1 - x0) * t / 24  # noqa: E731
-    size = min(19.0, 19.0 * (x1 - x0 - 90) / typo.font(typo.HEAD).width(line, 19))
-    labels = "".join(text(f"{t:02d}:00", X(t), y + 34, 11.5, c["muted"], anchor="middle") for t in (6, 12, 18))
-    words, css = raised([(line, x0, 44, size, typo.HEAD)], c)
-    eq, ecss = fx.equalizer(x1 - 76, 46, 11, c, 24, 8)
-    day = 6 <= hour < 18
-    streak, scss = fx.comets(x0, x1, y, ["#fff"], "dy", 3)
-    stops = "".join(f'<stop offset="{o / 24:.3f}" stop-color="{col}"/>' for o, col in ((0, "#1A2AA8"), (4.5, "#3A3FB8"), (6, c["saffron"]), (8, "#FFC48F"), (12, "#FFFFFF"), (16, "#7DF5C4"), (18, c["leaf"]), (19.5, "#2A3DBE"), (24, "#1A2AA8")))
-    col = c["saffron"] if day else c["indigo"]
-    mark = (f'<g transform="translate({X(hour):.1f} {y})">' + "".join(f'<circle class="png" r="12" fill="none" stroke="{col}" stroke-width="3" style="animation-delay:-{k * .8}s"/>' for k in range(3))
-            + f'<circle r="13" fill="{col}"/><circle r="7" fill="#fff"/></g>')
-    body = (f'{slab(0, 0, W, H, c, 10, 20)}{words}{eq}<rect x="{x0}" y="{y - 11}" width="{x1 - x0}" height="22" rx="11" fill="url(#day)" opacity=".25"/><rect x="{x0}" y="{y - 5}" width="{x1 - x0}" height="10" rx="5" fill="url(#day)"/>{streak}{labels}{mark}'
-            f'{text(stamp, x1, y + 34, 11.5, c["muted"], anchor="end")}')
-    css += ecss + scss + "@keyframes png{from{transform:scale(1);opacity:1}to{transform:scale(3);opacity:0}}.png{animation:png 2.4s ease-out infinite}"
-    return doc(W, H, body, css, f'<linearGradient id="day">{stops}</linearGradient>', f"{line}. {stamp}")
+    size = min(20.0, 20.0 * (x1 - x0 - 66) / typo.font(typo.HEAD).width(line, 20))
+    labels = "".join(text(f"{t:02d}:00", X(t), y + 28, 12, "#D5DAE6", anchor="middle") for t in (6, 12, 18))
+    words, css = raised([(line, x0 + 4, 48, size, typo.HEAD)], c)
+    streak, scss = fx.comets(x0 + 8, x1 - 8, y, ["#fff"], "dy", 4)
+    mark = (f'<g transform="translate({X(hour):.1f} {y})">' + "".join(f'<circle class="png" r="13" fill="none" stroke="#fff" stroke-width="2.5" style="animation-delay:-{j * .8}s"/>' for j in range(3))
+            + k.put("bead-w", -18, -18, 36, 36) + "</g>")
+    wheel = f'<g class="whl">{k.put("wheel", x1 - 44, 18, 40, 40)}</g>'
+    css += scss + k.css + (f"@keyframes whl{{to{{transform:rotate(360deg)}}}}.whl{{transform-origin:{x1 - 24}px 38px;animation:whl 14s linear infinite}}"
+                           "@keyframes png{from{transform:scale(1);opacity:.8}to{transform:scale(2.4);opacity:0}}.png{animation:png 2.4s ease-out infinite}")
+    return doc(W, H, f'{k.panel("day", W, H)}{words}{wheel}{streak}{labels}{mark}{text(stamp, x1 - 2, y + 28, 11.5, "#B9C0D0", anchor="end")}', css, k.defs(), f"{line}. {stamp}")
 
 
 TITLES = [("PROJECTS", "work"), ("TOOLS", "toolbox"), ("ON GITHUB", "stats"), ("PLAY", "play"), ("GET IN TOUCH", "connect")]

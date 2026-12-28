@@ -25,22 +25,9 @@ PAL = {
 }
 
 
-# the ground of the panels through the day (see scripts/daypart.py); dark enough for white text at every hour
-GROUND = {
-    "sunrise": dict(face="#3B1B34", side="#C4553C", deep="#1D0C1B", rim="#E98A5A", line="#6B3A55", indigo="#A8447A", edge="#7A2C4E", muted="#EBC9CF"),
-    "day": dict(face="#0E3A66", side="#2E7FC4", deep="#06203B", rim="#6DB3EC", line="#2F6496", indigo="#2B78C4", edge="#1C5A96", muted="#CFE2F4"),
-    "noon": dict(face="#0C4F6B", side="#E0A52A", deep="#08293A", rim="#F3CE6A", line="#2C7C98", indigo="#1B86AC", edge="#0F6A8C", muted="#D2EAF2"),
-    "afternoon": dict(face="#46290F", side="#C9822A", deep="#241407", rim="#E9B25E", line="#7A5426", indigo="#94601E", edge="#7A4A14", muted="#EFD9B8"),
-    "evening": dict(face="#33153E", side="#8A3C8A", deep="#180820", rim="#D9667A", line="#5E3470", indigo="#8C3FA0", edge="#5E2A78", muted="#E2C8E4"),
-    "night": dict(),
-    "midnight": dict(face="#06070F", side="#1A1F44", deep="#020308", rim="#2E3768", line="#1C2242", indigo="#232B74", edge="#1A2260", muted="#9AA3C4"),
-}
-
-
 def screen(mode: str) -> dict:
-    """Palette of a panel: a lit dark screen in the colours of the hour, whatever the page behind it looks like."""
-    from daypart import current
-    return {**PAL["dark"], **GROUND[current()]}
+    """Colours for what stands on the granite panels, which look the same on a dark and on a light page and at every hour."""
+    return {**PAL["dark"], "face": "#101319", "edge": "#000000", "muted": "#C3C9D6"}
 
 
 MODES = ("dark", "light")

@@ -31,10 +31,11 @@ KEY_CSS = ("@keyframes ky{0%,100%{transform:translateY(0)}12%{transform:translat
 
 def row_label(r: int, mode: str) -> str:
     """Name of a row of keys; it stands on the page, not on a panel."""
-    c = PAL[mode]
-    head, css = raised([(ROWS[r][0], 30, 66, 18.5, typo.HEAD)], c)
-    css += "@keyframes png{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}.png{transform-box:fill-box;transform-origin:center;animation:png 1.8s ease-out infinite}"
-    return doc(140, 124, f'<circle class="png" cx="14" cy="60" r="7" fill="{c[ROW_TONE[r]]}"/><circle cx="14" cy="60" r="7" fill="{c[ROW_TONE[r]]}"/>{head}', css, "", ROWS[r][0])
+    from .kit import Kit
+    c, k = PAL[mode], Kit()
+    head, css = raised([(ROWS[r][0], 34, 66, 18.5, typo.HEAD)], c)
+    css += "@keyframes bnc{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}.bnc{animation:bnc 1.8s ease-in-out infinite}"
+    return doc(140, 124, f'<g class="bnc">{k.put("bead-" + "swg"[r], 0, 46, 27, 27)}</g>{head}', css, k.defs(), ROWS[r][0])
 
 
 def key_tile(r: int, i: int, mode: str) -> str:
@@ -191,25 +192,24 @@ def project_card(p: dict, mode: str, n: int = 0) -> str:
 
 
 def caption(p: dict, mode: str, n: int = 0, tall: bool = False) -> str:
-    """Name, description and languages; stands under a project film, or beside it (`tall`, exactly as high as the film)."""
-    c, w = screen(mode), CARD_W
+    """Name, description and languages on granite; stands under a project film, or beside it (`tall`, exactly as high as the film)."""
+    from .kit import Kit
+    c, w, k = screen(mode), CARD_W, Kit()
     h = 286.67 - 2 * PAD if tall else 228
-    col = c[("saffron", "pearl", "leaf")[n % 3]]
-    size = min(30.0, 30.0 * (w - 70) / width(p["name"], 30, .19, .15))
-    name, _ = solid(p["name"], 24, 24, size, c, 6, .19, .15, sweep=True)
-    fs, top = (19, 104) if tall else (16.5, 90)
-    lines = typo.font(typo.BODY).wrap(p["desc"], fs, w - 66)[:4]
-    copy, css = raised([(ln, 24, top + i * fs * 1.4, fs, typo.MEDIUM) for i, ln in enumerate(lines)], c, depth=1)
+    name, _ = k.lettering(p["name"], 26, 28, 30, t0=n * .15, room=w - 60)
+    fs, top = (19, 108) if tall else (16.5, 92)
+    lines = typo.font(typo.BODY).wrap(p["desc"], fs, w - 58)[:4]
+    copy, css = raised([(ln, 26, top + i * fs * 1.4, fs, typo.MEDIUM) for i, ln in enumerate(lines)], c, depth=1)
     x, chips = 24, ""
     for i, lang in enumerate(p["chips"]):
         tw = typo.font(typo.HEAD).width(lang, 13)
-        if x + tw + 34 > w - 24:
+        if x + tw + 34 > w - 20:
             break
-        dot = (c["saffron"], "#FFFFFF", c["leaf"])[i % 3]
-        chips += f'<circle class="tw" cx="{x + 5}" cy="{h - 34:.0f}" r="5" fill="{dot}" style="animation-delay:-{i * .6}s"/>{text(lang, x + 17, h - 29.5, 13, c["muted"], typo.HEAD)}'
-        x += tw + 40
-    css += "@keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}.tw{animation:tw 1.8s ease-in-out infinite}"
-    return doc(w + 2 * PAD, round(h + 2 * PAD), f'<g transform="translate({PAD} {PAD})">{slab(0, 0, w, h, c, 9, 22, side=col)}{name}{copy}{chips}</g>', css, "", f'{p["name"]}: {p["desc"]} Languages: {", ".join(p["chips"])}')
+        chips += f'<g class="tw" style="animation-delay:-{i * .6}s">{k.put("bead-" + "swg"[i % 3], x, h - 43, 18, 18)}</g>{text(lang, x + 24, h - 29.5, 13, "#E4E8F2", typo.HEAD)}'
+        x += tw + 44
+    css += "@keyframes tw{0%,100%{transform:translateY(-1.5px)}50%{transform:translateY(1.5px)}}.tw{animation:tw 1.8s ease-in-out infinite}" + k.css
+    body = f'<g transform="translate({PAD} {PAD})">{k.panel("panel-tall" if tall else "panel-card", w, h)}{name}{copy}{chips}</g>'
+    return doc(w + 2 * PAD, round(h + 2 * PAD), body, css, k.defs(), f'{p["name"]}: {p["desc"]} Languages: {", ".join(p["chips"])}')
 
 
 def build():

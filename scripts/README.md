@@ -1,6 +1,6 @@
 # How this profile is built
 
-The big pictures are ray-traced films (see below); everything else is a drawn SVG. All of it is generated, so it stays consistent in dark and light mode.
+The big pictures are ray-traced films; the live pieces (introduction, cards, buttons, statistics, contribution chart) are SVGs put together from ray-traced parts. See both below. All of it is generated, so it stays consistent in dark and light mode.
 
 | Command | Regenerates |
 |---|---|
@@ -23,10 +23,20 @@ Colours are in `scripts/poster/common.py`: flag saffron, white and green on a da
 ## Seven looks a day
 
 `scripts/daypart.py` names the parts of the day in Kolkata: sunrise 05, day 07, noon 11, afternoon 14, evening 17, night 20, midnight 23.
-The four hourly workflows run `scripts/refresh.py`; the first one to run in a new part of the day redraws the panels in its colours and points
-the README at the films lit for it. Panel colours are `GROUND` in `scripts/poster/common.py`, skies are `SKIES` in `scripts/render/lib.py`.
+The four hourly workflows run `scripts/refresh.py`; the first one to run in a new part of the day points the README at the films lit for it.
+The granite panels stay the same all day. Skies are `SKIES` in `scripts/render/lib.py`, the colour grade of the studio films is `GRADE` in `scripts/render/encode.py`.
 GitHub starts scheduled workflows late at busy times, so a change can lag. Preview any look with
 `DAYPART=noon python scripts/refresh.py greeting --force`.
+
+## Ray-traced parts for live numbers
+
+Statistics change every hour and GitHub's runners have no renderer, so nothing live can be a finished film. Instead `scripts/render/kit.py`
+renders the parts once: granite panels in brass frames, lacquered letters and figures, buttons, the marble shelf, the diya and its flame, the chakra,
+the kite, the platform of the chart and its columns. They are in `assets/kit`, with a `.json` beside them that says where things stand.
+`scripts/poster/kit.py` embeds the parts a picture needs in its SVG and moves them with CSS; it needs nothing but `fonttools`.
+
+`python scripts/render/kit.py [panels|buttons|glyphs|board|props|chart|day] [--test]` renders them again (about a minute with a GPU).
+In the contribution chart the columns run saffron, white and green from the oldest week to the newest; height is the number of contributions that day.
 
 ## Ray-traced films
 
@@ -41,7 +51,7 @@ install is needed (Python 3.13, `pip install bpy pillow playwright`, a GPU helps
 | `python scripts/render/parts.py desk\|titles\|keys\|world\|arcade\|contact\|footer` | the rest |
 | `python scripts/render/encode.py [name]` | animated WebP and a still for each in `assets/films` |
 
-`--lit` renders the studio scenes (projects, arcade, contact) in daylight; `encode.py` grades both versions for the hour.
+The studio scenes (projects, arcade, contact) are dark at every hour, to match the granite panels; `encode.py` grades them slightly for the hour. `--lit` still renders a daylight version, which nothing uses at present.
 Render the headers before the desk: its window shows them. Add `--test` to a render for one quick frame in `preview/render`. Finished frames are kept, so delete the folder of a film to render it again.
 A newly pinned project shows `default.webp` until `devices.py` has a scene named after its key.
 

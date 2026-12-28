@@ -4,6 +4,7 @@ from __future__ import annotations
 from . import fx
 from .common import PAL, MODES, OUT, doc, icon, screen, typo, write
 from .hero import W, raised, text
+from .kit import Kit
 from .lettering import solid
 from .solid import darken, lighten, slab, sphere_defs
 from .work import ART, ART_CSS, PAD
@@ -33,24 +34,24 @@ def _key(x, y, w, h, c, col, uid, depth=8, r=15) -> tuple[str, str]:
 
 
 def intro(mode: str) -> str:
-    """Under the desk film: name drawn, trades typed, lines rising in, and the internship button."""
-    c, w = screen(mode), W
-    head, _ = solid("HI, I'M RAJDIP", 34, 30, 44, c, 8, .19, .15, sweep=True)
-    x = 34 + typo.font(typo.HEAD).width("I build ", 28)
-    trade, tcss = fx.typed(BUILD, x, 128, 28, "bd", c["saffron"], "#fff")
-    lines, y = [], 170
+    """Under the desk film, on granite: the name in lacquer, trades typed, lines rising in, and the internship button."""
+    c, w, k = screen(mode), W, Kit()
+    head, _ = k.lettering("HI, I'M RAJDIP", 38, 34, 46)
+    x = 38 + typo.font(typo.HEAD).width("I build ", 28)
+    trade, tcss = fx.typed(BUILD, x, 132, 28, "bd", c["saffron"], "#fff")
+    lines, y = [], 174
     for para in INTRO:
         for ln in typo.font(typo.MEDIUM).wrap(para, 19, w - 80):
-            lines.append((ln, 34, y, 19, typo.MEDIUM))
+            lines.append((ln, 38, y, 19, typo.MEDIUM))
             y += 28
         y += 7
     copy, css = raised(lines, c, depth=1)
     by = y - 6
-    h = by + 88
-    base, cap = _key(34, by, w - 84, 58, c, c["saffron"], "ask", 9)
-    ask = f'{base}<g class="prs">{cap}{icon("gmail", 58, by + 17, 25, INK)}{text(ASK, 100, by + 26, 20, INK, typo.HEAD)}{text(MAIL, 100, by + 46, 14.5, INK)}{_arrow(w - 82, by + 29, INK)}</g>'
-    return doc(w, h, f'{slab(0, 0, w, h, c, 10, 24, side=c["saffron"])}{head}{text("I build ", 34, 128, 28, "#fff", typo.HEAD)}{trade}{copy}{ask}',
-               css + tcss + PRESS + NUDGE + GLOW, "", "Hi, I'm Rajdip. I build " + ", ".join(BUILD) + ". " + " ".join(INTRO) + f" {ASK}: {MAIL}")
+    h = by + 94
+    ask = (f'<g class="prs">{k.put("button-ask-s", 36, by, w - 72, 62)}{k.sheen(44, by + 7, w - 88, 48, 12, .55)}{icon("gmail", 62, by + 18, 25, INK)}{text(ASK, 104, by + 30, 20, INK, typo.HEAD)}'
+           f'{text(MAIL, 104, by + 48, 14.5, INK)}{_arrow(w - 74, by + 31, INK)}</g>')
+    return doc(w, h, f'{k.panel("panel-intro", w, h)}{head}{text("I build ", 38, 132, 28, "#fff", typo.HEAD)}{trade}{copy}{ask}',
+               css + tcss + PRESS + NUDGE + k.css, k.defs(), "Hi, I'm Rajdip. I build " + ", ".join(BUILD) + ". " + " ".join(INTRO) + f" {ASK}: {MAIL}")
 
 
 def _arrow(x, y, col, down=False) -> str:
@@ -69,18 +70,18 @@ SIZES = [s + w for s in BUTTONS for w in ("", "-wide")]            # a quarter o
 
 
 def button(slug: str, mode: str) -> str:
-    """Push button. Two of them are as wide as a project card, the wide one is exactly that wide."""
+    """Lacquered push button in a brass bezel. Two of them are as wide as a project card, the wide one is exactly that wide."""
     label, sub, kind = BUTTONS[slug.removesuffix("-wide")]
-    c = screen(mode)
+    k = Kit()
     cell = 430 if slug.endswith("-wide") else 215
-    w, h = cell - 2 * PAD - 5, 54
-    base, cap = _key(PAD, 5, w, h, c, c[{"down": "saffron", "go": "leaf", "code": "pearl"}[kind]], "btn")
-    ink = INK
-    mark = f'<g class="spn">{icon("github", PAD + 18, 18, 27, ink)}</g>' if kind == "code" else _arrow(PAD + 32, 31, ink, kind == "down")
-    end = _arrow(PAD + w - 26, 32, ink) if cell > 215 else ""
-    face = f'{mark}{text(label, PAD + 62, 30, 17, ink, typo.HEAD)}{text(sub, PAD + 62, 47, 12, ink)}{end}'
-    spin = f"@keyframes spn{{0%,70%{{transform:rotate(0)}}100%{{transform:rotate(360deg)}}}}.spn{{transform-origin:{PAD + 31}px 31px;animation:spn 5s ease-in-out infinite}}"
-    return doc(cell, 76, f'{base}<g class="prs">{cap}{face}</g>', PRESS + NUDGE + GLOW + spin, "", f"{label} {sub}")
+    w, h, tone = cell - 2 * PAD, 62, {"down": "s", "go": "g", "code": "w"}[kind]
+    ink = "#FFFFFF" if tone == "g" else INK
+    mark = f'<g class="spn">{icon("github", PAD + 18, 21, 27, ink)}</g>' if kind == "code" else _arrow(PAD + 32, 34, ink, kind == "down")
+    end = _arrow(PAD + w - 28, 35, ink) if cell > 215 else ""
+    face = f'{mark}{text(label, PAD + 62, 34, 17, ink, typo.HEAD)}{text(sub, PAD + 62, 51, 12, ink)}{end}'
+    spin = f"@keyframes spn{{0%,70%{{transform:rotate(0)}}100%{{transform:rotate(360deg)}}}}.spn{{transform-origin:{PAD + 31}px 34px;animation:spn 5s ease-in-out infinite}}"
+    base = k.put(f'button-{"long" if cell > 215 else "short"}-{tone}', PAD, 4, w, h) + k.sheen(PAD + 8, 11, w - 16, h - 14, 12, .5)
+    return doc(cell, 76, f'<g class="prs">{base}{face}</g>', PRESS + NUDGE + spin + k.css, k.defs(), f"{label} {sub}")
 
 
 def planet(cx: float, cy: float, r: float, c: dict) -> tuple[str, str, str]:
