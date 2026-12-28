@@ -25,12 +25,15 @@ canvas{display:block;border-radius:18px;box-shadow:0 0 0 1px #4A59F5,1px 1px 0 #
 canvas:focus-visible{outline:none}
 .lnk.star{border-color:#12DE8C}
 @media (max-height:520px){.bar.bot{display:none}}
-@media (max-width:420px){.lnk,.btn{padding:7px 7px;font-size:10px;white-space:nowrap}}
+.bar .lnk,.bar .btn{white-space:nowrap}
+@media (max-width:640px){.bar.bot{gap:6px;padding:0 8px}.mid{gap:6px}.bar .x{display:none}.bar .lnk,.bar .btn{padding:10px 11px}}
+@media (max-width:420px){.bar .lnk,.bar .btn{padding:11px 7px;font-size:11px}}
+@media (max-width:350px){.bar.bot,.mid{gap:4px}.bar .lnk,.bar .btn{padding:11px 5px;font-size:10px}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Bug Hunter game" tabindex="0"></canvas>
-<div class="bar bot"><a class="lnk" href="https://github.com/RajdipDhar2007">&larr; Profile</a><a class="lnk" href="explore.html">Project World</a><span class="mid"><button class="btn" id="bMute" aria-label="Toggle sound">SOUND ON</button><button class="btn" id="bPause" aria-label="Pause">PAUSE</button></span><a class="lnk star" href="https://github.com/RajdipDhar2007/RajdipDhar2007">&#9733; Star the repo</a></div>
+<div class="bar bot"><a class="lnk" href="https://github.com/RajdipDhar2007">&larr; Profile</a><a class="lnk" href="explore.html" aria-label="Project World"><span class="x">Project </span>World</a><span class="mid"><button class="btn" id="bMute" aria-label="Toggle sound">SOUND ON</button><button class="btn" id="bPause" aria-label="Pause">PAUSE</button></span><a class="lnk star" href="https://github.com/RajdipDhar2007/RajdipDhar2007" aria-label="Star the repo">&#9733; Star<span class="x"> the repo</span></a></div>
 
 <script>
 (() => {
