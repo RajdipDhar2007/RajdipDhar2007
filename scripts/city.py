@@ -63,11 +63,11 @@ def city_svg(mode: str, grid: list[list[int]]) -> str:
     up = lambda p, h: (p[0], p[1] - h)                                                       # noqa: E731
     css = ("@keyframes ris{from{transform:translateY(130px)}}.ris{animation:ris 1.5s cubic-bezier(.2,.85,.3,1.08) both}"
            "@keyframes wav{0%,16%,100%{transform:translateY(0)}5%{transform:translateY(-9px)}11%{transform:translateY(3px)}}.wav{animation:wav 9s ease-in-out infinite}"
-           "@keyframes kit{0%,100%{transform:translate(0,0) rotate(-5deg)}25%{transform:translate(34px,-10px) rotate(7deg)}50%{transform:translate(64px,10px) rotate(0)}75%{transform:translate(20px,16px) rotate(-9deg)}}.kit{transform-origin:440px 66px;animation:kit 11s ease-in-out infinite}")
+           "@keyframes kit{0%,100%{transform:translate(0,0) rotate(-5deg)}25%{transform:translate(16px,-4px) rotate(6deg)}50%{transform:translate(30px,3px) rotate(0)}75%{transform:translate(9px,6px) rotate(-8deg)}}.kit{transform-origin:429px 68px;animation:kit 11s ease-in-out infinite}")
     body = f'<clipPath id="all"><rect width="{W}" height="{H}" rx="22"/></clipPath><g clip-path="url(#all)">{k.put("chart", 0, 0, W, H)}'
     # a kite over the older weeks, its thread tied to the platform
-    kx, ky = 396, 12
-    body += f'<g class="kit"><path d="M{kx + 42} {ky + 60} C{kx + 20} {ky + 120} {kx - 30} {ky + 150} {kx - 60} {ky + 230}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9"/>{k.put("kite", kx, ky, 91, 105)}</g>'
+    kx, ky = 366, 2
+    body += f'<g class="kit"><path d="M{kx + 56} {ky + 80} C{kx + 30} {ky + 140} {kx - 20} {ky + 160} {kx - 48} {ky + 238}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9"/>{k.put("kite", kx, ky, 125, 144)}</g>'
 
     for j in range(7):                                                                       # far weekday first, and from the far end of each row
         for i in reversed(range(nw)):

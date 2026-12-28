@@ -448,8 +448,8 @@ def beads():
 
 
 def kite():
-    """A paper kite in the colours of the flag, bowed over its bamboo cross."""
-    reset(260, 300, 1, 128, transparent=True)
+    """A paper kite made as the flag, the 24-spoke chakra at its centre, bowed over a bamboo cross behind it."""
+    reset(520, 600, 1, 128, transparent=True)
     prop_rig(.8)
     n, tones = 24, {}
     for t in "swg":
@@ -457,7 +457,7 @@ def kite():
         m.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = .0
         tones[t] = m
     g = empty()
-    for t, a, b in (("s", .18, 1.0), ("w", -.36, .18), ("g", -1.0, -.36)):
+    for t, a, b in (("s", .29, 1.0), ("w", -.29, .29), ("g", -1.0, -.29)):
         v, f = [], []
         for i in range(n + 1):
             z = a + (b - a) * i / n
@@ -468,8 +468,14 @@ def kite():
                 f += [(k - 5 + j, k - 4 + j, k + 1 + j, k + j) for j in range(4)]
         obj("sheet", v, f, tones[t], smooth=True).parent = g
     bamboo = mat("bamboo", "#C99A55", .5)
-    rods("spine", [((0, -.012, -1), (0, -.012, 1))], .016, bamboo, 12).parent = g
-    rods("bow", [((u * .92, .28 * (u * .92) ** 2 - .014, 0), ((u + .1) * .92, .28 * ((u + .1) * .92) ** 2 - .014, 0)) for u in [i / 10 for i in range(-10, 10)]], .012, bamboo, 12).parent = g
+    rods("spine", [((0, .06, -1), (0, .06, 1))], .016, bamboo, 12).parent = g
+    rods("bow", [((u * .92, .28 * (u * .92) ** 2 + .06, 0), ((u + .1) * .92, .28 * ((u + .1) * .92) ** 2 + .06, 0)) for u in [i / 10 for i in range(-10, 10)]], .012, bamboo, 12).parent = g
+    # the chakra lies on the paper and follows its bow
+    navy, on = mat("navy", "#0A1A9E", .5), lambda q, a: (q * math.sin(a), .28 * (q * math.sin(a)) ** 2 - .012, q * math.cos(a))
+    ring = [TAU * i / 72 for i in range(73)]
+    rods("rim", [(on(.235, a), on(.235, b)) for a, b in zip(ring, ring[1:])], .017, navy, 10).parent = g
+    rods("hub", [(on(.028, a), on(.028, b)) for a, b in zip(ring[::6], ring[6::6])], .026, navy, 10).parent = g
+    rods("spokes", [(on(.03, TAU * i / 24), on(.235, TAU * i / 24)) for i in range(24)], .0068, navy, 8).parent = g
     for i, t in enumerate("swg"):
         o = obj("tail", [(-.02 + .1 * (i - 1), 0, -.94), (.02 + .1 * (i - 1), 0, -.94), (.17 * (i - 1) + .06, .1, -1.42), (.17 * (i - 1) - .06, .1, -1.42)], [(0, 1, 2, 3)], tones[t])
         o.parent = g
