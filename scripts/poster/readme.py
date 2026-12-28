@@ -89,7 +89,7 @@ def main() -> None:
 <!-- filled by scripts/featured.py from the pinned repositories -->
 <!-- FEATURED:END -->
 
-<a href="{SITE}explore.html">{movie("world", "Project World: all my repositories as islands in a 3D galaxy. Drag to look around and click one to see what it is.")}</a>
+<a href="{SITE}explore.html">{movie("world", "Project World: every one of my repositories is a planet in a 3D galaxy, circling a burning sun. Drag to look around and click a planet to see what it is.")}</a>
 
 {title("toolbox", "Tools")}
 
@@ -103,7 +103,7 @@ def main() -> None:
 
 {title("play", "Play")}
 
-<a href="{SITE}">{movie("arcade", "Bug Hunter, a small space shooter that runs in the browser. Click to play.")}</a>
+<a href="{SITE}">{movie("arcade", "Bug Hunter, a 3D space shooter that runs in the browser: a cabinet playing the game, and three of its metal bugs. Click to play.")}</a>
 
 {title("connect", "Get in touch")}
 

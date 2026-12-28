@@ -45,7 +45,9 @@ install is needed (Python 3.13, `pip install bpy pillow playwright`, a GPU helps
 
 | Command | Makes |
 |---|---|
-| `python scripts/render/capture.py` | what plays on the arcade screen: Bug Hunter being played |
+| `python scripts/render/capture.py game` | what plays on the arcade screen: Bug Hunter being played |
+| `python scripts/render/capture.py world` | the Project World film, taken from the live page; `parts.py world` renders its lettering first |
+| `py -3.13 scripts/render/sprites.py` | the ship, bugs, boss, power-ups, explosion and logo of Bug Hunter, into `docs/sprites/` |
 | `python scripts/render/hero.py [part of the day]` | the header: Howrah Bridge, the river, the name, the flag, under seven skies; the bridge, the far bank, the boats and the sky are in `kolkata.py` |
 | `python scripts/render/devices.py [project key]` | one film per project, with its own screenshots from `assets/source/shots` |
 | `python scripts/render/rooftop.py [part of the day]` | the rooftop beside the introduction: laptop, chai, the ASCII portrait, plants (`quarter.py`), the laptop (`macbook.py`) and an old city where no two houses are alike (`houses.py`); kites by day, fireworks after dark |
@@ -58,6 +60,6 @@ Add `--test` to a render for one quick frame in `preview/render`. Finished frame
 A newly pinned project shows `default.webp` until `devices.py` has a scene named after its key.
 
 `scripts/poster/panels.py` draws the introduction, the link buttons and the Project World banner. `docs/explore.html` is Project World,
-a dependency-free 3D scene; its islands come from `docs/projects.js`, which `scripts/featured.py` rewrites from the pinned repositories.
+a dependency-free 3D scene: `docs/space.js` is the renderer it shares with Bug Hunter (`docs/index.html`) and `docs/worlds.js` describes each repository's planet; a repository not listed there gets one from its name. The planets come from `docs/projects.js`, which `scripts/featured.py` rewrites from the pinned repositories.
 
 `scripts/poster/fx.py` has the moving parts: typed text, streaks of light, equalizers, the sun and Howrah Bridge.

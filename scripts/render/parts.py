@@ -135,129 +135,37 @@ def strokes(d, size, m):
 
 # ------------------------------------------------------------------ project world
 def world_scene():
-    """A gas giant in saffron, white and green with a ring of rock; projects circle it on small islands."""
+    """The lettering of the Project World film, on a clear ground. capture.py world films the galaxy itself and puts the two together."""
     n = 72
-    reset(1280, 540, n, 40)
-    w = world("#02030A", 1)
-    nt = w.node_tree
-    co, vo, rp = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeTexVoronoi"), nt.nodes.new("ShaderNodeValToRGB")
-    vo.inputs["Scale"].default_value = 90
-    rp.color_ramp.elements[0].position, rp.color_ramp.elements[0].color = 0, (3, 3, 3, 1)
-    rp.color_ramp.elements[1].position, rp.color_ramp.elements[1].color = .07, rgb("#04060F")
-    for a, b in ((co.outputs["Generated"], vo.inputs["Vector"]), (vo.outputs["Distance"], rp.inputs[0]), (rp.outputs[0], nt.nodes["Background"].inputs[0])):
-        nt.links.new(a, b)
-    pm = mat("giant", WHITE, .75)
-    nt = pm.node_tree
-    N, L = nt.nodes, nt.links
-    co, mp, no, sep, add, rp = (N.new(k) for k in ("ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexNoise", "ShaderNodeSeparateXYZ", "ShaderNodeMath", "ShaderNodeValToRGB"))
-    mp.inputs["Scale"].default_value = (1.1, 1.1, 5)
-    no.inputs["Scale"].default_value, no.inputs["Detail"].default_value, no.inputs["Distortion"].default_value = 1.5, 9, .9
-    L.new(co.outputs["Object"], mp.inputs[0])
-    L.new(mp.outputs[0], no.inputs["Vector"])
-    L.new(co.outputs["Object"], sep.inputs[0])
-    m1, m2 = N.new("ShaderNodeMath"), N.new("ShaderNodeMath")
-    m1.operation, m2.operation = "MULTIPLY_ADD", "MULTIPLY_ADD"
-    m1.inputs[1].default_value, m1.inputs[2].default_value = .5 / 1.55, .5 - .11
-    m2.inputs[1].default_value = .22
-    L.new(sep.outputs[2], m1.inputs[0])
-    L.new(no.outputs[0], m2.inputs[0])
-    L.new(m1.outputs[0], m2.inputs[2])
-    cr = rp.color_ramp
-    for i, (at, c) in enumerate(((0, "#023A20"), (1, "#C23A00"), (.12, "#0A8A48"), (.2, "#04562E"), (.29, "#2FB573"), (.37, "#E9EFE6"), (.45, "#FFFFFF"), (.5, "#CFD3DA"), (.56, "#FFF6EA"), (.64, "#FFB47A"), (.71, "#FF671F"), (.79, "#D94A08"), (.87, "#FF8A3C"))):
-        e = cr.elements[i] if i < 2 else cr.elements.new(at)
-        e.position, e.color = at, rgb(c)
-    L.new(m2.outputs[0], rp.inputs[0])
-    L.new(rp.outputs[0], N["Principled BSDF"].inputs["Base Color"])
-    _ = add
-    giant = prim("uv_sphere", pm, radius=1.55, location=(0, 0, 0), segments=128, ring_count=64)
-    system = empty((2.35, 1.2, 0))
-    system.rotation_euler = (math.radians(9), math.radians(-13), 0)
-    giant.parent = system
-    # ring: a few thousand rocks in one mesh
-    rnd = random.Random(9)
-    rock = mat("rock", "#C9B79E", .8)
-    v, f = [], []
-    for _i in range(5200):
-        a, r, s = rnd.random() * TAU, rnd.choice((rnd.uniform(2.05, 2.45), rnd.uniform(2.52, 2.8))), rnd.uniform(.008, .026)
-        c, b = (r * math.cos(a), r * math.sin(a), rnd.gauss(0, .012)), len(v)
-        v += [(c[0] + dx * s * rnd.uniform(.6, 1.3), c[1] + dy * s * rnd.uniform(.6, 1.3), c[2] + dz * s) for dx, dy, dz in ((1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
-        f += [(b + i, b + (i + 1) % 4, b + 4) for i in range(4)] + [(b + (i + 1) % 4, b + i, b + 5) for i in range(4)]
-    ring = obj("ring", v, f, rock)
-    ring.parent = system
-
-    grass, dirt = mat("grass", "#3FA034", .9), mat("dirt", "#5A3A22", .95)
-
-    def island():
-        g = empty()
-        rr = random.Random(rnd.random())
-        prof = [(0, -.62), (.12, -.5), (.26, -.3), (.42, -.12), (.5, 0)]
-        rockm = lathe(prof, dirt, 14)
-        for q in rockm.data.vertices:
-            q.co *= rr.uniform(.88, 1.12)
-        rockm.data.shade_flat()
-        top = lathe([(.52, -.03), (.53, .02), (.48, .06), (0, .07)], grass, 28)
-        return parent(g, rockm, top)
-
-    def item(kind):
-        g = island()
-        if kind == "craft":
-            for x, y, z, c in ((-.15, 0, 0, "#7A4E2C"), (.06, 0, 0, "#8A8D92"), (.06, .2, 0, "#7A4E2C"), (-.15, .2, 0, "#7A4E2C"), (-.15, .2, 1, "#55B03A"), (.06, .2, 1, "#55B03A"), (-.15, .2, 2, "#55B03A")):
-                parent(g, box(x, y, .17 + z * .2, .2, .2, .2, mat("b", c, .8), .006))
-        elif kind == "atom":
-            for i in range(8):
-                parent(g, prim("uv_sphere", mat("n", (ORANGE, IVORY)[i % 2], .2, coat=1), radius=.085, location=(.1 * math.cos(i * 2.4), .1 * math.sin(i * 2.4), .45 + .1 * (i / 4 - 1))))
-            for a in (0, 1.05, 2.1):
-                parent(g, prim("torus", mat("w", "#7CF0B0", .2, emit=1.5), major_radius=.34, minor_radius=.009, location=(0, 0, .45), rotation=(1.2, 0, a)))
-        elif kind == "balls":
-            for x, y, z, c in ((-.17, 0, 0, ORANGE), (.17, 0, 0, "#0A8A48"), (0, .28, 0, "#1238B8"), (0, .1, .27, IVORY)):
-                parent(g, prim("uv_sphere", mat("b", c, .06, coat=1), radius=.17, location=(x, y, .24 + z), segments=48, ring_count=24))
-        elif kind == "phone":
-            p = slab(.4, .8, .06, .07, mat("f", "#15181F", .2, metal=.8), .012)
-            p.rotation_euler, p.location = (math.pi / 2, 0, 0), (0, .03, .5)
-            sc = screen_plane(.36, .74, image_mat("sc", SHOTS / "attend-1.jpg", 2))
-            sc.location = (0, -.034, .5)
-            parent(g, p, sc)
-        else:
-            for i, c in enumerate((LEAF, IVORY, ORANGE)):
-                q = slab(.62, .46, .05, .06, mat("q", c, .25, coat=1), .012)
-                q.location, q.rotation_euler = (0, 0, .14 + i * .16), (0, 0, i * .25)
-                parent(g, q)
-        return g
-    isles = [item(k) for k in ("craft", "atom", "balls", "phone", "stack")]
-    lettering = [text3d("PROJECT", .98, .24, mat("l1", ORANGE, .2, coat=1), .02, align="LEFT", spacing=1.05), text3d("WORLD", .98, .24, mat("l2", "#0A9A50", .2, coat=1), .02, align="LEFT", spacing=1.05)]
-    for o, z in zip(lettering, (.42, -.5)):
-        o.location = (-4.75, -.4, z)
-    sub = text3d("Every repository, one 3D galaxy", .235, .01, mat("l3", IVORY, .3, emit=.7), 0, "Poppins-Medium.ttf", "LEFT", 1.04)
-    sub.location = (-4.72, -.4, -.9)
-    pill = slab(1.95, .52, .14, .26, mat("pill", IVORY, .2, coat=1, emit=.12), .05)
-    pill.rotation_euler, pill.location = (math.pi / 2, 0, 0), (-3.75, -.33, -1.42)
-    lab = text3d("Fly around", .24, .01, mat("l4", "#0B1A8C", .3), 0, "Poppins-SemiBold.ttf", spacing=1.04)
-    lab.location = (-3.75, -.5, -1.5)
-    launch = parent(empty(), pill, lab)
-    sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy, sun.angle = 2.7, .02
-    so = bpy.data.objects.new("sun", sun)
-    bpy.context.collection.objects.link(so)
-    so.rotation_euler = (math.radians(58), 0, math.radians(38))
-    area((-4, -7, 3), (-2, 0, 0), 4, 420, "#FFE0C8")
-    area((6, 4, 3), (2.3, 1, 0), 2, 500, "#49E89A")
-    cam = camera((0, -11.2, 1.7), (0, 0, -.05), 40)
+    reset(1280, 540, n, 48, transparent=True)
+    world("#2A2C34", .6)
+    brass = mat("brass", "#D79A3E", .2, metal=1, coat=.4)
+    signs = []
+    for s, z, c in (("PROJECT", .52, ORANGE), ("WORLD", -.42, "#0A9A50")):
+        rim, face = text3d(s, 1.12, .26, brass, .03, align="LEFT", spacing=1.05), text3d(s, 1.12, .10, mat("face" + s, c if s == "WORLD" else ORANGE, .22, coat=1), .014, align="LEFT", spacing=1.05)
+        rim.data.offset = .022
+        face.location = (0, -.14, 0)
+        g = parent(empty((-4.62, 0, z)), rim, face)
+        signs.append(g)
+    sub = text3d("Every repository is a planet", .25, .01, mat("l3", "#FFF6E6", .3, emit=1.1), 0, "Poppins-Medium.ttf", "LEFT", 1.04)
+    sub.location = (-4.58, 0, -.90)
+    pill = slab(2.0, .54, .14, .27, mat("pill", IVORY, .2, coat=1, emit=.25), .05)
+    pill.rotation_euler, pill.location = (math.pi / 2, 0, 0), (-3.58, 0, -1.66)
+    hoop = slab(2.08, .62, .10, .31, brass, .04)
+    hoop.rotation_euler, hoop.location = (math.pi / 2, 0, 0), (-3.58, .05, -1.66)
+    lab = text3d("Fly around", .26, .01, mat("l4", "#0B1A3C", .3), 0, "Poppins-SemiBold.ttf", spacing=1.04)
+    lab.location = (-3.58, -.14, -1.745)
+    launch = parent(empty((0, 0, .13)), pill, hoop, lab)
+    area((3.4, -5, 2.4), (-2.6, 0, 0), 2.2, 420, "#FFD9A8")                      # the sun of the galaxy stands to the right
+    glint = area((0, -4.4, 1.6), (0, 0, 0), .8, 300, "#FFFFFF")
+    camera((0, -11.2, 0), (0, 0, 0), 40)
 
     def pose(t):
-        giant.rotation_euler.z = TAU * t
-        ring.rotation_euler.z = TAU * t
-        for i, g in enumerate(isles):
-            a = TAU * (t + i / len(isles))
-            x, y = 3.0 * math.cos(a), 2.6 * math.sin(a)
-            g.location = (2.35 + .72 * x, 1.0 + y, -.38 - .28 * y / 2.6 * -1.6 + .08 * math.sin(2 * a) + .25 * math.cos(a) - .25)
-            g.scale = (.95,) * 3
-            g.rotation_euler = (.08 * math.sin(a), 0, .6 * math.sin(a))
-        for i, o in enumerate(lettering):
-            o.rotation_euler.z = math.radians(5 * math.sin(TAU * (t - .1 * i)) + 6)
-        launch.location.y = -.06 * math.sin(2 * TAU * t)
-        cam.location = (.7 * math.sin(TAU * t), -11.2, 1.7 + .25 * math.cos(TAU * t))
-        aim(cam, (0, 0, -.05))
-    render("world", n, pose, .06)
+        for i, g in enumerate(signs):
+            g.rotation_euler.z = math.radians(5 + 5 * math.sin(TAU * (t - .1 * i)))
+        glint.location.x = -3.2 + 3.4 * math.sin(TAU * t)
+        launch.location.y = -.10 * (1 + math.sin(2 * TAU * t))
+    render("world-text", n, pose, .06)
 
 
 # ------------------------------------------------------------------ arcade
@@ -300,40 +208,37 @@ def arcade():
         b = prim("cylinder", mat("btn" + c, c, .15, coat=1, emit=.4), radius=.075, depth=.07, location=(.1 + (i % 2) * .24 + (i // 2) * .06, -.34 - (i // 2) * .2, 1.4), vertices=40)
         bevel(b, .015)
         buttons.append(b)
-    parent(g, scr, bez, marq, title, stick, *buttons)
-    # the bugs, out of the screen: glitch neon as in the game, torn into magenta and cyan, with stray pixels around them
-    neon = {"mag": "#FF1FC8", "cyan": "#10D8FF", "vio": "#4A12E8"}
-    legm, eye = mat("legs", "#1A1030", .3, coat=.6), mat("eye", "#FFFFFF", emit=2.2)
-    ghost = {k: mat("ghost" + k, neon[k], .6, emit=.35, alpha=.2) for k in ("mag", "cyan")}
-    pixel = {k: mat("pixel" + k, neon[k], .4, emit=1.0) for k in ("mag", "cyan")}
-
-    def bug(tone):
-        shell, trim = mat("shell" + tone, neon[tone], .16, metal=.25, coat=1, emit=.05), pixel["cyan" if tone != "cyan" else "mag"]
-        limbs = [rods("leg", [((s * .2, y, 0), (s * .42, y * 1.3, .1)), ((s * .42, y * 1.3, .1), (s * .52, y * 1.6, -.14))], .018, trim, 10) for s in (-1, 1) for y in (-.2, .02, .24)]
-        limbs += [rods("ant", [((s * .06, -.44, .12), (s * .16, -.62, .28))], .01, trim, 8) for s in (-1, 1)]
-        body, head = prim("uv_sphere", shell, radius=.3, segments=48, ring_count=24), prim("uv_sphere", shell, radius=.17, location=(0, -.32, .02), segments=40, ring_count=20)
-        body.scale = (.85, 1.1, .62)
-        whole = parent(empty(), body, head, box(0, .02, .185, .012, .5, .03, legm), *limbs, *[prim("uv_sphere", eye, radius=.042, location=(s * .09, -.45, .07)) for s in (-1, 1)])
-        torn = []
-        for k in ("mag", "cyan"):
-            b, h = prim("uv_sphere", ghost[k], radius=.3, segments=40, ring_count=20), prim("uv_sphere", ghost[k], radius=.17, location=(0, -.32, .02), segments=32, ring_count=16)
-            b.scale = (.85, 1.1, .62)
-            torn.append(parent(empty(), b, h))
-        dots = [box(0, 0, 0, 1, 1, 1, pixel[("mag", "cyan")[i % 2]]) for i in range(9)]
-        return parent(empty(), whole, *torn, *dots), whole, torn, dots
-    bugs = [bug(t) for t in ("mag", "cyan", "vio")]
+    steel, slot = mat("steel2", "#9AA0AA", .28, metal=1), mat("slot", "#FF5A1A", .3, emit=3)
+    door = [bevel(box(0, -.46, .62, .62, .03, .62, mat("door", "#1B1E26", .3, metal=.8)), .012), *[rods("frame", [((x0, -.48, z0), (x1, -.48, z1))], .014, steel, 10) for x0, z0, x1, z1 in ((-.33, .29, .33, .29), (-.33, .95, .33, .95), (-.33, .29, -.33, .95), (.33, .29, .33, .95))]]
+    for x in (-.14, .14):                                                                   # coin slots, lit from behind
+        door += [bevel(box(x, -.485, .76, .13, .03, .17, slot), .01), box(x, -.505, .76, .018, .01, .10, black), box(x, -.485, .48, .13, .02, .12, black)]
+    door += [prim("cylinder", steel, radius=.03, depth=.03, location=(0, -.49, .62), rotation=(math.pi / 2, 0, 0))]
+    grille = [prim("cylinder", black, radius=.017, depth=.02, location=(s * (.30 + .06 * i), -.275 - .0 * j, 2.80 + .045 * j), rotation=(math.pi / 2 - .3, 0, 0), vertices=12) for s in (-1, 1) for i in range(6) for j in range(2)]
+    strips = [rods("strip", [((x, -.385, 2.875), (x + .5, -.385, 2.875))], .012, mat("strip" + c, c, .3, emit=2.5), 8) for x, c in ((-.76, ORANGE), (-.25, "#FFFFFF"), (.26, "#0AC45E"))]
+    parent(g, scr, bez, marq, title, stick, *buttons, *door, *grille, *strips)
+    # the bugs, out of the screen: the game's own models, with stray pixels around them
+    import sprites
+    neon = {k: mat("pixel" + k, c, .4, emit=1.6) for k, c in (("mag", sprites.MAG), ("cyan", sprites.CYAN))}
+    bugs = []
+    for make in (sprites.bug, sprites.fly, sprites.beetle):
+        before = set(bpy.data.objects)
+        step = make(model=True)
+        root = empty()
+        for o in [o for o in bpy.data.objects if o not in before and o is not root and o.parent is None]:
+            o.parent = root
+        dots = [box(0, 0, 0, 1, 1, 1, neon[("mag", "cyan")[i % 2]]) for i in range(8)]
+        bugs.append((parent(empty(), root, *dots), root, step, dots))
 
     def tear(i, t):
         """The pattern changes twelve times in the loop; two of those are violent."""
-        _, whole, torn, dots = bugs[i]
+        _, whole, step, dots = bugs[i]
+        step(t * (5, 15, 4)[i] % 1)
         beat = int(t * 12 + i * 1.7) % 12
         r, wild = random.Random(beat * 31 + i), beat in (2, 7)
-        whole.location = (r.uniform(-.09, .09) if wild else 0, 0, 0)
-        for k, o in zip((-1, 1), torn):
-            o.location = (k * (.17 if wild else .07), .02, -.03 * k)
+        whole.location = (r.uniform(-.16, .16) if wild else 0, 0, 0)
         for d in dots:
-            a, q, z = r.uniform(0, TAU), r.uniform(.4, .68), r.uniform(.025, .06)
-            d.location, d.scale = (q * math.cos(a), q * math.sin(a), r.uniform(-.1, .3)), (z * 2.2, z, z)
+            a, q, z = r.uniform(0, TAU), r.uniform(1.1, 1.7), r.uniform(.03, .08)
+            d.location, d.scale = (q * math.cos(a), q * math.sin(a), r.uniform(-.1, .5)), (z * 2.2, z, z)
     words = [text3d("BUG", 1.15, .26, mat("w1", ORANGE, .2, coat=1), .022, align="LEFT", spacing=1.05), text3d("HUNTER", 1.15, .26, mat("w2", "#0B1A8C" if LIT else IVORY, .2, coat=1), .022, align="LEFT", spacing=1.05)]
     for o, z in zip(words, (2.12, 1.16)):
         o.location = (-.55, .5, z)
@@ -349,10 +254,11 @@ def arcade():
         stick.rotation_euler = (.12 * math.cos(2 * TAU * t), .3 * math.sin(2 * TAU * t), 0)
         for i, b in enumerate(buttons):
             b.location.z = 1.4 - .025 * max(0, math.sin(TAU * (4 * t + i / 4)))
-        for i, (q, p) in enumerate(zip([b[0] for b in bugs], ((2.35, .1, 2.62), (3.75, .9, 1.75), (3.2, -.6, .55)))):
+        for i, (q, p) in enumerate(zip([b[0] for b in bugs], ((2.45, .1, 2.62), (3.55, .7, 1.78), (3.0, -.6, .70)))):
             a = TAU * (t + i / 3)
             q.location = (p[0] + .22 * math.sin(a), p[1], p[2] + .13 * math.sin(2 * a))
-            q.rotation_euler = (math.radians(38), .22 * math.sin(a), .5 * math.cos(a) + (i - 1) * .3)
+            q.scale = ((.42, .44, .46)[i],) * 3
+            q.rotation_euler = (math.radians(48), .18 * math.sin(a), .34 * math.cos(a) + (i - 1) * .2)
             tear(i, t)
         go.location.y = -.06 * math.sin(2 * TAU * t)
         cam.location.x = .6 * math.sin(TAU * t)
