@@ -25,7 +25,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats/dashboard-dark.svg?v=1798468241"><source media="(prefers-color-scheme: light)" srcset="assets/stats/dashboard-light.svg?v=1798468241"><img alt="GitHub stats: commits, pull requests, stars, followers, languages and contribution streak" src="assets/stats/dashboard-light.svg?v=1798468241" width="100%" ></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/3d/contribution-dark.svg?v=1798468227"><source media="(prefers-color-scheme: light)" srcset="assets/3d/contribution-light.svg?v=1798468227"><img alt="3D chart of contributions over the last 36 weeks" src="assets/3d/contribution-light.svg?v=1798468227" width="100%" ></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/3d/contribution-dark.svg?v=1798468243"><source media="(prefers-color-scheme: light)" srcset="assets/3d/contribution-light.svg?v=1798468243"><img alt="3D chart of contributions over the last 36 weeks" src="assets/3d/contribution-light.svg?v=1798468243" width="100%" ></picture>
 
 <h3><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/films/title-play-dark-still.webp"><source media="(prefers-reduced-motion: reduce)" srcset="assets/films/title-play-light-still.webp"><source media="(prefers-color-scheme: dark)" srcset="assets/films/title-play-dark.webp"><img alt="Play" src="assets/films/title-play-light.webp" width="100%"></picture></h3>
 
