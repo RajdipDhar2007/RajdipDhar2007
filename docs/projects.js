@@ -86,7 +86,7 @@ window.PROJECTS = [
   "art": "attendtrack",
   "url": "https://github.com/RajdipDhar2007/AttendTrack",
   "link": [
-   "https://github.com/RajdipDhar2007/AttendTrack/releases/download/v1.3/AttendTrack.apk",
+   "https://github.com/RajdipDhar2007/AttendTrack/releases/download/v1.4/AttendTrack.apk",
    "Download for Android"
   ],
   "pin": true,
