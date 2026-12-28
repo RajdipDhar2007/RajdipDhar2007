@@ -1,6 +1,6 @@
-"""Real pictures for the screens in the 3D scenes: the ASCII portrait playing, Bug Hunter being played, and app screenshots.
+"""Real pictures for the screens in the 3D scenes: Bug Hunter being played.
 
-    python scripts/render/capture.py [portrait|game]
+    python scripts/render/capture.py
 
 Frames go to preview/render/. The app screenshots in assets/source/shots come from the projects' own repositories.
 """
@@ -11,15 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from snap import launch, snapshots  # noqa: E402
+from snap import launch  # noqa: E402
 
 OUT = ROOT / "preview" / "render"
-
-
-def portrait(n=48, start=5.0, step=.125):
-    d = OUT / "portrait"
-    d.mkdir(parents=True, exist_ok=True)
-    snapshots(ROOT / "assets/ascii/portrait-dark.svg", [start + i * step for i in range(n)], [d / f"{i:03d}.png" for i in range(n)], scale=1.6)
 
 
 def game(n=60):
@@ -48,5 +42,4 @@ def game(n=60):
 
 
 if __name__ == "__main__":
-    for job in sys.argv[1:] or ("portrait", "game"):
-        {"portrait": portrait, "game": game}[job]()
+    game()

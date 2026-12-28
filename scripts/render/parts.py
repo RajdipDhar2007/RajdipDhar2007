@@ -1,8 +1,8 @@
-"""The other films: desk, section titles, keycaps, Project World, arcade, contact buttons and footer.
+"""The other films: section titles, keycaps, Project World, arcade, contact buttons and footer.
 
-    python scripts/render/parts.py desk|titles|keys|world|arcade|contact|footer [--lit] [--test] [--only=name]
+    python scripts/render/parts.py titles|keys|world|arcade|contact|footer [--lit] [--test] [--only=name]
 
---lit renders the studio scenes in daylight; desk takes the times of day as --only=noon.
+--lit renders the studio scenes in daylight.
 """
 from __future__ import annotations
 import json
@@ -18,150 +18,6 @@ from devices import LIT, TAG, laptop, two_screens, stage, fade  # noqa: E402
 
 ICONS = json.loads((ROOT / "scripts" / "icons.json").read_text(encoding="utf-8"))
 ORANGE, IVORY, LEAF = "#FF6E00", "#F4F2EC", "#0A8A48"
-
-
-# ------------------------------------------------------------------ desk
-def leaf_mesh(m, l, w):
-    n, v = 8, []
-    for i in range(n + 1):
-        u = i / n
-        k = w * math.sin(math.pi * u ** .8) * .5 + .002
-        z = .5 * l * u - .55 * l * u * u
-        v += [(-k, l * u, z + .15 * k), (0, l * u, z), (k, l * u, z + .15 * k)]
-    f = [(3 * i + j, 3 * i + j + 1, 3 * i + j + 4, 3 * i + j + 3) for i in range(n) for j in (0, 1)]
-    return obj("leaf", v, f, m, smooth=True)
-
-
-def marigold(m, r=.16):
-    g, rnd = empty(), random.Random(2)
-    for ring in range(5):
-        k = 9 + ring * 5
-        for i in range(k):
-            p = prim("uv_sphere", m, radius=1, segments=10, ring_count=6)
-            a, e = TAU * (i + rnd.random() * .5) / k, math.radians(80 - ring * 19)
-            p.scale = (r * .3, r * .2, r * .045)
-            p.location = (r * .8 * math.cos(a) * math.cos(e), r * .8 * math.sin(a) * math.cos(e), r * .7 * math.sin(e))
-            p.rotation_euler = (0, math.radians(90) - e + .95, a + rnd.uniform(-.25, .25))
-            p.parent = g
-    return g
-
-
-LIGHT = ("sunrise", "day", "noon", "afternoon")
-# window light, its power, light of the room, its strength, power of the lamps
-ROOM = {"sunrise": ("#FFB08A", 420, "#C98F98", .55, .75), "day": ("#D4EAFF", 700, "#BFD4EA", .85, .55), "noon": ("#FFFFFF", 950, "#D6E6F2", 1.05, .5), "afternoon": ("#FFCB78", 760, "#D8B98C", .8, .6),
-        "evening": ("#FF8A4A", 300, "#6A4A6E", .42, 1.0), "night": ("#7C98F0", 90, "#2A3355", .35, 1.0), "midnight": ("#4A62C8", 40, "#141A36", .25, .62)}
-
-
-def desk(part="evening"):
-    """The desk in Kolkata, with the river outside: the ASCII portrait on the monitor, chai in a clay cup, marigolds and a table flag."""
-    n = 48
-    reset(1280, 560, n, 40)
-    wood = mat("wood", "#6B3A1E", .32, coat=.5)
-    nt = wood.node_tree
-    co, mp, no, ra = (nt.nodes.new(k) for k in ("ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexNoise", "ShaderNodeValToRGB"))
-    mp.inputs["Scale"].default_value = (.35, 7, 1)
-    no.inputs["Scale"].default_value, no.inputs["Detail"].default_value, no.inputs["Distortion"].default_value = 1.6, 8, .6
-    ra.color_ramp.elements[0].position, ra.color_ramp.elements[1].position = .35, .68
-    ra.color_ramp.elements[0].color, ra.color_ramp.elements[1].color = rgb("#3A1B0C"), rgb("#8A5230")
-    for a, b in ((co.outputs["Object"], mp.inputs[0]), (mp.outputs[0], no.inputs["Vector"]), (no.outputs[0], ra.inputs[0]), (ra.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"])):
-        nt.links.new(a, b)
-    box(0, 1.2, -.1, 16, 6.4, .2, wood, .03)
-    wall = mat("wall", "#454E68" if part not in LIGHT else "#A9B8CC", .85)
-    obj("wall", [(-14, 4.6, -3), (14, 4.6, -3), (14, 4.6, 9), (-14, 4.6, 9)], [(0, 1, 2, 3)], wall)
-    # light bars on the right, a window over the river on the left: the same sky as in the header
-    for z, c, e in ((3.55, "#FF5A00", 1.6), (3.3, "#FFFFFF", 2.2), (3.05, "#008A3E", 2.8)):
-        box(5.0, 4.5, z - .3, 4.4, .06, .07, mat(f"bar{c}", c, emit=e * (1 if part not in LIGHT else .45)), .02)
-    view = image_mat("view", WORK / f"hero-{part}" / "000.png", 1.35, rough=.6, coat=0)
-    pane = screen_plane(3.7, 2.15, view)
-    for lp in pane.data.uv_layers[0].data:                       # the bridge and the sky; the lettering stays outside
-        lp.uv = [.03 + .56 * lp.uv[0], .42 + .58 * lp.uv[1]]
-    pane.location = (-4.75, 4.52, 3.0)
-    frame = mat("frame", "#EDE6DA", .4, coat=.3)
-    for x, z, w, h in ((-4.75, 4.12, 4.0, .16), (-4.75, 1.88, 4.2, .2), (-6.65, 3.0, .16, 2.3), (-2.85, 3.0, .16, 2.3), (-4.75, 3.0, .08, 2.2), (-4.75, 3.35, 3.8, .07)):
-        box(x, 4.45, z, w, .16, h, frame, .02)
-    sky_col, sky_pow, room_col, room_pow, lamp_pow = ROOM[part]
-    wo = world(room_col, room_pow)
-    _ = wo
-    area((-4.7, 4.2, 3.1), (-1.2, .4, .3), 2.6, sky_pow, sky_col).visible_glossy = False
-    # the monitor with the portrait and beside it a screen of code
-    dark, alu = mat("mon", "#0B0D12", .25, coat=1), mat("alu", "#A9AEB9", .28, metal=1)
-    sm = image_mat("portrait", WORK / "portrait" / "000.png", 1.25, movie=n)
-    img = next(x for x in sm.node_tree.nodes if x.type == "TEX_IMAGE").image
-    asp = img.size[0] / img.size[1]
-    body = slab(2.72, 2.84, .1, .08, dark, .02)
-    body.rotation_euler, body.location = (math.pi / 2, 0, 0), (0, .1, 1.98)
-    s = screen_plane(2.58, 2.58 / asp, sm)
-    for lp in s.data.uv_layers[0].data:                          # leave out the rounded corners of the drawing
-        lp.uv = [.035 + .915 * lp.uv[0], .05 + .915 * lp.uv[1]]
-    s.location = (0, -.004, 1.98)
-    mon = parent(empty((-.2, 1.7, 0)), body, s, box(0, .16, .5, .3, .06, 1.0, alu, .02), slab(1.3, .8, .04, .2, alu, .015))
-    m2, mix = two_screens("task", 2.4)
-    lap = laptop(m2)
-    lap.location, lap.rotation_euler, lap.scale = (2.85, .75, 0), (0, 0, math.radians(-24)), (.92,) * 3
-    # clay cup of chai with steam
-    clay = mat("clay", "#A8552B", .8)
-    cup = lathe([(0, 0), (.2, 0), (.22, .02), (.3, .5), (.33, .56), (.3, .58), (.27, .5), (.2, .08), (0, .06)], clay, 48)
-    tea = lathe([(0, .47), (.262, .47)], mat("tea", "#B8713A", .08, coat=1), 48)
-    parent(empty((-2.05, -.5, 0)), cup, tea)
-    steam = bpy.data.materials.new("steam")
-    steam.use_nodes = True
-    st = steam.node_tree
-    st.nodes.clear()
-    out, vol, geo, nz, rp, mul = (st.nodes.new(k) for k in ("ShaderNodeOutputMaterial", "ShaderNodeVolumePrincipled", "ShaderNodeTexCoord", "ShaderNodeTexNoise", "ShaderNodeValToRGB", "ShaderNodeMath"))
-    nz.noise_dimensions = "4D"
-    nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value, nz.inputs["Distortion"].default_value = 3.2, 3, 1.1
-    rp.color_ramp.elements[0].position, rp.color_ramp.elements[1].position = .52, .72
-    mul.operation = "MULTIPLY"
-    grad = st.nodes.new("ShaderNodeTexGradient")
-    grad.gradient_type = "SPHERICAL"
-    move = st.nodes.new("ShaderNodeMapping")
-    for a, b in ((geo.outputs["Object"], move.inputs[0]), (move.outputs[0], nz.inputs["Vector"]), (nz.outputs[0], rp.inputs[0]), (geo.outputs["Object"], grad.inputs[0]), (rp.outputs[0], mul.inputs[0]), (grad.outputs[1], mul.inputs[1])):
-        st.links.new(a, b)
-    amp = st.nodes.new("ShaderNodeMath")
-    amp.operation = "MULTIPLY"
-    amp.inputs[1].default_value = 9
-    st.links.new(mul.outputs[0], amp.inputs[0])
-    st.links.new(amp.outputs[0], vol.inputs["Density"])
-    st.links.new(vol.outputs[0], out.inputs["Volume"])
-    puff = prim("uv_sphere", steam, radius=1, location=(-2.05, -.5, 1.02), segments=24, ring_count=12)
-    puff.scale = (.24, .24, .52)
-    # marigolds, a small brass lamp's worth of colour, and a plant
-    mg = [mat("gold", "#FF8A00", .7, sheen=.4), mat("saff", "#FF4F00", .7, sheen=.4)]
-    for i, (x, y, r) in enumerate(((-2.75, -.62, .2), (-3.05, -.3, .17), (-2.95, -.85, .15))):
-        f = marigold(mg[i % 2], r)
-        f.location = (x, y, r * .5)
-    pot = lathe([(0, 0), (.3, 0), (.42, .55), (.45, .6), (.4, .6), (.36, .5), (0, .5)], mat("pot", IVORY, .3, coat=.6), 48)
-    plant, gm, rnd = empty((-4.35, 1.4, 0)), mat("leafy", "#1E7A34", .4, coat=.3), random.Random(5)
-    pot.parent = plant
-    leaves = []
-    for i in range(26):
-        lf = leaf_mesh(gm, rnd.uniform(.7, 1.25), rnd.uniform(.16, .3))
-        lf.location = (0, 0, .5)
-        lf.rotation_euler = (rnd.uniform(.35, 1.25), 0, i * 2.4)
-        lf.parent = plant
-        leaves.append((lf, lf.rotation_euler.x, rnd.random()))
-    # table flag
-    pole = rods("mast", [((-2.55, 1.35, 0), (-2.55, 1.35, 2.75))], .022, mat("brass", "#D9A441", .2, metal=1), 16)
-    lathe([(0, 0), (.26, 0), (.26, .05), (.08, .1), (0, .1)], mat("brass2", "#D9A441", .2, metal=1)).location = (-2.55, 1.35, 0)
-    flag = Flag(.78, 60, 32, 1.2)
-    flag.o.location = (-2.53, 1.35, 2.32)
-    flag.o.scale = (-1, 1, 1)
-    area((-5, -3, 4.5), (-1, .8, .8), 2.2, 330 * lamp_pow, "#FFB070")
-    area((5, -2.5, 4), (1.5, .8, .8), 2, 240 * lamp_pow, "#8FE8B4")
-    k = area((0, -4, 6), (0, 1, .5), 3, 260 * lamp_pow)
-    k.visible_glossy = False
-    cam = camera((0, -8.2, 2.7), (.1, .9, 1.62), 34, 4.5, 9.3)
-
-    def pose(t):
-        fade(mix, t)
-        nz.inputs["W"].default_value = .35 * math.sin(TAU * t)
-        move.inputs["Location"].default_value = (0, .15 * math.cos(TAU * t), -.5 * math.sin(TAU * t))
-        flag.pose(t)
-        for lf, a, p in leaves:
-            lf.rotation_euler.x = a + .03 * math.sin(TAU * (t + p))
-        cam.location = (.8 * math.sin(TAU * t), -8.2 + .25 * math.cos(TAU * t), 2.7)
-        aim(cam, (.1, .9, 1.62))
-    render("desk-" + part, n, pose, .1)
 
 
 # ------------------------------------------------------------------ titles
@@ -579,14 +435,10 @@ def footer():
     render("footer", n, pose, .1)
 
 
-JOBS = {"desk": desk, "titles": titles, "keys": keys, "world": world_scene, "arcade": arcade, "contact": contact, "footer": footer}
+JOBS = {"titles": titles, "keys": keys, "world": world_scene, "arcade": arcade, "contact": contact, "footer": footer}
 
 if __name__ == "__main__":
     names = [a for a in sys.argv[1:] if not a.startswith("-")]
     only = {a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")}
     for job in names or JOBS:
-        if job == "desk":
-            for part in [p for p in ROOM if not only or p in only]:
-                desk(part)
-            continue
         JOBS[job](only) if job in ("titles", "keys", "contact") and only else JOBS[job]()

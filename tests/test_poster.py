@@ -205,7 +205,7 @@ def test_every_theme_is_complete(part, monkeypatch):
     glow = mix(mix(c["face"], c["indigo"], .3), c["indigo"], .55)          # the lightest spot of a panel
     assert _contrast(c["face"], c["muted"]) > 4.5 and _contrast(glow, "#FFFFFF") > 4.5
     _ok(panels.intro("dark"))
-    for name in ("hero", "desk", "world", "arcade", "footer", "default", "contact-email", "contact-linkedin", "contact-github"):
+    for name in ("hero", "mirror", "world", "arcade", "footer", "default", "contact-email", "contact-linkedin", "contact-github"):
         assert (ROOT / "assets" / "films" / f"{name}-{part}.webp").exists(), f"{name}-{part}"
 
 

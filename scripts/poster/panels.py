@@ -34,7 +34,7 @@ def _key(x, y, w, h, c, col, uid, depth=8, r=15) -> tuple[str, str]:
 
 
 def intro(mode: str) -> str:
-    """Under the desk film, on granite: the name in lacquer, trades typed, lines rising in, and the internship button."""
+    """Under the kinetic mirror, on granite: the name in lacquer, trades typed, lines rising in, and the internship button."""
     c, w, k = screen(mode), W, Kit()
     head, _ = k.lettering("HI, I'M RAJDIP", 38, 34, 46)
     x = 38 + typo.font(typo.HEAD).width("I build ", 28)

@@ -18,7 +18,7 @@ FONT = str(ROOT / "scripts" / "fonts" / "Poppins-SemiBold.ttf")
 INK = {"dark": "#F0F3FA", "light": "#1F2328"}          # key names stand on the page itself
 
 # folder prefix: (milliseconds per frame, quality, corner radius, frame of the still)
-SPEC = {"hero": (62, 50, 30, 7), "desk": (90, 74, 34, 5), "world": (80, 58, 34, 4), "arcade": (75, 66, 34, 6), "footer": (62, 70, 34, 6),
+SPEC = {"hero": (62, 43, 30, 7), "mirror": (75, 40, 30, 58), "world": (80, 58, 34, 4), "arcade": (75, 66, 34, 6), "footer": (62, 70, 34, 6),
         "title-": (70, 78, 0, 35), "key-": (80, 78, 0, 24), "contact-": (75, 76, 26, 2), "": (85, 68, 26, 6)}
 
 
@@ -52,6 +52,23 @@ def on_sky(im: Image.Image, part: str) -> Image.Image:
     return graded(sky, part, .6)
 
 
+def settled(frames: list, slack: int = 5) -> list:
+    """Keep a block of pixels as it was until it really changes, so that parts at rest are stored once."""
+    out, last = [], None
+    for f in frames:
+        a = np.asarray(f.convert("RGB"), np.int16)
+        if last is not None:
+            d = np.abs(a - last).max(2)
+            h, w = (n - n % 8 for n in d.shape)
+            still = d[:h, :w].reshape(h // 8, 8, w // 8, 8).max((1, 3)) <= slack
+            keep = np.zeros(d.shape, bool)
+            keep[:h, :w] = np.kron(still, np.ones((8, 8), bool)).astype(bool)
+            a = np.where(keep[..., None], last, a)
+        last = a
+        out.append(Image.fromarray(a.astype(np.uint8)).convert("RGBA"))
+    return out
+
+
 def corners(size, r):
     k = 4
     m = Image.new("L", (size[0] * k, size[1] * k))
@@ -61,7 +78,9 @@ def corners(size, r):
 
 def save(name: str, frames: list, ms: int, q: int, still: int):
     OUT.mkdir(parents=True, exist_ok=True)
-    frames[0].save(OUT / f"{name}.webp", save_all=True, append_images=frames[1:], duration=ms, loop=0, quality=q, method=4, minimize_size=False, kmin=0, kmax=0 if name.startswith(("key", "title")) else 9)
+    # frames that stand alone: all of a key or title, one in nine of a film, none of the mirror, which mostly rests
+    keys = dict(kmin=0, kmax=0) if name.startswith(("key", "title")) else dict(kmin=199, kmax=200) if name.startswith("mirror") else dict(kmin=0, kmax=9)
+    frames[0].save(OUT / f"{name}.webp", save_all=True, append_images=frames[1:], duration=ms, loop=0, quality=q, method=4, minimize_size=False, **keys)
     frames[still % len(frames)].save(OUT / f"{name}-still.webp", quality=84, method=6)
     return f"{name}.webp {len(frames)} frames, {(OUT / f'{name}.webp').stat().st_size / 1e6:.2f} MB"
 
@@ -87,8 +106,8 @@ def load(folder: str) -> list:
 def jobs(wanted) -> list[tuple[str, str]]:
     """(name of the film, folder with its frames). Studio films use one render, then a grade for the hour."""
     out = []
-    for d in sorted(p.name for p in WORK.iterdir() if p.is_dir() and p.name not in ("portrait", "game", "desk", "hero", "kit") and any(p.glob("*.png"))):
-        if d.startswith(("hero-", "desk-", "key-", "title-")):
+    for d in sorted(p.name for p in WORK.iterdir() if p.is_dir() and p.name not in ("portrait", "game", "desk", "mirror", "hero", "kit") and any(p.glob("*.png"))):
+        if d.startswith(("hero-", "mirror-", "key-", "title-")):
             out.append((d, d))
         elif not d.endswith("-lit"):
             for part in PARTS:
@@ -105,9 +124,11 @@ def encode(job):
     if not name.startswith("key-"):
         if name.startswith("hero-"):                        # moving water is expensive; the page shows it about 860 wide
             frames = [f.resize((1120, 525), Image.LANCZOS) for f in frames]
+        elif name.startswith("mirror-"):
+            frames = settled([f.resize((1120, 490), Image.LANCZOS) for f in frames])
         elif name.startswith("footer-"):
             frames = [on_sky(f, part) for f in frames]
-        elif not name.startswith("desk-"):
+        else:
             frames = [graded(f, part, .55 if name.startswith("world-") else 1) for f in frames]
         mask = corners(frames[0].size, radius)
         for f in frames:

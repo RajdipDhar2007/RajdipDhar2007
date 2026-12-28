@@ -45,14 +45,15 @@ install is needed (Python 3.13, `pip install bpy pillow playwright`, a GPU helps
 
 | Command | Makes |
 |---|---|
-| `python scripts/render/capture.py` | what plays on the screens: the ASCII portrait and Bug Hunter being played |
+| `python scripts/render/capture.py` | what plays on the arcade screen: Bug Hunter being played |
 | `python scripts/render/hero.py [part of the day]` | the header: Howrah Bridge, the river, the name, the flag, under seven skies; the bridge, the far bank, the boats and the sky are in `kolkata.py` |
 | `python scripts/render/devices.py [project key]` | one film per project, with its own screenshots from `assets/source/shots` |
-| `python scripts/render/parts.py desk\|titles\|keys\|world\|arcade\|contact\|footer` | the rest |
+| `python scripts/render/mirror.py [part of the day]` | the kinetic mirror: 11,620 discs that flip from the flag through brass to the portrait in `assets/source/profile-vector.svg` |
+| `python scripts/render/parts.py titles\|keys\|world\|arcade\|contact\|footer` | the rest |
 | `python scripts/render/encode.py [name]` | animated WebP and a still for each in `assets/films` |
 
 The studio scenes (projects, arcade, contact) are dark at every hour, to match the granite panels; `encode.py` grades them slightly for the hour. `--lit` still renders a daylight version, which nothing uses at present.
-Render the headers before the desk: its window shows them. Add `--test` to a render for one quick frame in `preview/render`. Finished frames are kept, so delete the folder of a film to render it again.
+Add `--test` to a render for one quick frame in `preview/render`. Finished frames are kept, so delete the folder of a film to render it again.
 A newly pinned project shows `default.webp` until `devices.py` has a scene named after its key.
 
 `scripts/poster/panels.py` draws the introduction, the link buttons and the Project World banner. `docs/explore.html` is Project World,

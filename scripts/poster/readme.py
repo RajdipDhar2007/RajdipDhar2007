@@ -76,7 +76,7 @@ def main() -> None:
     out = f'''<!-- THEME:{current()} -->
 <a href="{SITE}explore.html">{movie("hero", "Rajdip Dhar, computer science student in Kolkata: the name standing in the Hooghly at sunset, in front of Howrah Bridge and the Indian flag")}</a>
 
-<a href="scripts/ascii/">{movie("desk", "A desk at night: a portrait of Rajdip Dhar drawn in text characters on the monitor, TaskFlow on a laptop, a small Indian flag, marigolds and a clay cup of chai")}</a>
+<a href="scripts/ascii/">{movie("mirror", "A kinetic mirror on a gallery wall: more than eleven thousand enamel discs flip from the Indian flag through a wave of brass to a portrait of Rajdip Dhar, with a brass bowl of marigolds on the floor")}</a>
 
 <a href="mailto:{MAIL}">{pic("assets/sections/intro-{m}.svg", about)}</a>
 
