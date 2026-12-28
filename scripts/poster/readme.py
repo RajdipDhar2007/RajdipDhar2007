@@ -109,7 +109,7 @@ def main() -> None:
 
 <p align="center"><a href="mailto:rajdipdharofficial@gmail.com">{movie("contact-email", "Email Rajdip", "33%")}</a><a href="https://www.linkedin.com/in/rajdip-dhar">{movie("contact-linkedin", "Rajdip on LinkedIn", "33%")}</a><a href="https://github.com/{owner}">{movie("contact-github", "Rajdip on GitHub", "33%")}</a></p>
 
-{movie("footer", "")}
+<a href="https://github.com/{REPO}">{movie("footer", "Thank you for visiting. Please follow me or leave a star: gold calligraphy between saffron, white and green silk ribbons")}</a>
 '''
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from bust import carry, carry_blocks

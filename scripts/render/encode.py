@@ -20,7 +20,7 @@ INK = {"dark": "#F0F3FA", "light": "#1F2328"}          # key names stand on the 
 
 # folder prefix: (milliseconds per frame, quality, corner radius, frame of the still)
 SPEC = {"rooftop-night": (85, 42, 40, 36), "rooftop-midnight": (85, 46, 40, 36),       # fireworks change the light on everything
-        "hero": (62, 43, 30, 7), "rooftop": (85, 58, 40, 36), "world": (80, 58, 34, 4), "arcade": (75, 66, 34, 6), "footer": (62, 70, 34, 6),
+        "hero": (62, 43, 30, 7), "rooftop": (85, 58, 40, 36), "world": (80, 46, 34, 4), "arcade": (75, 54, 34, 6), "footer": (75, 22, 26, 4),
         "title-": (70, 78, 0, 35), "key-": (80, 78, 0, 24), "contact-": (75, 76, 26, 2), "": (85, 68, 26, 6)}
 
 
@@ -115,8 +115,8 @@ def corners(size, r):
 
 def save(name: str, frames: list, ms: int, q: int, still: int):
     OUT.mkdir(parents=True, exist_ok=True)
-    # frames that stand alone: all of a key or title, one in nine of a film, none of the rooftop, which mostly rests
-    keys = dict(kmin=0, kmax=0) if name.startswith(("key", "title")) else dict(kmin=199, kmax=200) if name.startswith("rooftop") else dict(kmin=0, kmax=9)
+    # frames that stand alone: all of a key, a title or the footer (its silk turns blocky otherwise), one in nine of a film, none of the rooftop, which mostly rests
+    keys = dict(kmin=0, kmax=0) if name.startswith(("key", "title")) else dict(kmin=0, kmax=1) if name.startswith("footer") else dict(kmin=199, kmax=200) if name.startswith("rooftop") else dict(kmin=0, kmax=9)
     frames[0].save(OUT / f"{name}.webp", save_all=True, append_images=frames[1:], duration=ms, loop=0, quality=q, method=4, minimize_size=False, **keys)
     frames[still % len(frames)].save(OUT / f"{name}-still.webp", quality=84, method=6)
     return f"{name}.webp {len(frames)} frames, {(OUT / f'{name}.webp').stat().st_size / 1e6:.2f} MB"
@@ -166,13 +166,13 @@ def encode(job):
                 frames = [bloom(f) for f in frames]
             frames = settled(screens(frames, part))
         elif name.startswith("footer-"):
-            frames = [on_sky(f, part) for f in frames]
+            frames = [on_sky(f, part).resize((960, 360), Image.LANCZOS) for f in frames]
         else:
             frames = [graded(f, part, .55 if name.startswith("world-") else 1) for f in frames]
         mask = corners(frames[0].size, radius)
         for f in frames:
             f.putalpha(mask)
-        if radius == 26:                                     # these stand side by side on the page: leave a clear edge
+        if radius == 26 and not name.startswith("footer-"):                                     # these stand side by side on the page: leave a clear edge
             frames = [edged(f) for f in frames]
         return [save(name, frames, ms, q, still)]
     done, label = [], key_label(name)
@@ -192,6 +192,6 @@ def encode(job):
 
 if __name__ == "__main__":
     # one process per film, but not one per core: every one of them holds all its frames in memory
-    with ProcessPoolExecutor(10) as pool:
+    with ProcessPoolExecutor(8) as pool:
         for lines in pool.map(encode, jobs(sys.argv[1:])):
             print("\n".join(lines), flush=True)

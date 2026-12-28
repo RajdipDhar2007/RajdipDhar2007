@@ -398,41 +398,197 @@ def contact(only=None):
 
 
 # ------------------------------------------------------------------ footer
+SCRIPT = next((f for f in (Path("C:/Windows/Fonts/ITCEDSCR.TTF"), FONTS / "KaushanScript-Regular.ttf") if f.exists()))       # the copperplate hand is a system font, not kept here
+
+
+def leaf_gold(name):
+    """Polished gold that a pen front writes and later wipes away; returns the material and its two moving edges."""
+    m = mat(name, "#FFC44E", .27, metal=1, coat=.25)
+    nt = m.node_tree
+    N, L, b = nt.nodes, nt.links, nt.nodes["Principled BSDF"]
+
+    def math_(op, a, c):
+        n = N.new("ShaderNodeMath")
+        n.operation = op
+        for k, v in enumerate((a, c)):
+            if isinstance(v, (int, float)):
+                n.inputs[k].default_value = v
+            else:
+                L.new(v, n.inputs[k])
+        return n.outputs[0]
+    geo, split, noise, bump = N.new("ShaderNodeNewGeometry"), N.new("ShaderNodeSeparateXYZ"), N.new("ShaderNodeTexNoise"), N.new("ShaderNodeBump")
+    L.new(geo.outputs["Position"], split.inputs[0])
+    hammer = N.new("ShaderNodeTexNoise")                                        # beaten by hand: the light breaks up on it
+    hammer.inputs["Scale"].default_value, hammer.inputs["Detail"].default_value = 3.2, 0
+    L.new(geo.outputs["Position"], hammer.inputs["Vector"])
+    L.new(hammer.outputs[0], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = .22, .05
+    L.new(bump.outputs[0], b.inputs["Normal"])
+    noise.inputs["Scale"].default_value = 16
+    L.new(geo.outputs["Position"], noise.inputs["Vector"])
+    x = math_("ADD", split.outputs[0], math_("MULTIPLY", noise.outputs[0], .5))
+    write, wipe = N.new("ShaderNodeValue"), N.new("ShaderNodeValue")
+    ahead, behind = math_("SUBTRACT", write.outputs[0], x), math_("SUBTRACT", x, wipe.outputs[0])
+    there = math_("MINIMUM", ahead, behind)
+    L.new(math_("GREATER_THAN", there, 0), b.inputs["Alpha"])
+    heat = math_("MAXIMUM", math_("SUBTRACT", 1, math_("MULTIPLY", there, 3.2)), 0)                   # still molten at the edge
+    L.new(math_("MULTIPLY", math_("POWER", heat, 2), 5), b.inputs["Emission Strength"])
+    b.inputs["Emission Color"].default_value = rgb("#FF9A2A")
+    return m, write.outputs[0], wipe.outputs[0]
+
+
+def cast(s, width, m, swell=.024, thick=.075):
+    """Lettering as if poured: strokes a little heavier than the font's and round on top. Returns the object, centred, and points on it."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+    from scipy.ndimage import distance_transform_edt, gaussian_filter
+    k = 230                                                                     # grid points per unit
+    size = 400
+    for _ in range(3):
+        f = ImageFont.truetype(str(SCRIPT), size)
+        l, t, r_, b = f.getbbox(s)
+        size = round(size * width * k / (r_ - l))
+    pad = 20
+    im = Image.new("L", (r_ - l + 2 * pad, b - t + 2 * pad))
+    ImageDraw.Draw(im).text((pad - l, pad - t), s, font=f, fill=255)
+    a = np.asarray(im) > 127
+    d = gaussian_filter(distance_transform_edt(a) - distance_transform_edt(~a), 1.1).astype(np.float32) / k + swell           # depth inside the swollen outline
+    gy, gx = np.gradient(d * k)
+    yy, xx = np.mgrid[0:d.shape[0], 0:d.shape[1]].astype(np.float32)
+    out = d < 0                                                                 # points just outside slide onto the outline
+    xx, yy = np.where(out, xx - d * k * gx, xx), np.where(out, yy - d * k * gy, yy)
+    q = np.clip(d / .062, 0, 1)
+    high = gaussian_filter(thick * np.sqrt(1 - (1 - q) ** 2), 1.6)
+    cell = (d[:-1, :-1] > 0) | (d[1:, :-1] > 0) | (d[:-1, 1:] > 0) | (d[1:, 1:] > 0)
+    idx = np.arange(d.size).reshape(d.shape)
+    quads = np.stack([idx[1:, :-1][cell], idx[1:, 1:][cell], idx[:-1, 1:][cell], idx[:-1, :-1][cell]], 1)
+    used, inv = np.unique(quads, return_inverse=True)
+    base = pad + f.getmetrics()[0] - t                                          # the line the letters stand on
+    v = np.stack([(xx.ravel()[used] - d.shape[1] / 2) / k, -high.ravel()[used], (base - yy.ravel()[used]) / k], 1)
+    o = obj(s, v.tolist(), inv.reshape(-1, 4).tolist(), m, smooth=True)
+    return o, v[high.ravel()[used] > thick * .5]
+
+
 def footer():
-    """Three silk ribbons in the colours of the flag, blowing across the page."""
-    n = 60
-    reset(1280, 260, n, 40, transparent=True)             # the sky behind it is added by encode.py
-    world("#C8D4E8", .25)
-    area((0, -9, 3), (0, 0, 0), 6, 260)
-    area((-6, -4, 5), (0, 0, 0), 3, 900, "#FFE6D0")
-    area((6, -4, 4), (0, 0, 0), 3, 800, "#E8FFF2")
-    area((0, 3, 5), (0, 0, 0), 5, 600)
+    """A thank-you in gold calligraphy, written by a spark between three silk ribbons in the colours of the flag."""
+    n = 84
+    reset(1280, 480, n, 56, transparent=True)             # the sky behind it is added by encode.py
+    world("#C8D4E8", .22)
+    area((0, -9, 3), (0, 0, 0), 6, 330)
+    area((-6, -4, 5), (0, 0, 0), 3, 800, "#FFE6D0")
+    area((6, -4, 4), (0, 0, 0), 3, 700, "#E8FFF2")
+    area((0, 3, 5), (0, 0, 0), 5, 500)
+    glint = area((0, -7, 1.5), (0, 0, 0), .7, 260, "#FFF2D0", 5)          # a tall lamp that travels along the words
     nx, ny, bands = 260, 14, []
     for b, c in enumerate(("#FF6E00", "#FFFFFF", "#0A8A48")):
-        m = mat(f"silk{b}", c, .32, sheen=.5)
+        m = mat(f"silk{b}", c, .36, sheen=.5)
         m.node_tree.nodes["Principled BSDF"].inputs["Anisotropic"].default_value = .6
         f = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)]
         bands.append(obj(f"silk{b}", [(0, 0, 0)] * ((nx + 1) * (ny + 1)), f, m, smooth=True))
 
     def points(b, t):
-        out, z0 = [], (.62, 0, -.62)[b]
+        """The ribbons run together at both ends of the page and open in the middle to let the words through."""
+        out, z0, wide = [], (1.66, -.36, -1.86)[b], (.74, .18, .70)[b]
         for j in range(ny + 1):
             for i in range(nx + 1):
                 u, v = i / nx, j / ny - .5
-                x = (u - .5) * 12.5
-                a = TAU * (1.6 * u - t)
-                twist = .75 * math.sin(a + b * .9) + .35 * math.sin(TAU * (3 * u - 2 * t) + b * 2)
-                z = z0 + .24 * math.sin(a + b * .35) + .07 * math.sin(TAU * (3.4 * u - 2 * t) + b)
-                y = .3 * math.sin(TAU * (2.3 * u - t) + b * 1.7) + .06 * math.sin(TAU * (7 * u + v * .8 - 3 * t) + b)
-                out += [x, y + v * .66 * math.sin(twist), z + v * .66 * math.cos(twist)]
+                x = (u - .5) * 14
+                side = min(1, max(0, (abs(x) - 2.6) / 4))
+                side = side * side * (3 - 2 * side)
+                a = TAU * (1.5 * u - t)
+                twist = (.55 + .5 * side) * math.sin(a + b * .9) + .3 * math.sin(TAU * (3 * u - t) + b * 2)
+                z = z0 * (1 - .34 * side) + (.07 + .16 * side) * math.sin(a + b * .5) * (1 if b != 1 else .5 + side)
+                y = 1.1 + .3 * math.sin(TAU * (2.3 * u - t) + b * 1.7) + .05 * math.sin(TAU * (6 * u + v * .8 - 2 * t) + b)
+                w = wide + (.62 - wide) * side
+                out += [x, y + v * w * math.sin(twist), z + v * w * math.cos(twist)]
         return out
-    camera((0, -10, .2), (0, 0, 0), 38)
+
+    # the words
+    rnd, lines = random.Random(5), []
+    for s, width, z in (("Thank you for visiting", 7.5, .28), ("Please follow me or leave a star", 6.5, -1.08)):
+        m, write, wipe = leaf_gold(s)
+        o, body = cast(s, width, m, (.024, .016)[len(lines)])
+        o.location.z = z
+        spots = [(x, y, h + z) for x, y, h in body.tolist()]
+        lines.append((write, wipe, -width / 2, width / 2, [rnd.choice(spots) for _ in range(300)]))
+    star_gold = mat("star", "#FFB936", .2, metal=1, emit=.12)
+    ring = [((.25 if i % 2 == 0 else .105) * math.sin(TAU * i / 10), (.25 if i % 2 == 0 else .105) * math.cos(TAU * i / 10)) for i in range(10)]
+    stars = []
+    for x in (-3.72, 3.72):
+        v = [(0, -.075, 0), (0, .075, 0)] + [(a, 0, c) for a, c in ring]                     # cut like a jewel
+        o = obj("star", v, [(0, 2 + (i + 1) % 10, 2 + i) for i in range(10)] + [(1, 2 + i, 2 + (i + 1) % 10) for i in range(10)], star_gold)
+        o.location = (x, -.1, -.94)
+        stars.append(o)
+
+    # gold dust: it flies off the pen while a word is written, and carries the word away at the end
+    grains = []
+    for k, (_, _, lo, hi, spots) in enumerate(lines):
+        for q, (x, y, z) in enumerate(spots):
+            u = (x - lo + .4) / (hi - lo + .8)
+            born = (TIMES[k][0] + (TIMES[k][1] - TIMES[k][0]) * u) if q % 3 == 0 else (TIMES[k][2] + (TIMES[k][3] - TIMES[k][2]) * u)
+            grains.append((x, y, z, born, rnd.uniform(.07, .17), rnd.uniform(.2, .9) * (1 if q % 3 else .5), rnd.uniform(-.25, .55), rnd.uniform(.010, .030), rnd.random()))
+    octa = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+    sides = ((0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5))
+    dust = obj("dust", [(0, 0, 0)] * (6 * len(grains)), [tuple(6 * g + c for c in f) for g in range(len(grains)) for f in sides], mat("dust", "#FFC457", .25, metal=1, emit=3))
+    # the pen: a white-hot point, the light it throws on the metal, and the glow around it
+    halo = mat("halo", "#000000", 1, emit=2.6)
+    nt = halo.node_tree
+    co_, map_, ball, power = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeMapping"), nt.nodes.new("ShaderNodeTexGradient"), nt.nodes.new("ShaderNodeMath")
+    ball.gradient_type, power.operation, power.inputs[1].default_value, map_.inputs["Scale"].default_value = "SPHERICAL", "POWER", 2.6, (2.2, 2.2, 2.2)
+    nt.links.new(co_.outputs["Object"], map_.inputs[0])
+    nt.links.new(map_.outputs[0], ball.inputs[0])
+    nt.links.new(ball.outputs[1], power.inputs[0])
+    nt.links.new(power.outputs[0], nt.nodes["Principled BSDF"].inputs["Alpha"])
+    nt.nodes["Principled BSDF"].inputs["Emission Color"].default_value = rgb("#FFB347")
+    pens = []
+    for k in range(2):
+        pen = prim("uv_sphere", mat(f"pen{k}", "#FFF0C8", emit=30), radius=.026)
+        li = bpy.data.lights.new("pen", "POINT")
+        li.energy, li.color, li.shadow_soft_size = 14, rgb("#FFB060")[:3], .1
+        lamp = bpy.data.objects.new("pen", li)
+        bpy.context.collection.objects.link(lamp)
+        lamp.location = (0, -.25, 0)
+        disc = screen_plane(1, 1, halo)
+        parent(pen, lamp, disc)
+        pens.append((pen, lamp, disc))
+    camera((0, -10, .1), (0, 0, -.05), 38, 1.1, 10)
 
     def pose(t):
         for b, o in enumerate(bands):
             o.data.vertices.foreach_set("co", points(b, t))
             o.data.update()
-    render("footer", n, pose, .1)
+        for k, (write, wipe, lo, hi, _) in enumerate(lines):
+            a, c, d, e = TIMES[k]
+            # the clock of the words starts empty, a quarter of a loop before the film does
+            q = (t + START) % 1
+            on, off = min(1, max(0, (q - a) / (c - a))), min(1, max(0, (q - d) / (e - d)))
+            write.default_value, wipe.default_value = lo - .2 + (hi - lo + 1) * on, lo - .2 + (hi - lo + 1) * off
+            pens[k][0].location = (lo - .2 + (hi - lo + .4) * on, -.3, (.52, -1.05)[k] + .17 * math.sin(on * 46))
+            for part in pens[k]:
+                part.hide_render = not 0 < on < 1
+        co = []
+        q = (t + START) % 1
+        for x, y, z, born, life, dx, dz, r, h in grains:
+            age = ((q - born) % 1) / life
+            if age < 1:
+                r *= 1 - age ** 2
+                r *= .55 + .45 * math.sin(TAU * (h + age * 3))                               # it glitters as it turns
+                x, y, z = x + dx * age + .06 * math.sin(TAU * (h + age)), y - .3 * age * h, z + dz * age - .35 * age * age
+            else:
+                r, y = 0, 90                                                             # resting grains wait behind everything
+            for a, c, e in octa:
+                co += [x + a * r, y + c * r, z + e * r]
+        dust.data.vertices.foreach_set("co", co)
+        dust.data.update()
+        for i, o in enumerate(stars):
+            o.rotation_euler = (0, .12 * math.sin(TAU * t), (1 if i else -1) * TAU * t)
+        glint.location.x = -9 + 18 * ((t * 2) % 1)
+        aim(glint, (glint.location.x * .7, 0, -.2))
+    render("footer", n, pose, .05)
+
+
+# when each line is written (from, to) and blown away (from, to), in parts of the loop; the film opens with the words complete
+TIMES, START = ((.02, .22, .86, .97), (.17, .36, .88, .99)), .40
 
 
 JOBS = {"titles": titles, "keys": keys, "world": world_scene, "arcade": arcade, "contact": contact, "footer": footer}
