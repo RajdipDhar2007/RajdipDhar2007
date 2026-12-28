@@ -39,8 +39,10 @@ canvas:focus-visible{outline:none}
 const W = 540, H = 720, TAU = Math.PI * 2;
 // same vivid saffron, white, green and navy as the profile (scripts/poster/common.py)
 const C = { acc: '#FF7A2B', vio: '#8A9AFF', pink: '#FFC48F', green: '#12DE8C', red: '#FF4D6A', gold: '#FFD24A', ink: '#F7F8FF', mut: '#B9C2F5', line: '#4A59F5', deep: '#0A0D30' };
+const NEON = { mag: '#FF2BD6', cyan: '#19E3FF', vio: '#9A4BFF' };          // the bugs: corrupted pixels, in no other colour of the game
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const cv = document.getElementById('c');
+let ctx = cv.getContext('2d');                                             // glitch() points it at a scratch canvas for a moment
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
@@ -131,9 +133,9 @@ function startWave(n) {
 }
 function spawn(type) {
   const k = 1 + wave * 0.05;
-  if (type === 'bug') enemies.push({ type, x: rnd(40, W - 40), bx: 0, y: -30, r: 15, hp: 1, max: 1, vy: (70 + rnd(0, 25)) * k, ph: rnd(0, TAU), amp: rnd(20, 70), sc: 10, col: C.green, age: 0 });
-  if (type === 'fly') { const L = Math.random() < 0.5; enemies.push({ type, x: L ? 30 : W - 30, y: -20, r: 12, hp: 1, max: 1, vx: (L ? 1 : -1) * rnd(110, 160) * k, vy: rnd(100, 140) * k, sc: 15, col: C.pink, age: 0 }); }
-  if (type === 'beetle') enemies.push({ type, x: rnd(70, W - 70), y: -40, r: 20, hp: 3 + (wave > 6 ? 1 : 0), max: 3 + (wave > 6 ? 1 : 0), vy: 55, hover: rnd(110, 220), vx: rnd(0, 1) < 0.5 ? 40 : -40, cd: rnd(0.8, 1.8), sc: 40, col: C.vio, age: 0 });
+  if (type === 'bug') enemies.push({ type, x: rnd(40, W - 40), bx: 0, y: -30, r: 15, hp: 1, max: 1, vy: (70 + rnd(0, 25)) * k, ph: rnd(0, TAU), amp: rnd(20, 70), sc: 10, col: NEON.mag, age: 0 });
+  if (type === 'fly') { const L = Math.random() < 0.5; enemies.push({ type, x: L ? 30 : W - 30, y: -20, r: 12, hp: 1, max: 1, vx: (L ? 1 : -1) * rnd(110, 160) * k, vy: rnd(100, 140) * k, sc: 15, col: NEON.cyan, age: 0 }); }
+  if (type === 'beetle') enemies.push({ type, x: rnd(70, W - 70), y: -40, r: 20, hp: 3 + (wave > 6 ? 1 : 0), max: 3 + (wave > 6 ? 1 : 0), vy: 55, hover: rnd(110, 220), vx: rnd(0, 1) < 0.5 ? 40 : -40, cd: rnd(0.8, 1.8), sc: 40, col: NEON.vio, age: 0 });
   if (type === 'boss') { const hp = 55 + wave * 9; enemies.push({ type, x: W / 2, y: -80, r: 56, hp, max: hp, sc: 800 + wave * 40, col: C.red, age: 0, cd: 1.6, pat: 0, vx: 0 }); }
 }
 function eShoot(e, a, sp = 230, r = 5, col = C.red) { ebullets.push({ x: e.x, y: e.y + e.r * 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, col }); }
@@ -238,7 +240,7 @@ function update(dt) {
           const rage = e.hp < e.max * 0.4 ? 0.65 : 1; e.cd = 1.9 * rage;
           if (e.pat % 3 === 0) { const n = 18; for (let i = 0; i < n; i++) eShoot(e, i / n * TAU + e.age, 190, 5); }
           else if (e.pat % 3 === 1) { for (let j = 0; j < 3; j++) setTimeout(() => { if (state === 'play' && !e.dead) for (let i = -1; i <= 1; i++) eShoot(e, Math.atan2(P.y - e.y, P.x - e.x) + i * 0.22, 270, 5); }, j * 160); }
-          else { for (let i = 0; i < 3; i++) enemies.push({ type: 'bug', x: e.x + (i - 1) * 50, bx: e.x + (i - 1) * 50, y: e.y + 40, r: 15, hp: 1, max: 1, vy: 110, ph: rnd(0, TAU), amp: 30, sc: 10, col: C.green, age: 0 }); }
+          else { for (let i = 0; i < 3; i++) enemies.push({ type: 'bug', x: e.x + (i - 1) * 50, bx: e.x + (i - 1) * 50, y: e.y + 40, r: 15, hp: 1, max: 1, vy: 110, ph: rnd(0, TAU), amp: 30, sc: 10, col: NEON.mag, age: 0 }); }
           e.pat++; sfx.hit();
         }
       }
@@ -329,30 +331,61 @@ function drawShip() {
   ctx.restore();
   if (P.shield > 0) { ctx.save(); ctx.translate(P.x, P.y); glow(C.green, 14); ctx.strokeStyle = C.green; ctx.globalAlpha = 0.6 + Math.sin(t * 8) * 0.2; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 28, 0, TAU); ctx.stroke(); ctx.restore(); noGlow(); }
 }
-function drawBug(e) {
+// Glitch: paint a bug on a scratch canvas, then show it with its magenta and cyan torn apart, some of its slices out of place and stray pixels around it.
+// The pattern changes eight times a second and is never brighter than the bug itself; with reduced motion it stands still.
+const scratch = [0, 1, 2].map(() => document.createElement('canvas'));
+const noise = n => { const v = Math.sin(n * 91.345 + 47.853) * 43758.5453; return v - Math.floor(v); };
+function glitch(e, paint) {
+  const half = Math.ceil(e.r * 1.6 + 20), k = scale * dpr, px = Math.ceil(half * 2 * k), main = ctx;
+  const beat = (calm ? 0 : Math.floor(e.age * 8)) + Math.floor(e.ph0 = e.ph0 || rnd(1, 999)), wild = !calm && noise(beat) < 0.4;
+  scratch.forEach((c, i) => {
+    if (c.width !== px) c.width = c.height = px;
+    const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, px, px);
+    if (!i) { g.setTransform(k, 0, 0, k, half * k, half * k); ctx = g; try { paint(e); } finally { ctx = main; } return; }
+    g.drawImage(scratch[0], 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = i === 1 ? NEON.mag : NEON.cyan; g.fillRect(0, 0, px, px);
+  });
+  const split = e.r * (wild ? 0.3 : 0.14), show = (c, dx, dy) => {
+    if (!wild) { ctx.drawImage(c, dx - half, dy - half, half * 2, half * 2); return; }
+    const n = 7, h = px / n;
+    for (let i = 0; i < n; i++) { const q = noise(beat * 7 + i), off = q < 0.4 ? (q - 0.2) * e.r * 2.4 : 0; ctx.drawImage(c, 0, i * h, px, h, dx - half + off, dy - half + i * half * 2 / n, half * 2, half * 2 / n); }
+  };
   ctx.save(); ctx.translate(e.x, e.y);
+  ctx.globalAlpha = 0.85; show(scratch[1], -split, -split * 0.25); show(scratch[2], split, split * 0.25); ctx.globalAlpha = 1;
+  glow(e.col, 14); show(scratch[0], 0, 0); noGlow();
+  for (let i = 0; i < (wild ? 6 : 3); i++) {
+    const a = noise(beat * 3 + i) * TAU, d = e.r * (1 + noise(beat * 5 + i) * 0.7), z = 2 + noise(beat + i * 9) * e.r * 0.16;
+    ctx.fillStyle = i % 2 ? NEON.cyan : NEON.mag; ctx.fillRect(Math.cos(a) * d, Math.sin(a) * d, z * 2.2, z);
+  }
+  ctx.restore();
+}
+function drawBug(e) {
+  glitch(e, paintBug);
+  if (e.type === 'beetle' && e.hp < e.max) { ctx.fillStyle = C.line; ctx.fillRect(e.x - 14, e.y - e.r - 12, 28, 3); ctx.fillStyle = e.col; ctx.fillRect(e.x - 14, e.y - e.r - 12, 28 * e.hp / e.max, 3); }
+}
+function drawBoss(e) { glitch(e, paintBoss); }
+function paintBug(e) {
+  ctx.save();
   const w = Math.sin(e.age * 14), r = e.r;
   if (e.flash > 0) { e.flash -= 1 / 60; ctx.filter = 'brightness(1.5)'; }
-  glow(e.col, 12); ctx.strokeStyle = e.col; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.strokeStyle = e.col; ctx.lineWidth = 2; ctx.lineCap = 'round';
   if (e.type === 'fly') {
-    ctx.fillStyle = 'rgba(255,196,143,.45)'; ctx.beginPath(); ctx.ellipse(-r * 0.9, -2, r * 0.9, r * 0.45, -0.4 + w * 0.5, 0, TAU); ctx.ellipse(r * 0.9, -2, r * 0.9, r * 0.45, 0.4 - w * 0.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(25,227,255,.45)'; ctx.beginPath(); ctx.ellipse(-r * 0.9, -2, r * 0.9, r * 0.45, -0.4 + w * 0.5, 0, TAU); ctx.ellipse(r * 0.9, -2, r * 0.9, r * 0.45, 0.4 - w * 0.5, 0, TAU); ctx.fill();
     ctx.fillStyle = solidFill(r, e.col); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.55, r * 0.9, 0, 0, TAU); ctx.fill();
   } else {
     for (let i = -1; i <= 1; i++) for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * r * 0.5, i * r * 0.5); ctx.lineTo(s * (r * 1.25 + w * 2 * (i + 1.3)), i * r * 0.7 + w * 2.5 * s); ctx.stroke(); }
-    ctx.fillStyle = solidFill(r, e.type === 'beetle' ? '#5468FF' : '#0FBF78'); ctx.beginPath(); ctx.ellipse(0, 2, r * 0.85, r, 0, 0, TAU); ctx.fill(); ctx.stroke();
-    if (e.type === 'beetle') { ctx.beginPath(); ctx.moveTo(0, -r + 4); ctx.lineTo(0, r + 2); ctx.stroke(); ctx.fillStyle = C.vio; ctx.globalAlpha = 0.6; ctx.fillRect(-r * 0.55, -2, r * 1.1, 4); ctx.globalAlpha = 1; }
+    ctx.fillStyle = solidFill(r, e.type === 'beetle' ? '#7A2BF0' : '#D916B4'); ctx.beginPath(); ctx.ellipse(0, 2, r * 0.85, r, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    if (e.type === 'beetle') { ctx.beginPath(); ctx.moveTo(0, -r + 4); ctx.lineTo(0, r + 2); ctx.stroke(); ctx.fillStyle = NEON.cyan; ctx.globalAlpha = 0.6; ctx.fillRect(-r * 0.55, -2, r * 1.1, 4); ctx.globalAlpha = 1; }
     ctx.beginPath(); ctx.moveTo(-4, -r); ctx.lineTo(-9, -r - 8); ctx.moveTo(4, -r); ctx.lineTo(9, -r - 8); ctx.stroke();
   }
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-4, -r * 0.35, 2.4, 0, TAU); ctx.arc(4, -r * 0.35, 2.4, 0, TAU); ctx.fill();
   ctx.fillStyle = e.col; ctx.beginPath(); ctx.arc(-4, -r * 0.35, 1, 0, TAU); ctx.arc(4, -r * 0.35, 1, 0, TAU); ctx.fill();
-  ctx.restore(); ctx.filter = 'none'; noGlow();
-  if (e.type === 'beetle' && e.hp < e.max) { ctx.fillStyle = C.line; ctx.fillRect(e.x - 14, e.y - e.r - 12, 28, 3); ctx.fillStyle = e.col; ctx.fillRect(e.x - 14, e.y - e.r - 12, 28 * e.hp / e.max, 3); }
+  ctx.restore(); ctx.filter = 'none';
 }
-function drawBoss(e) {
-  ctx.save(); ctx.translate(e.x, e.y);
+function paintBoss(e) {
+  ctx.save();
   if (e.flash > 0) { e.flash -= 1 / 60; ctx.filter = 'brightness(1.35)'; }
   const r = e.r, pulse = 1 + Math.sin(e.age * 4) * 0.04; ctx.scale(pulse, pulse);
-  glow(C.red, 30); ctx.strokeStyle = C.red; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.strokeStyle = C.red; ctx.lineWidth = 4; ctx.lineCap = 'round';
   for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const a = (i - 2) * 0.35, w = Math.sin(e.age * 5 + i) * 6; ctx.beginPath(); ctx.moveTo(s * r * 0.7, (i - 2) * 14); ctx.lineTo(s * (r + 30 + w), (i - 2) * 22 + 20 * Math.sin(a) + w); ctx.stroke(); }
   ctx.fillStyle = solidFill(r, '#E0304F'); ctx.beginPath(); ctx.ellipse(0, 4, r * 0.95, r, 0, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.fillStyle = 'rgba(20,27,48,.28)'; for (let i = -2; i <= 2; i++) ctx.fillRect(-r * 0.6, i * 16 - 2, r * 1.2, 4);
