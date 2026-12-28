@@ -274,106 +274,6 @@ def tricolour_rig(k=1.0):
     area((0, 5, 4), (0, 0, .6), 4, 300 * k)
 
 
-# az, elev, radius: the sun or moon in degrees; stops: sky colour from the horizon up; clouds: their colour from the horizon up; cover: how much of the
-# sky they fill; disc and glow: colour and strength; stars: brightness; key: sunlight from behind the viewer; fill: the two softboxes; lamps: lights of the city
-SKIES = {
-    "sunrise": dict(az=8, elev=4.6, radius=1.6, stops=("#FFD9A0", "#FFB38A", "#F79AA0", "#B79AD0", "#6F8CCB", "#4A6FB8"), clouds=("#FFE6B8", "#FFC0A0", "#FF9FA6", "#E0A8CC", "#B0A8DC"), cover=.8,
-                    disc=("#FFE09A", 14), glow=("#FFB060", 1.3), stars=0, key=("#FFD8C0", 1.2), fill=.9, lamps=.5, strength=.95, water="#0A2A38"),
-    "day": dict(az=-26, elev=24, radius=1.2, stops=("#D6EAF6", "#A9D4F0", "#74B4E6", "#3F8AD4", "#2468BC", "#174E9C"), clouds=("#FFFFFF",) * 5, cover=.95,
-                disc=("#FFFFFF", 10), glow=("#FFF6DC", .5), stars=0, key=("#FFF4E0", 3.0), fill=.35, lamps=0, strength=1.0, water="#0B3A4C"),
-    "noon": dict(az=2, elev=12.2, radius=1.1, stops=("#EAF6FA", "#BFE4F4", "#7CCBEE", "#35A4E0", "#127CC8", "#0A5AA6"), clouds=("#FFFFFF",) * 5, cover=.55,
-                 disc=("#FFFFFF", 26), glow=("#FFFCE8", 1.0), stars=0, key=("#FFFFFF", 4.2), fill=.35, lamps=0, strength=1.05, water="#0A4A58"),
-    "afternoon": dict(az=-9, elev=9.5, radius=1.5, stops=("#FFE9BC", "#FFD890", "#F2C98C", "#A9BDC2", "#6C9CC4", "#3F74AE"), clouds=("#FFF4D8", "#FFE8B8", "#FFDFA8", "#FFF0D8", "#E8E8F0"), cover=.85,
-                      disc=("#FFF0B8", 18), glow=("#FFC860", 1.3), stars=0, key=("#FFDFA0", 2.4), fill=.6, lamps=0, strength=.95, water="#15363A"),
-    "evening": dict(az=-1.5, elev=7.2, radius=1.9, stops=("#FF9A3C", "#FF7A35", "#D9566A", "#6A4A92", "#24306E", "#0B1440"), clouds=("#FFC070", "#FF8A4A", "#E06A80", "#8A6AA8", "#5A5A9A"), cover=.8,
-                    disc=("#FFC25A", 14), glow=("#FF8A30", 1.1), stars=0, key=None, fill=1, lamps=1, strength=.8, water="#04171C"),
-    "night": dict(az=-3, elev=9.2, radius=1.5, stops=("#3A4C86", "#26376F", "#182657", "#101B45", "#0B1336", "#070C26"), clouds=("#5A6A9C", "#46568C", "#34437A", "#2A3768", "#202C58"), cover=.6,
-                  disc=("#FFF6E0", 2.4), glow=("#8FA8E8", .34), stars=1.0, key=("#9DB4FF", 1.0), fill=.75, lamps=1.3, strength=.8, water="#030C18"),
-    "midnight": dict(az=9, elev=10.4, radius=.9, stops=("#151C3C", "#0E1430", "#090E24", "#060A1A", "#040712", "#02040C"), clouds=("#1E2850", "#1A2348", "#161E40", "#121A38", "#0E1430"), cover=.45,
-                     disc=("#DCE6FF", 2.2), glow=("#4A62B8", .22), stars=2.6, key=("#7088E0", .55), fill=.5, lamps=1.6, strength=.8, water="#01060E"),
-}
-
-
-def paint_sky(az, elev, radius, stops, clouds, cover, disc, glow, stars, strength, **_):
-    """A gradient from the horizon up, streaks of cloud, stars, and the sun or the moon."""
-    disc_col, disc_power = disc
-    glow_col, glow_power = glow
-    nt = world("#000000").node_tree
-    N, L = nt.nodes, nt.links
-
-    def node(kind, *inputs, **attrs):
-        n = N.new(kind)
-        for k, v in attrs.items():
-            setattr(n, k, v)
-        for i, v in enumerate(inputs):
-            if v is None:
-                continue
-            if isinstance(v, bpy.types.NodeSocket):
-                L.new(v, n.inputs[i])
-            else:
-                n.inputs[i].default_value = v
-        return n.outputs[0]
-
-    def ramp(fac, stops):
-        n = N.new("ShaderNodeValToRGB")
-        for i, (at, col) in enumerate(stops):
-            e = n.color_ramp.elements[i] if i < 2 else n.color_ramp.elements.new(at)
-            e.position, e.color = at, rgb(col)
-        L.new(fac, n.inputs[0])
-        return n.outputs[0]
-
-    def math_(op, a, b):
-        return node("ShaderNodeMath", a, b, operation=op)
-
-    co = N.new("ShaderNodeTexCoord").outputs["Generated"]
-    sep = N.new("ShaderNodeSeparateXYZ")
-    L.new(co, sep.inputs[0])
-    x, y, z = sep.outputs
-    base = ramp(z, [(0, stops[0]), (1, stops[5]), (.05, stops[1]), (.13, stops[2]), (.24, stops[3]), (.5, stops[4])])
-    up = math_("MAXIMUM", z, .015)
-    flat = N.new("ShaderNodeCombineXYZ")                      # project the dome on a flat ceiling, so clouds shrink to the horizon
-    L.new(math_("DIVIDE", x, math_("ADD", up, .08)), flat.inputs[0])
-    L.new(math_("DIVIDE", y, math_("ADD", up, .08)), flat.inputs[1])
-    stretch = node("ShaderNodeVectorMath", flat.outputs[0], (.45, 1.15, 1), operation="MULTIPLY")
-    noise = N.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value, noise.inputs["Roughness"].default_value = .9, 9, .6
-    L.new(stretch, noise.inputs["Vector"])
-    mask = ramp(noise.outputs[0], [(.46, "#000000"), (.72, "#FFFFFF")])
-    lit = ramp(z, [(0, clouds[0]), (1, clouds[4]), (.12, clouds[1]), (.26, clouds[2]), (.45, clouds[3])])
-    sky = N.new("ShaderNodeMix")
-    sky.data_type = "RGBA"
-    L.new(math_("MULTIPLY", mask, cover), sky.inputs["Factor"])
-    L.new(base, sky.inputs["A"])
-    L.new(lit, sky.inputs["B"])
-    a, e = math.radians(az), math.radians(elev)
-    d = Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)))
-    n = N.new("ShaderNodeVectorMath")
-    n.operation = "DOT_PRODUCT"
-    L.new(co, n.inputs[0])
-    n.inputs[1].default_value = d
-    ang = math_("MULTIPLY", node("ShaderNodeMath", n.outputs["Value"], operation="ARCCOSINE"), 180 / math.pi)
-    shine = math_("POWER", 2.718, math_("MULTIPLY", ang, -.17))
-    face = node("ShaderNodeMapRange", ang, radius * 1.03, radius * .97, 0, 1)
-    halo = node("ShaderNodeVectorMath", rgb(glow_col)[:3], operation="SCALE")
-    L.new(math_("MULTIPLY", shine, glow_power), halo.node.inputs["Scale"])
-    sun = node("ShaderNodeVectorMath", rgb(disc_col)[:3], operation="SCALE")
-    L.new(math_("MULTIPLY", face, disc_power), sun.node.inputs["Scale"])
-    out = node("ShaderNodeVectorMath", node("ShaderNodeVectorMath", sky.outputs["Result"], halo, operation="ADD"), sun, operation="ADD")
-    if stars:
-        vo = N.new("ShaderNodeTexVoronoi")
-        vo.inputs["Scale"].default_value = 130
-        L.new(co, vo.inputs["Vector"])
-        spark = node("ShaderNodeMapRange", vo.outputs["Distance"], .085, .02, 0, 1)
-        high = node("ShaderNodeMapRange", z, .06, .3, .15, 1)
-        clear = math_("SUBTRACT", 1.0, mask)
-        st = node("ShaderNodeVectorMath", (1, 1, 1), operation="SCALE")
-        L.new(math_("MULTIPLY", math_("MULTIPLY", math_("MULTIPLY", spark, high), clear), stars), st.node.inputs["Scale"])
-        out = node("ShaderNodeVectorMath", out, st, operation="ADD")
-    bg = N["Background"]
-    L.new(out, bg.inputs[0])
-    bg.inputs[1].default_value = strength
-
-
 def sunlight(color, energy, rot=(52, 0, 28), angle=1.0):
     li = bpy.data.lights.new("sun", "SUN")
     li.energy, li.angle, li.color = energy, math.radians(angle), rgb(color)[:3]
@@ -462,7 +362,7 @@ def render(name: str, frames: int, pose, still: float = 0.0):
     out.mkdir(parents=True, exist_ok=True)
     if "--test" in sys.argv:
         s.cycles.samples = max(16, s.cycles.samples // 2)
-        s.render.resolution_percentage = 60
+        s.render.resolution_percentage = 60 if "--full" not in sys.argv else 100
         pose(still)
         s.render.filepath = str(WORK / f"{name}-test.png")
         bpy.ops.render.render(write_still=True)

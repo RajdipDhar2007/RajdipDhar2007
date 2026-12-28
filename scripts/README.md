@@ -24,7 +24,7 @@ Colours are in `scripts/poster/common.py`: flag saffron, white and green on a da
 
 `scripts/daypart.py` names the parts of the day in Kolkata: sunrise 05, day 07, noon 11, afternoon 14, evening 17, night 20, midnight 23.
 The four hourly workflows run `scripts/refresh.py`; the first one to run in a new part of the day points the README at the films lit for it.
-The granite panels stay the same all day. Skies are `SKIES` in `scripts/render/lib.py`, the colour grade of the studio films is `GRADE` in `scripts/render/encode.py`.
+The granite panels stay the same all day. The header's skies are `HOURS` in `scripts/render/kolkata.py`, the colour grade of the studio films is `GRADE` in `scripts/render/encode.py`.
 GitHub starts scheduled workflows late at busy times, so a change can lag. Preview any look with
 `DAYPART=noon python scripts/refresh.py greeting --force`.
 
@@ -46,7 +46,7 @@ install is needed (Python 3.13, `pip install bpy pillow playwright`, a GPU helps
 | Command | Makes |
 |---|---|
 | `python scripts/render/capture.py` | what plays on the screens: the ASCII portrait and Bug Hunter being played |
-| `python scripts/render/hero.py [part of the day]` | the header: Howrah Bridge, the river, the name, the flag, under seven skies |
+| `python scripts/render/hero.py [part of the day]` | the header: Howrah Bridge, the river, the name, the flag, under seven skies; the bridge, the far bank, the boats and the sky are in `kolkata.py` |
 | `python scripts/render/devices.py [project key]` | one film per project, with its own screenshots from `assets/source/shots` |
 | `python scripts/render/parts.py desk\|titles\|keys\|world\|arcade\|contact\|footer` | the rest |
 | `python scripts/render/encode.py [name]` | animated WebP and a still for each in `assets/films` |

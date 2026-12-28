@@ -10,68 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib import *  # noqa: E402,F403
+from kolkata import HOURS, scenery  # noqa: E402
 
 FRAMES = 72
-
-
-def bridge(y=150.0, glow=1.0):
-    """Howrah Bridge: a cantilever truss with two towers, a sagging top chord and a hung deck."""
-    steel = mat("steel", "#7C808C", .4, metal=.6)
-    deck, tower, half, end = 9.0, 38.0, 60.0, 92.0
-    lo = 14.0
-
-    def top(x):
-        x = abs(x)
-        if x <= half:
-            return lo + (tower - lo) * (x / half) ** 2.1
-        return deck + 2 + (tower - deck - 2) * (1 - (x - half) / (end - half)) ** 1.35
-
-    pairs, n = [], 46
-    xs = [-end + 2 * end * i / n for i in range(n + 1)]
-    xs = sorted({min(xs, key=lambda q: abs(q - s * half)) * 0 + s * half if abs(abs(x) - half) < 2 * end / n / 2 else x for x in xs for s in [1 if x > 0 else -1]})
-    for side in (-4.5, 4.5):
-        P = [((x, y + side, top(x)), (x, y + side, deck + .8)) for x in xs]
-        for i, (a, b) in enumerate(P):
-            pairs.append((a, b, .28))
-            if i:
-                a0, b0 = P[i - 1]
-                pairs += [(a0, a, .55), (b0, b, .5), (a0, b, .22) if (xs[i] < -half or 0 < xs[i] <= half) else (b0, a, .22)]
-                m0, m1 = [tuple((p + q) / 2 for p, q in zip(*z)) for z in ((a0, b0), (a, b))]
-                pairs.append((m0, m1, .16))
-        for s in (-1, 1):
-            pairs += [((s * half, y + side, 0), (s * half, y + side, tower + 1.5), 1.0), ((s * (half - 3.4), y + side, 0), (s * half, y + side, tower), .5), ((s * (half + 3.4), y + side, 0), (s * half, y + side, tower), .5)]
-    for x in xs:
-        pairs.append(((x, y - 4.5, top(x)), (x, y + 4.5, top(x)), .22))
-    for s in (-1, 1):
-        for z in range(12, 33, 5):
-            pairs += [((s * half, y - 4.5, z), (s * half, y + 4.5, z + 5), .3), ((s * half, y + 4.5, z), (s * half, y - 4.5, z + 5), .3)]
-    rods("truss", pairs, .3, steel)
-    box(0, y, deck, 2 * end + 160, 11, 1.1, mat("deck", "#3A3D45", .7))
-    stone = mat("pier", "#6B5B4C", .9)
-    for s in (-1, 1):
-        box(s * half, y, 2, 15, 17, 5, stone, .5)
-    # lamps along the deck, in the three colours of the flag from left to right
-    lamps = {c: mat("lamp" + c, c, emit=e * glow + .15) for c, e in (("#FF5A0A", 9), ("#FFF3E0", 6), ("#0AC45E", 8))}
-    k = 60
-    for i in range(k + 1):
-        x = -end + 2 * end * i / k
-        c = list(lamps)[min(2, i * 3 // (k + 1))]
-        prim("uv_sphere", lamps[c], radius=.55, location=(x, y - 6, deck + 1.6), segments=10, ring_count=6)
-
-
-def city(glow=1.0):
-    rnd = random.Random(4)
-    wall, win = mat("wall", "#4A4350" if glow else "#C9B8A0", .8), mat("window", "#FFC27A", emit=2.5 * glow) if glow else mat("glass", "#8FB4C8", .1, metal=.4)
-    for i in range(120):
-        x = rnd.uniform(-300, 300)
-        h = rnd.uniform(5, 15) + (rnd.random() < .16) * rnd.uniform(8, 20)
-        y, w = rnd.uniform(225, 300), rnd.uniform(6, 14)
-        box(x, y, h / 2, w, 8, h, wall)
-        for _ in range(int(h / 2)):
-            box(x + rnd.uniform(-.4, .4) * w, y - 4.05, rnd.uniform(.12, .92) * h, .7, .1, .8, win)
-    leaf = mat("trees", "#1E2A1C", .95)
-    for i in range(90):
-        prim("ico_sphere", leaf, radius=rnd.uniform(2.5, 5), location=(rnd.uniform(-300, 300), rnd.uniform(205, 218), rnd.uniform(.5, 2.5)), subdivisions=2)
 
 
 def water(color):
@@ -124,15 +65,13 @@ def diya(x, y, s, clay, wax, fire):
 
 
 def main(part="evening"):
-    look = SKIES[part]
+    look = HOURS[part]
     reset(1280, 600, FRAMES, 40, view="AgX", look="AgX - Medium High Contrast")
-    paint_sky(**look)
     if look["key"]:
         sunlight(*look["key"])
 
     move_water = water(look["water"])
-    bridge(glow=look["lamps"])
-    city(look["lamps"])
+    move_city = scenery(part)
 
     # the name: lacquered saffron, white and green, half a metre deep in the river
     paint = {c: mat("paint" + c, c, .22, metal=.15, coat=1.0) for c in ("#FF5A0A", "#F4F2EC", "#0A8A48")}
@@ -171,6 +110,7 @@ def main(part="evening"):
 
     def pose(t):
         move_water(t)
+        move_city(t)
         flag.pose((2 * t) % 1)
         for (g, flame, li), p in zip(lamps, phase):
             a = TAU * (t + p)
@@ -182,12 +122,12 @@ def main(part="evening"):
             li.energy = 22 * k
         for i, o in enumerate(letters):
             o.location.z = .06 + .07 * math.sin(TAU * (t - i / 10))
-        cam.location = (1.5 * math.sin(TAU * t), -21 + .7 * math.cos(TAU * t), 2.6)
-        aim(cam, (.25 * math.sin(TAU * t), 0, 3.15))
+        cam.location = (.5 * math.sin(TAU * t), -20.6 + .3 * math.cos(TAU * t), 2.6)              # as from a moored boat: the far bank hardly moves
+        aim(cam, (.44 * math.sin(TAU * t), 0, 3.15))
 
     render("hero-" + part, FRAMES, pose, .1)
 
 
 if __name__ == "__main__":
-    for name in [a for a in sys.argv[1:] if a in SKIES] or SKIES:
+    for name in [a for a in sys.argv[1:] if a in HOURS] or HOURS:
         main(name)
