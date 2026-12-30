@@ -160,6 +160,100 @@ window.PROJECTS = [
   ]
  },
  {
+  "name": "Data Analytics",
+  "desc": "Data analytics course assignments 1–4: an interactive COVID-19 Streamlit dashboard, a CSV data ingestion page, and written reports on the Pyramid...",
+  "langs": [
+   "Python"
+  ],
+  "art": "terminal",
+  "url": "https://github.com/RajdipDhar2007/data-analytics-assignments",
+  "link": null,
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "assignments",
+   "covid-19",
+   "dashboard",
+   "data-analytics",
+   "data-visualization",
+   "python",
+   "rajdip-dhar",
+   "streamlit"
+  ]
+ },
+ {
+  "name": "Data Science 2026",
+  "desc": "Autumn Internship Program on Data Science 2026: hands-on projects, notebooks, datasets, and assignments covering Python, data analysis,...",
+  "langs": [
+   "Jupyter Notebook",
+   "Python",
+   "Shell"
+  ],
+  "art": "loci",
+  "url": "https://github.com/RajdipDhar2007/AUTUMN-INTERNSHIP-PROGRAM-ON-DATA-SCIENCE-2026",
+  "link": null,
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "data-analysis",
+   "data-science",
+   "data-visualization",
+   "internship",
+   "jupyter-notebook",
+   "machine-learning",
+   "python",
+   "rajdip-dhar"
+  ]
+ },
+ {
+  "name": "IDEAS Quiz",
+  "desc": "Timed, self-grading terminal MCQ quizzes for IDEAS TIH Autumn 26: Python, ML, Deep Learning, GitHub & Cloud",
+  "langs": [
+   "Python"
+  ],
+  "art": "terminal",
+  "url": "https://github.com/RajdipDhar2007/IDEAS_TIH_Quiz_Autumn_26",
+  "link": null,
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "cloud",
+   "deep-learning",
+   "github",
+   "machine-learning",
+   "mcq",
+   "python",
+   "quiz",
+   "rajdip-dhar",
+   "terminal-app"
+  ]
+ },
+ {
+  "name": "Python Crash Course",
+  "desc": "Complete code and Try It Yourself solutions for Python Crash Course (3rd Ed.) by Eric Matthes, organized by chapter, with one-command setup....",
+  "langs": [
+   "Python",
+   "HTML",
+   "Batchfile"
+  ],
+  "art": "terminal",
+  "url": "https://github.com/RajdipDhar2007/Python_Crash_Course",
+  "link": null,
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "django",
+   "exercises",
+   "learning",
+   "matplotlib",
+   "plotly",
+   "pygame",
+   "python",
+   "python-crash-course",
+   "rajdip-dhar"
+  ]
+ },
+ {
   "name": "IndicDLP Live",
   "desc": "Real-time, animated Streamlit app for document layout parsing: YOLOv10x + DocLayout-YOLO with ensemble fusion and region names in 12 Indian...",
   "langs": [
@@ -281,100 +375,6 @@ window.PROJECTS = [
    "react",
    "scientific-calculator",
    "typescript"
-  ]
- },
- {
-  "name": "Python Crash Course",
-  "desc": "Complete code and Try It Yourself solutions for Python Crash Course (3rd Ed.) by Eric Matthes, organized by chapter, with one-command setup....",
-  "langs": [
-   "Python",
-   "HTML",
-   "Batchfile"
-  ],
-  "art": "terminal",
-  "url": "https://github.com/RajdipDhar2007/Python_Crash_Course",
-  "link": null,
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "django",
-   "exercises",
-   "learning",
-   "matplotlib",
-   "plotly",
-   "pygame",
-   "python",
-   "python-crash-course",
-   "rajdip-dhar"
-  ]
- },
- {
-  "name": "IDEAS Quiz",
-  "desc": "Timed, self-grading terminal MCQ quizzes for IDEAS TIH Autumn 26: Python, ML, Deep Learning, GitHub & Cloud",
-  "langs": [
-   "Python"
-  ],
-  "art": "terminal",
-  "url": "https://github.com/RajdipDhar2007/IDEAS_TIH_Quiz_Autumn_26",
-  "link": null,
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "cloud",
-   "deep-learning",
-   "github",
-   "machine-learning",
-   "mcq",
-   "python",
-   "quiz",
-   "rajdip-dhar",
-   "terminal-app"
-  ]
- },
- {
-  "name": "Data Science 2026",
-  "desc": "Autumn Internship Program on Data Science 2026: hands-on projects, notebooks, datasets, and assignments covering Python, data analysis,...",
-  "langs": [
-   "Jupyter Notebook",
-   "Python",
-   "Shell"
-  ],
-  "art": "loci",
-  "url": "https://github.com/RajdipDhar2007/AUTUMN-INTERNSHIP-PROGRAM-ON-DATA-SCIENCE-2026",
-  "link": null,
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "data-analysis",
-   "data-science",
-   "data-visualization",
-   "internship",
-   "jupyter-notebook",
-   "machine-learning",
-   "python",
-   "rajdip-dhar"
-  ]
- },
- {
-  "name": "Data Analytics",
-  "desc": "Data analytics course assignments 1–4: an interactive COVID-19 Streamlit dashboard, a CSV data ingestion page, and written reports on the Pyramid...",
-  "langs": [
-   "Python"
-  ],
-  "art": "terminal",
-  "url": "https://github.com/RajdipDhar2007/data-analytics-assignments",
-  "link": null,
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "assignments",
-   "covid-19",
-   "dashboard",
-   "data-analytics",
-   "data-visualization",
-   "python",
-   "rajdip-dhar",
-   "streamlit"
   ]
  }
 ];
