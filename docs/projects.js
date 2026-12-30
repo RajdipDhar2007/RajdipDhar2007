@@ -138,7 +138,7 @@ window.PROJECTS = [
  },
  {
   "name": "Periodic Table",
-  "desc": "Interactive periodic table with 3D atom models, heatmaps, a state-of-matter slider and a quiz — one HTML file, zero build steps.",
+  "desc": "All 118 elements as realistic 3D samples. Dive from a gold nugget to its quarks, melt it, split its light, and learn through games and lessons.",
   "langs": [
    "HTML"
   ],
