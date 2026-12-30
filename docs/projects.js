@@ -1,28 +1,5 @@
 window.PROJECTS = [
  {
-  "name": "Periodic Table",
-  "desc": "Interactive periodic table with 3D atom models, heatmaps, a state-of-matter slider and a quiz — one HTML file, zero build steps.",
-  "langs": [
-   "HTML"
-  ],
-  "art": "periodic",
-  "url": "https://github.com/RajdipDhar2007/Periodic-Table",
-  "link": null,
-  "pin": true,
-  "stars": 1,
-  "topics": [
-   "3d-visualization",
-   "chemistry",
-   "css",
-   "education",
-   "html",
-   "javascript",
-   "periodic-table",
-   "quiz",
-   "rajdip-dhar"
-  ]
- },
- {
   "name": "UltimateCraft",
   "desc": "Open-world voxel survival sandbox written from scratch in C/OpenGL: real animal sounds, hand-built physics, 5 realms and an epic story.",
   "langs": [
@@ -37,7 +14,7 @@ window.PROJECTS = [
    "Download for Windows"
   ],
   "pin": true,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "c",
    "game",
@@ -64,7 +41,7 @@ window.PROJECTS = [
   "url": "https://github.com/RajdipDhar2007/Rack_Up-Onchain_Hi-Lo",
   "link": null,
   "pin": true,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "base-sepolia",
    "blockchain",
@@ -90,7 +67,7 @@ window.PROJECTS = [
    "Download for Android"
   ],
   "pin": true,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "android",
    "attendance-tracker",
@@ -100,6 +77,34 @@ window.PROJECTS = [
    "rajdip-dhar",
    "study-planner",
    "timetable"
+  ]
+ },
+ {
+  "name": "Frontlit",
+  "desc": "Selfie camera for Android: timed photo series, authentic film looks, full-screen flash and slow motion. Kotlin, Compose, CameraX, OpenGL ES.",
+  "langs": [
+   "Kotlin"
+  ],
+  "art": "attendtrack",
+  "url": "https://github.com/RajdipDhar2007/Frontlit",
+  "link": [
+   "https://github.com/RajdipDhar2007/Frontlit/releases/download/v1.1.0/Frontlit-1.1.0.apk",
+   "Download for Android"
+  ],
+  "pin": true,
+  "stars": 1,
+  "topics": [
+   "android",
+   "camera",
+   "camerax",
+   "film-simulation",
+   "interval-timer",
+   "jetpack-compose",
+   "kotlin",
+   "opengl-es",
+   "selfie",
+   "slow-motion",
+   "photo-timer"
   ]
  },
  {
@@ -117,7 +122,7 @@ window.PROJECTS = [
    "Download for Windows"
   ],
   "pin": true,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "desktop-app",
    "habit-tracker",
@@ -131,31 +136,26 @@ window.PROJECTS = [
   ]
  },
  {
-  "name": "Frontlit",
-  "desc": "Selfie camera for Android: timed photo series, authentic film looks, full-screen flash and slow motion. Kotlin, Compose, CameraX, OpenGL ES.",
+  "name": "Periodic Table",
+  "desc": "Interactive periodic table with 3D atom models, heatmaps, a state-of-matter slider and a quiz — one HTML file, zero build steps.",
   "langs": [
-   "Kotlin"
+   "HTML"
   ],
-  "art": "attendtrack",
-  "url": "https://github.com/RajdipDhar2007/Frontlit",
-  "link": [
-   "https://github.com/RajdipDhar2007/Frontlit/releases/download/v1.1.0/Frontlit-1.1.0.apk",
-   "Download for Android"
-  ],
-  "pin": false,
-  "stars": 0,
+  "art": "periodic",
+  "url": "https://github.com/RajdipDhar2007/Periodic-Table",
+  "link": null,
+  "pin": true,
+  "stars": 2,
   "topics": [
-   "android",
-   "camera",
-   "camerax",
-   "film-simulation",
-   "interval-timer",
-   "jetpack-compose",
-   "kotlin",
-   "opengl-es",
-   "selfie",
-   "slow-motion",
-   "photo-timer"
+   "3d-visualization",
+   "chemistry",
+   "css",
+   "education",
+   "html",
+   "javascript",
+   "periodic-table",
+   "quiz",
+   "rajdip-dhar"
   ]
  },
  {
@@ -196,7 +196,7 @@ window.PROJECTS = [
   "url": "https://github.com/RajdipDhar2007/Red_Tape_Navigator",
   "link": null,
   "pin": false,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "agentic-ai",
    "ai-agent",
@@ -221,7 +221,7 @@ window.PROJECTS = [
   "url": "https://github.com/RajdipDhar2007/Loci",
   "link": null,
   "pin": false,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "3d-graphing",
    "graphing-calculator",
@@ -246,7 +246,7 @@ window.PROJECTS = [
   "url": "https://github.com/RajdipDhar2007/Meridian",
   "link": null,
   "pin": false,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "dashboard",
    "geolocation",
@@ -270,7 +270,7 @@ window.PROJECTS = [
   "url": "https://github.com/RajdipDhar2007/MathForge",
   "link": null,
   "pin": false,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "calculator",
    "calculus",
@@ -294,7 +294,7 @@ window.PROJECTS = [
   "url": "https://github.com/RajdipDhar2007/Python_Crash_Course",
   "link": null,
   "pin": false,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "django",
    "exercises",
@@ -317,7 +317,7 @@ window.PROJECTS = [
   "url": "https://github.com/RajdipDhar2007/IDEAS_TIH_Quiz_Autumn_26",
   "link": null,
   "pin": false,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "cloud",
    "deep-learning",
@@ -342,7 +342,7 @@ window.PROJECTS = [
   "url": "https://github.com/RajdipDhar2007/AUTUMN-INTERNSHIP-PROGRAM-ON-DATA-SCIENCE-2026",
   "link": null,
   "pin": false,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "data-analysis",
    "data-science",
@@ -364,7 +364,7 @@ window.PROJECTS = [
   "url": "https://github.com/RajdipDhar2007/data-analytics-assignments",
   "link": null,
   "pin": false,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "assignments",
    "covid-19",

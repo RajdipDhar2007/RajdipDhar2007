@@ -21,7 +21,9 @@ INK = {"dark": "#F0F3FA", "light": "#1F2328"}          # key names stand on the 
 # folder prefix: (milliseconds per frame, quality, corner radius, frame of the still)
 SPEC = {"rooftop-night": (85, 42, 40, 36), "rooftop-midnight": (85, 46, 40, 36),       # fireworks change the light on everything
         "hero": (62, 43, 30, 7), "rooftop": (85, 58, 40, 36), "world": (80, 34, 30, 0), "arcade": (75, 42, 34, 6), "footer": (75, 22, 26, 4),
-        "title-": (70, 78, 0, 35), "key-": (80, 78, 0, 24), "contact-": (75, 76, 26, 2), "": (85, 68, 26, 6)}
+        "title-": (70, 78, 0, 35), "key-": (80, 78, 0, 24), "contact-": (75, 76, 26, 2),
+        "ultimatecraft": (85, 33, 26, 6), "periodictable": (85, 34, 26, 6), "rackup": (85, 42, 26, 6), "attendtrack": (85, 60, 26, 6), "frontlit": (85, 52, 26, 2), "": (85, 64, 26, 6)}
+RESTING = ("attendtrack", "taskflow", "frontlit", "default")          # the camera stands still, so only what moves is stored
 
 
 def spec(name: str):
@@ -116,7 +118,7 @@ def corners(size, r):
 def save(name: str, frames: list, ms: int, q: int, still: int):
     OUT.mkdir(parents=True, exist_ok=True)
     # frames that stand alone: all of a key, a title or the footer (its silk turns blocky otherwise), one in nine of a film, none of the rooftop, which mostly rests
-    keys = dict(kmin=0, kmax=0) if name.startswith(("key", "title")) else dict(kmin=0, kmax=1) if name.startswith("footer") else dict(kmin=199, kmax=200) if name.startswith("rooftop") else dict(kmin=0, kmax=9)
+    keys = dict(kmin=0, kmax=0) if name.startswith(("key", "title")) else dict(kmin=0, kmax=1) if name.startswith("footer") else dict(kmin=199, kmax=200) if name.startswith(("rooftop", *RESTING)) else dict(kmin=0, kmax=9)
     frames[0].save(OUT / f"{name}.webp", save_all=True, append_images=frames[1:], duration=ms, loop=0, quality=q, method=4, minimize_size=False, **keys)
     frames[still % len(frames)].save(OUT / f"{name}-still.webp", quality=84, method=6)
     return f"{name}.webp {len(frames)} frames, {(OUT / f'{name}.webp').stat().st_size / 1e6:.2f} MB"
@@ -143,7 +145,7 @@ def load(folder: str) -> list:
 def jobs(wanted) -> list[tuple[str, str]]:
     """(name of the film, folder with its frames). Studio films use one render, then a grade for the hour."""
     out = []
-    for d in sorted(p.name for p in WORK.iterdir() if p.is_dir() and p.name not in ("portrait", "game", "sprites", "world-text", "desk", "mirror", "rooftop", "hero", "kit") and any(p.glob("*.png"))):
+    for d in sorted(p.name for p in WORK.iterdir() if p.is_dir() and p.name not in ("portrait", "game", "sprites", "world-text", "desk", "mirror", "rooftop", "hero", "kit", "app") and any(p.glob("*.png"))):
         if d.startswith(("hero-", "rooftop-", "key-", "title-")):
             out.append((d, d))
         elif not d.endswith("-lit"):
@@ -171,6 +173,8 @@ def encode(job):
             if name.startswith("world-"):                      # thousands of stars; the page shows it about 860 wide
                 frames = [f.resize((1120, 472), Image.LANCZOS) for f in frames]
             frames = [graded(f, part, .35 if name.startswith("world-") else 1) for f in frames]
+            if name.startswith(RESTING):
+                frames = settled(frames)
         mask = corners(frames[0].size, radius)
         for f in frames:
             f.putalpha(mask)
