@@ -131,6 +131,34 @@ window.PROJECTS = [
   ]
  },
  {
+  "name": "Frontlit",
+  "desc": "Selfie camera for Android: timed photo series, authentic film looks, full-screen flash and slow motion. Kotlin, Compose, CameraX, OpenGL ES.",
+  "langs": [
+   "Kotlin"
+  ],
+  "art": "attendtrack",
+  "url": "https://github.com/RajdipDhar2007/Frontlit",
+  "link": [
+   "https://github.com/RajdipDhar2007/Frontlit/releases/download/v1.0.0/Frontlit-1.0.0.apk",
+   "Download for Android"
+  ],
+  "pin": false,
+  "stars": 0,
+  "topics": [
+   "android",
+   "camera",
+   "camerax",
+   "film-simulation",
+   "interval-timer",
+   "jetpack-compose",
+   "kotlin",
+   "opengl-es",
+   "selfie",
+   "slow-motion",
+   "photo-timer"
+  ]
+ },
+ {
   "name": "IndicDLP Live",
   "desc": "Real-time, animated Streamlit app for document layout parsing: YOLOv10x + DocLayout-YOLO with ensemble fusion and region names in 12 Indian...",
   "langs": [
@@ -310,7 +338,7 @@ window.PROJECTS = [
    "Python",
    "Shell"
   ],
-  "art": "chain",
+  "art": "loci",
   "url": "https://github.com/RajdipDhar2007/AUTUMN-INTERNSHIP-PROGRAM-ON-DATA-SCIENCE-2026",
   "link": null,
   "pin": false,
