@@ -140,6 +140,8 @@ window.PROJECTS = [
   "name": "Periodic Table",
   "desc": "All 118 elements as realistic 3D samples. Dive from a gold nugget to its quarks, melt it, split its light, and learn through games and lessons.",
   "langs": [
+   "JavaScript",
+   "CSS",
    "HTML"
   ],
   "art": "periodic",
