@@ -10,7 +10,7 @@ window.PROJECTS = [
   "art": "ultimatecraft",
   "url": "https://github.com/RajdipDhar2007/UltimateCraft",
   "link": [
-   "https://github.com/RajdipDhar2007/UltimateCraft/releases/download/v5.1.0/UltimateCraft-5.1.0-windows.zip",
+   "https://github.com/RajdipDhar2007/UltimateCraft/releases/download/v5.1.0/UltimateCraft-Setup-5.1.0.exe",
    "Download for Windows"
   ],
   "pin": true,
@@ -160,6 +160,130 @@ window.PROJECTS = [
   ]
  },
  {
+  "name": "Red Tape Navigator",
+  "desc": "An agentic AI assistant that helps Indian citizens and small businesses navigate government bureaucracy: it finds the licences you need, checks...",
+  "langs": [
+   "Python",
+   "TypeScript",
+   "CSS"
+  ],
+  "art": "terminal",
+  "url": "https://github.com/RajdipDhar2007/Red_Tape_Navigator",
+  "link": null,
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "agentic-ai",
+   "ai-agent",
+   "civic-tech",
+   "e-governance",
+   "govtech",
+   "india",
+   "llm",
+   "python",
+   "red-tape-navigator"
+  ]
+ },
+ {
+  "name": "IndicDLP Live",
+  "desc": "Real-time, animated Streamlit app for document layout parsing: YOLOv10x + DocLayout-YOLO with ensemble fusion and region names in 12 Indian...",
+  "langs": [
+   "Python",
+   "Jupyter Notebook",
+   "JavaScript"
+  ],
+  "art": "terminal",
+  "url": "https://github.com/RajdipDhar2007/IndicDLP-Live-Layout-Studio",
+  "link": null,
+  "pin": false,
+  "stars": 3,
+  "topics": [
+   "computer-vision",
+   "deep-learning",
+   "document-layout-analysis",
+   "indic-languages",
+   "ocr",
+   "python",
+   "rajdip-dhar",
+   "streamlit",
+   "yolo",
+   "yolov10"
+  ]
+ },
+ {
+  "name": "Meridian",
+  "desc": "Instrument-panel weather app with a live GPS-driven sky. React + TypeScript + Vite. No API keys.",
+  "langs": [
+   "TypeScript",
+   "JavaScript",
+   "CSS"
+  ],
+  "art": "meridian",
+  "url": "https://github.com/RajdipDhar2007/Meridian",
+  "link": null,
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "dashboard",
+   "geolocation",
+   "no-api-key",
+   "rajdip-dhar",
+   "react",
+   "typescript",
+   "vite",
+   "weather-app"
+  ]
+ },
+ {
+  "name": "Loci",
+  "desc": "Graph anything in one living 3D space — 2D, implicit, inequality, parametric & 3D surfaces.",
+  "langs": [
+   "TypeScript",
+   "CSS",
+   "HTML"
+  ],
+  "art": "loci",
+  "url": "https://github.com/RajdipDhar2007/Loci",
+  "link": null,
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "3d-graphing",
+   "graphing-calculator",
+   "implicit-surfaces",
+   "math-visualization",
+   "parametric-equations",
+   "rajdip-dhar",
+   "react",
+   "threejs",
+   "typescript"
+  ]
+ },
+ {
+  "name": "MathForge",
+  "desc": "Basic, Scientific, Graphing & Calculus calculator — React + TypeScript + Canvas.",
+  "langs": [
+   "TypeScript",
+   "CSS",
+   "JavaScript"
+  ],
+  "art": "loci",
+  "url": "https://github.com/RajdipDhar2007/MathForge",
+  "link": null,
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "calculator",
+   "calculus",
+   "canvas",
+   "graphing-calculator",
+   "rajdip-dhar",
+   "react",
+   "scientific-calculator",
+   "typescript"
+  ]
+ },
+ {
   "name": "Data Analytics",
   "desc": "Data analytics course assignments 1–4: an interactive COVID-19 Streamlit dashboard, a CSV data ingestion page, and written reports on the Pyramid...",
   "langs": [
@@ -189,7 +313,7 @@ window.PROJECTS = [
    "Python",
    "Shell"
   ],
-  "art": "loci",
+  "art": "chain",
   "url": "https://github.com/RajdipDhar2007/AUTUMN-INTERNSHIP-PROGRAM-ON-DATA-SCIENCE-2026",
   "link": null,
   "pin": false,
@@ -251,130 +375,6 @@ window.PROJECTS = [
    "python",
    "python-crash-course",
    "rajdip-dhar"
-  ]
- },
- {
-  "name": "IndicDLP Live",
-  "desc": "Real-time, animated Streamlit app for document layout parsing: YOLOv10x + DocLayout-YOLO with ensemble fusion and region names in 12 Indian...",
-  "langs": [
-   "Python",
-   "Jupyter Notebook",
-   "JavaScript"
-  ],
-  "art": "terminal",
-  "url": "https://github.com/RajdipDhar2007/IndicDLP-Live-Layout-Studio",
-  "link": null,
-  "pin": false,
-  "stars": 3,
-  "topics": [
-   "computer-vision",
-   "deep-learning",
-   "document-layout-analysis",
-   "indic-languages",
-   "ocr",
-   "python",
-   "rajdip-dhar",
-   "streamlit",
-   "yolo",
-   "yolov10"
-  ]
- },
- {
-  "name": "Red Tape Navigator",
-  "desc": "An agentic AI assistant that helps Indian citizens and small businesses navigate government bureaucracy: it finds the licences you need, checks...",
-  "langs": [
-   "Python",
-   "TypeScript",
-   "CSS"
-  ],
-  "art": "terminal",
-  "url": "https://github.com/RajdipDhar2007/Red_Tape_Navigator",
-  "link": null,
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "agentic-ai",
-   "ai-agent",
-   "civic-tech",
-   "e-governance",
-   "govtech",
-   "india",
-   "llm",
-   "python",
-   "red-tape-navigator"
-  ]
- },
- {
-  "name": "Loci",
-  "desc": "Graph anything in one living 3D space — 2D, implicit, inequality, parametric & 3D surfaces.",
-  "langs": [
-   "TypeScript",
-   "CSS",
-   "HTML"
-  ],
-  "art": "loci",
-  "url": "https://github.com/RajdipDhar2007/Loci",
-  "link": null,
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "3d-graphing",
-   "graphing-calculator",
-   "implicit-surfaces",
-   "math-visualization",
-   "parametric-equations",
-   "rajdip-dhar",
-   "react",
-   "threejs",
-   "typescript"
-  ]
- },
- {
-  "name": "Meridian",
-  "desc": "Instrument-panel weather app with a live GPS-driven sky. React + TypeScript + Vite. No API keys.",
-  "langs": [
-   "TypeScript",
-   "JavaScript",
-   "CSS"
-  ],
-  "art": "meridian",
-  "url": "https://github.com/RajdipDhar2007/Meridian",
-  "link": null,
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "dashboard",
-   "geolocation",
-   "no-api-key",
-   "rajdip-dhar",
-   "react",
-   "typescript",
-   "vite",
-   "weather-app"
-  ]
- },
- {
-  "name": "MathForge",
-  "desc": "Basic, Scientific, Graphing & Calculus calculator — React + TypeScript + Canvas.",
-  "langs": [
-   "TypeScript",
-   "CSS",
-   "JavaScript"
-  ],
-  "art": "loci",
-  "url": "https://github.com/RajdipDhar2007/MathForge",
-  "link": null,
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "calculator",
-   "calculus",
-   "canvas",
-   "graphing-calculator",
-   "rajdip-dhar",
-   "react",
-   "scientific-calculator",
-   "typescript"
   ]
  }
 ];
