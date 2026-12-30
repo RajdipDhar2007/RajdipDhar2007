@@ -139,7 +139,7 @@ window.PROJECTS = [
   "art": "attendtrack",
   "url": "https://github.com/RajdipDhar2007/Frontlit",
   "link": [
-   "https://github.com/RajdipDhar2007/Frontlit/releases/download/v1.0.0/Frontlit-1.0.0.apk",
+   "https://github.com/RajdipDhar2007/Frontlit/releases/download/v1.1.0/Frontlit-1.1.0.apk",
    "Download for Android"
   ],
   "pin": false,
