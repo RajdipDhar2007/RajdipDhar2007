@@ -144,7 +144,10 @@ window.PROJECTS = [
   ],
   "art": "periodic",
   "url": "https://github.com/RajdipDhar2007/Periodic-Table",
-  "link": null,
+  "link": [
+   "https://rajdipdhar2007.github.io/Periodic-Table/",
+   "Open the live site"
+  ],
   "pin": true,
   "stars": 2,
   "topics": [
