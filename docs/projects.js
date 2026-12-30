@@ -165,6 +165,95 @@ window.PROJECTS = [
   ]
  },
  {
+  "name": "Meridian",
+  "desc": "The weather, from space to your window. A living 3D Earth: fly down into a balloon over any place and feel its real weather.",
+  "langs": [
+   "TypeScript",
+   "JavaScript",
+   "CSS"
+  ],
+  "art": "meridian",
+  "url": "https://github.com/RajdipDhar2007/Meridian",
+  "link": [
+   "https://rajdipdhar2007.github.io/Meridian/",
+   "Open the live site"
+  ],
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "geolocation",
+   "no-api-key",
+   "rajdip-dhar",
+   "react",
+   "typescript",
+   "vite",
+   "weather-app",
+   "education",
+   "threejs",
+   "webgl",
+   "globe"
+  ]
+ },
+ {
+  "name": "MathForge",
+  "desc": "Maths you can hold: a 3D calculator, graph plate, calculus bench and lathe inside a working forge, with lessons and games.",
+  "langs": [
+   "TypeScript",
+   "CSS",
+   "JavaScript"
+  ],
+  "art": "loci",
+  "url": "https://github.com/RajdipDhar2007/MathForge",
+  "link": [
+   "https://rajdipdhar2007.github.io/MathForge/",
+   "Open the live site"
+  ],
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "calculator",
+   "calculus",
+   "graphing-calculator",
+   "rajdip-dhar",
+   "react",
+   "scientific-calculator",
+   "typescript",
+   "education",
+   "threejs",
+   "webgl"
+  ]
+ },
+ {
+  "name": "Loci",
+  "desc": "Every formula is a sculpture. Type one and walk around it in a sunlit 3D hall: 41 famous shapes, lessons, marble runs and 3D print export.",
+  "langs": [
+   "TypeScript",
+   "CSS",
+   "HTML"
+  ],
+  "art": "loci",
+  "url": "https://github.com/RajdipDhar2007/Loci",
+  "link": [
+   "https://rajdipdhar2007.github.io/Loci/",
+   "Open the live site"
+  ],
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "3d-graphing",
+   "graphing-calculator",
+   "implicit-surfaces",
+   "math-visualization",
+   "parametric-equations",
+   "rajdip-dhar",
+   "react",
+   "threejs",
+   "typescript",
+   "education",
+   "webgl"
+  ]
+ },
+ {
   "name": "Red Tape Navigator",
   "desc": "An agentic AI assistant that helps Indian citizens and small businesses navigate government bureaucracy: it finds the licences you need, checks...",
   "langs": [
@@ -213,79 +302,6 @@ window.PROJECTS = [
    "streamlit",
    "yolo",
    "yolov10"
-  ]
- },
- {
-  "name": "Meridian",
-  "desc": "Instrument-panel weather app with a live GPS-driven sky. React + TypeScript + Vite. No API keys.",
-  "langs": [
-   "TypeScript",
-   "JavaScript",
-   "CSS"
-  ],
-  "art": "meridian",
-  "url": "https://github.com/RajdipDhar2007/Meridian",
-  "link": null,
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "dashboard",
-   "geolocation",
-   "no-api-key",
-   "rajdip-dhar",
-   "react",
-   "typescript",
-   "vite",
-   "weather-app"
-  ]
- },
- {
-  "name": "Loci",
-  "desc": "Graph anything in one living 3D space — 2D, implicit, inequality, parametric & 3D surfaces.",
-  "langs": [
-   "TypeScript",
-   "CSS",
-   "HTML"
-  ],
-  "art": "loci",
-  "url": "https://github.com/RajdipDhar2007/Loci",
-  "link": null,
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "3d-graphing",
-   "graphing-calculator",
-   "implicit-surfaces",
-   "math-visualization",
-   "parametric-equations",
-   "rajdip-dhar",
-   "react",
-   "threejs",
-   "typescript"
-  ]
- },
- {
-  "name": "MathForge",
-  "desc": "Basic, Scientific, Graphing & Calculus calculator — React + TypeScript + Canvas.",
-  "langs": [
-   "TypeScript",
-   "CSS",
-   "JavaScript"
-  ],
-  "art": "loci",
-  "url": "https://github.com/RajdipDhar2007/MathForge",
-  "link": null,
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "calculator",
-   "calculus",
-   "canvas",
-   "graphing-calculator",
-   "rajdip-dhar",
-   "react",
-   "scientific-calculator",
-   "typescript"
   ]
  },
  {

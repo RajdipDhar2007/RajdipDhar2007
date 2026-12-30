@@ -444,6 +444,125 @@ def frontlit():
     return pose
 
 
+def loci():
+    """The pavilion's sculptures on the desk: a golden trefoil knot and a glazed egg box surface, each on black marble."""
+    m, mix = two_screens("loci", 1.1)
+    studio()
+    g = macbook10(m)
+    g.location, g.rotation_euler.z = (-.3, .3, 0), math.radians(6)
+    gold, stone, brass = mat("gold", "#E8A93A", .2, metal=1), mat("stone", "#15171C", .12, coat=1), mat("pin", "#C98A2E", .22, metal=1)
+    nu, nv, V = 200, 24, []
+    at = lambda u: Vector(((2 + .7 * math.cos(3 * u)) * math.cos(2 * u), (2 + .7 * math.cos(3 * u)) * math.sin(2 * u), .9 * math.sin(3 * u)))
+    for i in range(nu):
+        u = TAU * i / nu
+        t = (at(u + .01) - at(u - .01)).normalized()
+        b = t.cross(Vector((0, 0, 1))).normalized()
+        w = b.cross(t)
+        V += [tuple((at(u) + .42 * (math.cos(TAU * j / nv) * b + math.sin(TAU * j / nv) * w)) * .2) for j in range(nv)]
+    q = lambda i, j: (i % nu) * nv + j % nv
+    knot = obj("knot", V, [(q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1)) for i in range(nu) for j in range(nv)], gold, smooth=True)
+    knot.location = (2.0, -.7, 1.02)
+    for x, y, r in ((2.0, -.7, .5), (-2.2, -.75, .5)):
+        lathe([(0, 0), (r, 0), (r, .05), (r * .92, .1), (r * .92, .26), (r, .3), (r, .34), (0, .34)], stone, 64).location = (x, y, 0)
+        rods("pin", [((x, y, .34), (x, y, .62))], .015, brass, 12)
+    n, h = 60, .5
+    xy = [(-h + 2 * h * i / (n - 1), -h + 2 * h * j / (n - 1)) for j in range(n) for i in range(n)]
+    wave = lambda x, y, t: .13 * math.sin(8 * x + TAU * t) * math.cos(8 * y)
+    egg = obj("egg", [(x, y, wave(x, y, 0)) for x, y in xy], [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)], mat("glaze", "#1F55D6", .14, coat=1), smooth=True)
+    egg.modifiers.new("s", "SOLIDIFY").thickness = .03
+    egg.location, egg.rotation_euler.z = (-2.2, -.75, .72), .5
+    camera((0, -7.6, 2.5), (-.1, .1, 1.02), 48, 1.1, 8.0)
+
+    def pose(t):
+        fade(mix, t)
+        knot.rotation_euler = (math.radians(66), 0, TAU * t)
+        for v, (x, y) in zip(egg.data.vertices, xy):
+            v.co.z = wave(x, y, t)
+        egg.data.update()
+    return pose
+
+
+def mathforge():
+    """A small anvil with a glowing bar, a hammer that keeps striking it, and an iron pi and plus sign still warm from the fire."""
+    m, mix = two_screens("forge", 1.8)
+    studio()
+    g = macbook10(m)
+    g.location, g.rotation_euler.z = (-.42, .3, 0), math.radians(6)
+    iron, wood = mat("iron", "#24262B", .38, metal=.9), grain("haft", "#6A3E1E", "#A8703C", (3, 3, 12), .4, .2, .01, .4)
+    hot = mat("hot", "#FF7A1E", .5, emit=3.2)
+    ax, ay = 1.75, -.7
+    grain_foot = lathe([(0, 0), (.46, 0), (.47, .04), (.45, .3), (0, .3)], wood, 64)
+    grain_foot.location = (ax, ay, 0)
+    parts = [box(ax, ay, .36, .52, .34, .12, iron, .03), box(ax, ay, .5, .26, .22, .2, iron, .05), box(ax + .03, ay, .68, .72, .28, .18, iron, .025)]
+    horn = lathe([(0, 0), (.12, 0), (.09, .2), (.03, .4), (0, .43)], iron, 40)
+    horn.location, horn.rotation_euler = (ax - .32, ay, .69), (0, -math.pi / 2, 0)
+    box(ax + .05, ay, .81, .34, .11, .09, hot, .02)
+    arm = empty((ax + .62, ay - .05, .92))
+    head = box(-.56, 0, .1, .16, .16, .34, iron, .02)
+    haft = rods("haft", [((-.62, 0, .12), (.14, 0, .06))], .03, wood, 20)
+    parent(arm, head, haft)
+    signs = []
+    for ch, x, y, s, r in (("\u03c0", -2.3, -.7, .95, 16), ("+", -1.75, -1.4, .75, 10)):
+        o = text3d(ch, s, .2, mat("warm" + ch, "#C2410C", .45, metal=.4, emit=.9), .02)
+        o.location, o.rotation_euler.z = (x, y, .02), math.radians(r)
+        signs.append(o)
+    glow = area((ax, ay - .3, 1.3), (ax, ay, .8), .4, 14, "#FF7A2A")
+    glow.visible_glossy = False
+    camera((0, -7.6, 2.5), (-.1, .1, 1.02), 48, 1.1, 8.0)
+
+    def pose(t):
+        fade(mix, t)
+        k = (t * 3) % 1
+        up = math.sin(math.pi * min(1, k / .8)) if k < .8 else 0
+        arm.rotation_euler.y = math.radians(38) * up
+        glow.data.energy = 14 + 40 * max(0, 1 - k / .25)
+    return pose
+
+
+def meridian():
+    """A model hot air balloon over the desk and a brass wind dial."""
+    m, mix = two_screens("meridian", 1.6)
+    studio()
+    g = macbook10(m)
+    g.location, g.rotation_euler.z = (-.3, .3, 0), math.radians(6)
+    cloth, navy = mat("cloth", "#FFC21A", .45), mat("navy", "#14305A", .45)
+    prof = [(.12, -.72), (.2, -.62), (.36, -.4), (.5, -.12), (.55, .12), (.5, .34), (.36, .5), (.18, .58), (0, .6)]
+    n, V, A, B = 64, [], [], []
+    for r, z in prof:
+        V += [(r * (1 + .025 * abs(math.cos(8 * TAU * i / n))) * math.cos(TAU * i / n), r * (1 + .025 * abs(math.cos(8 * TAU * i / n))) * math.sin(TAU * i / n), z) for i in range(n)]
+    for j in range(len(prof) - 1):
+        for i in range(n):
+            (A if (i // 4) % 2 else B).append((j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i))
+    fly = empty((2.0, -.55, 1.85))
+    wick = grain("wicker", "#6A4220", "#B07A40", (9, 9, 9), .5, .4, .01, .4)
+    basket = box(0, 0, -1.1, .2, .2, .17, wick, .03)
+    parent(fly, obj("env1", V, A, cloth, smooth=True), obj("env2", V, B, navy, smooth=True), basket,
+           *(rods("rope", [((x * .09, y * .09, -1.02), (x * .1, y * .1, -.7))], .006, mat("rope", "#C9B083", .7), 8) for x in (-1, 1) for y in (-1, 1)))
+    brass, face, red, ink = mat("case", "#C2933F", .2, metal=1), mat("dial", "#F4F0E6", .5), mat("hand", "#C8261C", .35), mat("ink", "#17181C", .4)
+    up, ck = (math.pi / 2, 0, 0), empty((-2.35, -.85, .56))
+    ck.rotation_euler = (math.radians(-8), 0, math.radians(22))
+    parent(ck, prim("torus", brass, major_radius=.47, minor_radius=.055, rotation=up, major_segments=96, minor_segments=24), prim("cylinder", brass, radius=.47, depth=.2, location=(0, .1, 0), rotation=up, vertices=96),
+           prim("cylinder", face, radius=.46, depth=.02, location=(0, -.005, 0), rotation=up, vertices=96, smooth=False), prim("cylinder", brass, radius=.04, depth=.05, location=(0, -.05, 0), rotation=up),
+           *(rods("foot", [((q * .2, .08, -.44), (q * .28, .08, -.55))], .035, brass, 16) for q in (-1, 1)))
+    for i in range(32):
+        a, r0 = TAU * i / 32, .34 if i % 4 == 0 else .385
+        parent(ck, rods("mark", [((r0 * math.sin(a), -.018, r0 * math.cos(a)), (.42 * math.sin(a), -.018, .42 * math.cos(a)))], .011 if i % 4 == 0 else .006, ink, 8))
+    for ch, a in (("N", 0), ("E", 90), ("S", 180), ("W", 270)):
+        o = text3d(ch, .15, .008, ink, 0)
+        o.location = (.26 * math.sin(math.radians(a)), -.02, .26 * math.cos(math.radians(a)) - .052)
+        o.parent = ck
+    hand = rods("wind", [((0, -.034, -.2), (0, -.034, .33))], .014, red, 10)
+    hand.parent = ck
+    camera((0, -7.6, 2.5), (-.1, .1, 1.1), 46, 1.1, 8.0)
+
+    def pose(t):
+        fade(mix, t)
+        fly.location = (2.0 + .08 * math.sin(TAU * t), -.55, 1.85 + .1 * math.cos(TAU * t))
+        fly.rotation_euler.z = TAU * t / 8
+        hand.rotation_euler.y = math.radians(-35 + 30 * math.sin(TAU * t) + 8 * math.sin(3 * TAU * t))
+    return pose
+
+
 def default():
     """For a pinned project without a scene of its own: a code tag in three colours of resin."""
     studio()
@@ -464,7 +583,7 @@ def default():
     return pose
 
 
-SCENES = {f.__name__: f for f in (periodictable, ultimatecraft, rackuponchainhilo, attendtrack, taskflow, frontlit, default)}
+SCENES = {f.__name__: f for f in (periodictable, ultimatecraft, rackuponchainhilo, attendtrack, taskflow, frontlit, loci, mathforge, meridian, default)}
 
 if __name__ == "__main__":
     for key in [a for a in sys.argv[1:] if a in SCENES] or SCENES:
