@@ -22,7 +22,7 @@ INK = {"dark": "#F0F3FA", "light": "#1F2328"}          # key names stand on the 
 SPEC = {"rooftop-night": (85, 42, 40, 36), "rooftop-midnight": (85, 46, 40, 36),       # fireworks change the light on everything
         "hero": (62, 43, 30, 7), "rooftop": (85, 58, 40, 36), "world": (80, 34, 30, 0), "arcade": (75, 42, 34, 6), "footer": (75, 22, 26, 4),
         "title-": (70, 78, 0, 35), "key-": (80, 78, 0, 24), "contact-": (75, 76, 26, 2),
-        "ultimatecraft": (85, 33, 26, 6), "periodictable": (85, 34, 26, 6), "rackup": (85, 42, 26, 6), "attendtrack": (85, 60, 26, 6), "frontlit": (85, 52, 26, 2), "": (85, 64, 26, 6)}
+        "ultimatecraft": (85, 33, 26, 6), "periodictable": (85, 46, 26, 18), "rackup": (85, 42, 26, 6), "attendtrack": (85, 60, 26, 6), "frontlit": (85, 52, 26, 2), "": (85, 64, 26, 6)}
 RESTING = ("attendtrack", "taskflow", "frontlit", "default")          # the camera stands still, so only what moves is stored
 
 
@@ -145,7 +145,7 @@ def load(folder: str) -> list:
 def jobs(wanted) -> list[tuple[str, str]]:
     """(name of the film, folder with its frames). Studio films use one render, then a grade for the hour."""
     out = []
-    for d in sorted(p.name for p in WORK.iterdir() if p.is_dir() and p.name not in ("portrait", "game", "sprites", "world-text", "desk", "mirror", "rooftop", "hero", "kit", "app") and any(p.glob("*.png"))):
+    for d in sorted(p.name for p in WORK.iterdir() if p.is_dir() and p.name not in ("portrait", "game", "sprites", "world-text", "desk", "mirror", "rooftop", "hero", "kit", "app", "table") and any(p.glob("*.png"))):
         if d.startswith(("hero-", "rooftop-", "key-", "title-")):
             out.append((d, d))
         elif not d.endswith("-lit"):

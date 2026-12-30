@@ -14,6 +14,7 @@ from lib import *  # noqa: E402,F403
 from desk import chai, glassware, grain, keyboard, link, macbook10, mouse, paper, peg, pencil, phone, polaroid, studio  # noqa: E402
 
 FRAMES, W, H = 48, 720, 480
+LENGTH = {"periodictable": 80}                                # films longer than FRAMES
 
 
 LIT = "--lit" in sys.argv                                     # the studio in daylight instead of after dark
@@ -84,7 +85,9 @@ def fade(mix, t):
 
 
 def periodictable():
-    m, mix = two_screens("periodic", 1.5)
+    """The app itself plays on the laptop: run capture.py table first."""
+    m = image_mat("screen", WORK / "table" / "000.png", 1.5, .4, 0, LENGTH["periodictable"])
+    m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .08
     studio()
     g = macbook10(m)
     g.location = (-.62, .25, 0)
@@ -114,7 +117,6 @@ def periodictable():
     cam = bpy.context.scene.camera
 
     def pose(t):
-        fade(mix, t)
         g.rotation_euler.z = math.radians(7)
         atom.rotation_euler.z = TAU * t
         for i, r in enumerate(rings):
@@ -466,5 +468,6 @@ SCENES = {f.__name__: f for f in (periodictable, ultimatecraft, rackuponchainhil
 
 if __name__ == "__main__":
     for key in [a for a in sys.argv[1:] if a in SCENES] or SCENES:
-        reset(W, H, FRAMES, 128)
-        render(key, FRAMES, SCENES[key](), float(next((a[2:] for a in sys.argv if a.startswith("t=")), .12)))
+        n = LENGTH.get(key, FRAMES)
+        reset(W, H, n, 128)
+        render(key, n, SCENES[key](), float(next((a[2:] for a in sys.argv if a.startswith("t=")), .12)))

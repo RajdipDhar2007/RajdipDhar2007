@@ -1,6 +1,7 @@
-"""Pictures taken from the live pages in docs/: Bug Hunter being played, for the screen in the arcade scene, and the galaxy of Project World.
+"""Moving pictures taken from live pages: Bug Hunter being played, for the screen in the arcade scene, the galaxy of Project World,
+and the periodic table being explored, for the laptop in its film.
 
-    python scripts/render/capture.py [game world]     # world needs the lettering first: py -3.13 scripts/render/parts.py world
+    python scripts/render/capture.py [game world table]     # world needs the lettering first: py -3.13 scripts/render/parts.py world
 
 Frames go to preview/render/. The app screenshots in assets/source/shots come from the projects' own repositories.
 """
@@ -83,6 +84,38 @@ def game(n=60):
         b.close()
 
 
+# moment of the loop -> what happens in the app: from the wall into gold, down to its nucleus, across to bismuth and back
+TOUR = ((.10, "location.hash = '#element/79'"), (.27, "PT.ui.level(1)"), (.40, "PT.ui.level(2)"), (.53, "PT.ui.level(3)"), (.66, "location.hash = '#element/83'"), (.84, "location.hash = '#'"))
+
+
+def table(n=80, url="https://rajdipdhar2007.github.io/Periodic-Table/periodic-table.html"):
+    """A tour of the periodic table on a clock that only moves between pictures, so every frame is drawn in full."""
+    from playwright.sync_api import sync_playwright
+    d = OUT / "table"
+    d.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome", args=["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"])
+        pg = b.new_page(viewport={"width": 1280, "height": 800})
+        pg.add_init_script("""localStorage.setItem('pt3d-settings', '{"quality":"ultra","sound":false,"motion":true}');
+            const seen = {}; for (let i = 1; i < 119; i++) seen[i] = 31;
+            localStorage.setItem('pt3d-game', JSON.stringify({ xp: 900, seen, days: [], badges: { first: 1, ten: 1, half: 1, all: 1, noble: 1, fam: 1, melt: 1, dive: 1, master: 1 }, best: {}, lessons: {}, stats: {}, q: null }));""")
+        pg.goto(url)
+        pg.wait_for_function("window.ready", timeout=60000)
+        pg.wait_for_timeout(3500)
+        pg.clock.install()
+        pg.clock.pause_at(pg.evaluate("Date.now()") / 1000 + 3)
+        for _ in range(180):                                       # let the lights of the wall come on
+            pg.clock.run_for(17)
+        steps = {round(at * n): js for at, js in TOUR}
+        for i in range(n):
+            if i in steps:
+                pg.evaluate(steps[i])
+            for _ in range(7):
+                pg.clock.run_for(17)
+            pg.screenshot(path=str(d / f"{i:03d}.png"))
+        b.close()
+
+
 if __name__ == "__main__":
     for job in sys.argv[1:] or ("game", "world"):
-        {"game": game, "world": world}[job]()
+        {"game": game, "world": world, "table": table}[job]()

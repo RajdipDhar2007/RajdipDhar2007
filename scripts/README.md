@@ -47,6 +47,7 @@ install is needed (Python 3.13, `pip install bpy pillow playwright`, a GPU helps
 |---|---|
 | `python scripts/render/capture.py game` | what plays on the arcade screen: Bug Hunter being played |
 | `python scripts/render/capture.py world` | the Project World film, taken from the live page; `parts.py world` renders its lettering first |
+| `python scripts/render/capture.py table` | what plays on the laptop of the periodic table: a tour of the live app |
 | `py -3.13 scripts/render/sprites.py` | the ship, bugs, boss, power-ups, explosion and logo of Bug Hunter, into `docs/sprites/` |
 | `python scripts/render/hero.py [part of the day]` | the header: Howrah Bridge, the river, the name, the flag, under seven skies; the bridge, the far bank, the boats and the sky are in `kolkata.py` |
 | `python scripts/render/devices.py [project key]` | one film per project, with its own screenshots from `assets/source/shots`; the walnut desk, brick wall, light tubes and props they share are in `desk.py` |
