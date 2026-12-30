@@ -83,7 +83,8 @@ window.PROJECTS = [
   "name": "Frontlit",
   "desc": "Selfie camera for Android: timed photo series, authentic film looks, full-screen flash and slow motion. Kotlin, Compose, CameraX, OpenGL ES.",
   "langs": [
-   "Kotlin"
+   "Kotlin",
+   "Java"
   ],
   "art": "attendtrack",
   "url": "https://github.com/RajdipDhar2007/Frontlit",
