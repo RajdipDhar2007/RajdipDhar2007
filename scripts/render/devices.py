@@ -445,8 +445,8 @@ def frontlit():
 
 
 def loci():
-    """The pavilion's sculptures on the desk: a golden trefoil knot and a glazed egg box surface, each on black marble."""
-    m, mix = two_screens("loci", 1.1)
+    """Two famous graphs on the desk: a golden trefoil knot and a glazed egg box surface, each on black marble."""
+    m, mix = two_screens("loci", .72)
     studio()
     g = macbook10(m)
     g.location, g.rotation_euler.z = (-.3, .3, 0), math.radians(6)
@@ -483,39 +483,48 @@ def loci():
 
 
 def mathforge():
-    """A small anvil with a glowing bar, a hammer that keeps striking it, and an iron pi and plus sign still warm from the fire."""
-    m, mix = two_screens("forge", 1.8)
+    """A desk calculator that types on its own beside the laptop, and two big keys: pi and the orange equals."""
+    m, mix = two_screens("mathforge", .68)
     studio()
     g = macbook10(m)
     g.location, g.rotation_euler.z = (-.42, .3, 0), math.radians(6)
-    iron, wood = mat("iron", "#24262B", .38, metal=.9), grain("haft", "#6A3E1E", "#A8703C", (3, 3, 12), .4, .2, .01, .4)
-    hot = mat("hot", "#FF7A1E", .5, emit=3.2)
-    ax, ay = 1.75, -.7
-    grain_foot = lathe([(0, 0), (.46, 0), (.47, .04), (.45, .3), (0, .3)], wood, 64)
-    grain_foot.location = (ax, ay, 0)
-    parts = [box(ax, ay, .36, .52, .34, .12, iron, .03), box(ax, ay, .5, .26, .22, .2, iron, .05), box(ax + .03, ay, .68, .72, .28, .18, iron, .025)]
-    horn = lathe([(0, 0), (.12, 0), (.09, .2), (.03, .4), (0, .43)], iron, 40)
-    horn.location, horn.rotation_euler = (ax - .32, ay, .69), (0, -math.pi / 2, 0)
-    box(ax + .05, ay, .81, .34, .11, .09, hot, .02)
-    arm = empty((ax + .62, ay - .05, .92))
-    head = box(-.56, 0, .1, .16, .16, .34, iron, .02)
-    haft = rods("haft", [((-.62, 0, .12), (.14, 0, .06))], .03, wood, 20)
-    parent(arm, head, haft)
-    signs = []
-    for ch, x, y, s, r in (("\u03c0", -2.3, -.7, .95, 16), ("+", -1.75, -1.4, .75, 10)):
-        o = text3d(ch, s, .2, mat("warm" + ch, "#C2410C", .45, metal=.4, emit=.9), .02)
-        o.location, o.rotation_euler.z = (x, y, .02), math.radians(r)
-        signs.append(o)
-    glow = area((ax, ay - .3, 1.3), (ax, ay, .8), .4, 14, "#FF7A2A")
-    glow.visible_glossy = False
+    slate, ivory, dark, orange = mat("slate", "#3B464C", .4, metal=.15, coat=.3), mat("ivory", "#F2EDDD", .3, coat=.5), mat("fkey", "#59666E", .35, coat=.4), mat("orange", "#E8501C", .28, coat=.6)
+    ink, white = mat("ink", "#14191B", .5), mat("white", "#F6F6F2", .5)
+    calc = empty((1.95, -.75, .16))
+    calc.rotation_euler = (math.radians(20), 0, math.radians(-14))
+    glass = slab(.86, .34, .02, .04, mat("lcd", "#BAC8A6", .2, coat=1, emit=.35), .008)
+    glass.location = (0, .56, .125)
+    parent(calc, slab(1.06, 1.62, .12, .1, slate, .03), glass)
+    keys = []
+    for r in range(5):
+        for c in range(4):
+            last = r == 4 and c == 3
+            k = box(0, 0, .035, .19, .15, .07, orange if last else ivory if r and c < 3 else dark, .02)
+            k.location = (-.345 + .23 * c, .22 - .205 * r, .15)
+            k.parent = calc
+            keys.append(k)
+    big = []
+    for ch, x, y, cap, col, turn in (("\u03c0", -2.45, -.55, ivory, ink, 18), ("=", -1.55, -1.45, orange, white, 8)):
+        q, t = empty((x, y, .16)), text3d(ch, .52, .05, col, .008)
+        q.rotation_euler = (math.radians(48), 0, math.radians(turn))
+        bpy.context.view_layer.update()
+        flat = empty((0, 0, .36))
+        flat.rotation_euler.x = -math.pi / 2
+        xs, zs = [c[0] for c in t.bound_box], [c[1] for c in t.bound_box]
+        t.location = (-(min(xs) + max(xs)) / 2, 0, -(min(zs) + max(zs)) / 2)
+        t.parent = flat
+        parent(q, box(0, 0, .17, .66, .66, .34, cap, .08), flat)
+        q.scale = (.85,) * 3
+        big.append(q)
     camera((0, -7.6, 2.5), (-.1, .1, 1.02), 48, 1.1, 8.0)
 
     def pose(t):
         fade(mix, t)
-        k = (t * 3) % 1
-        up = math.sin(math.pi * min(1, k / .8)) if k < .8 else 0
-        arm.rotation_euler.y = math.radians(38) * up
-        glow.data.energy = 14 + 40 * max(0, 1 - k / .25)
+        for i, k in enumerate(keys):
+            d = abs((t * 2 - (i * 7 % 20) / 20 + .5) % 1 - .5)
+            k.location.z = .15 - .035 * max(0, 1 - d / .04)
+        for i, q in enumerate(big):
+            q.location.z = .16 + .14 * max(0, 1 - abs((t - .2 - i * .3 + .5) % 1 - .5) / .08)
     return pose
 
 
