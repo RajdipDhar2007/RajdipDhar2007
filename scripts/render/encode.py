@@ -20,7 +20,7 @@ INK = {"dark": "#F0F3FA", "light": "#1F2328"}          # key names stand on the 
 
 # folder prefix: (milliseconds per frame, quality, corner radius, frame of the still)
 SPEC = {"rooftop-night": (85, 42, 40, 36), "rooftop-midnight": (85, 46, 40, 36),       # fireworks change the light on everything
-        "hero": (62, 43, 30, 7), "rooftop": (85, 58, 40, 36), "world": (80, 34, 30, 0), "arcade": (75, 42, 34, 6), "portfolio": (75, 25, 30, 0), "footer": (75, 22, 26, 4),
+        "hero": (62, 43, 30, 7), "rooftop": (85, 58, 40, 36), "world": (80, 34, 30, 0), "arcade": (75, 42, 34, 6), "footer": (75, 22, 26, 4),
         "title-": (70, 78, 0, 35), "key-": (80, 78, 0, 24), "contact-": (75, 76, 26, 2),
         "ultimatecraft": (85, 33, 26, 6), "periodictable": (85, 38, 26, 18), "rackup": (85, 42, 26, 6), "attendtrack": (85, 60, 26, 6), "frontlit": (85, 52, 26, 2), "": (85, 64, 26, 6)}
 RESTING = ("attendtrack", "taskflow", "frontlit", "default")          # the camera stands still, so only what moves is stored
@@ -116,7 +116,7 @@ def corners(size, r):
 
 
 # widest a film is stored: half as much again as the page shows it, for sharp screens, so the whole page stays under its budget
-WIDE = {"hero": 960, "portfolio": 960, "world": 960, "arcade": 960, "rooftop": 640, "periodictable": 624}
+WIDE = {"hero": 960, "world": 960, "arcade": 960, "rooftop": 640, "periodictable": 624}
 
 
 def save(name: str, frames: list, ms: int, q: int, still: int):
@@ -178,8 +178,6 @@ def encode(job):
         elif name.startswith("footer-"):
             frames = [on_sky(f, part).resize((960, 360), Image.LANCZOS) for f in frames]
         else:
-            if name.startswith("portfolio-"):
-                frames = [f.resize((1120, 525), Image.LANCZOS) for f in frames]
             if name.startswith("world-"):                      # thousands of stars; the page shows it about 860 wide
                 frames = [f.resize((1120, 472), Image.LANCZOS) for f in frames]
             frames = [graded(f, part, .35 if name.startswith("world-") else 1) for f in frames]
