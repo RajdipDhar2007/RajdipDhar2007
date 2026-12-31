@@ -171,6 +171,37 @@ window.PROJECTS = [
   ]
  },
  {
+  "name": "Glass Choir",
+  "desc": "Type words and a choir of glass heads sings them in a sunlit 3D chapel. No recordings: every voice is a live physical model of breath, throat and...",
+  "langs": [
+   "Rust",
+   "TypeScript",
+   "Python"
+  ],
+  "art": "terminal",
+  "url": "https://github.com/RajdipDhar2007/Glass-Choir",
+  "link": [
+   "https://rajdipdhar2007.github.io/Glass-Choir/",
+   "Open the live site"
+  ],
+  "pin": false,
+  "stars": 0,
+  "topics": [
+   "3d",
+   "audioworklet",
+   "beatbox",
+   "choir",
+   "creative-coding",
+   "music",
+   "physical-modeling",
+   "rajdip-dhar",
+   "react",
+   "rust",
+   "singing-synthesis",
+   "speech-synthesis"
+  ]
+ },
+ {
   "name": "Loci",
   "desc": "A free 3D graphing calculator. Type any formula, zoom as far as you like, add sliders, slice, find peaks and share.",
   "langs": [
@@ -398,7 +429,7 @@ window.PROJECTS = [
    "Python",
    "Shell"
   ],
-  "art": "meridian",
+  "art": "terminal",
   "url": "https://github.com/RajdipDhar2007/AUTUMN-INTERNSHIP-PROGRAM-ON-DATA-SCIENCE-2026",
   "link": null,
   "pin": false,
