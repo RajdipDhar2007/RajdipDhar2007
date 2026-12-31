@@ -58,7 +58,6 @@ install is needed (Python 3.13, `pip install bpy pillow playwright`, a GPU helps
 
 The studio scenes (projects, arcade, contact) are dark at every hour, to match the granite panels; `encode.py` grades them slightly for the hour. `--lit` still renders a daylight version, which nothing uses at present.
 Add `--test` to a render for one quick frame in `preview/render`. Finished frames are kept, so delete the folder of a film to render it again.
-The film of Backline uses the app's own instruments as glTF models. They are too large for this repository; `devices.py` looks for them in the folder named by `BACKLINE_MODELS`.
 A newly pinned project shows `default.webp` until `devices.py` has a scene named after its key.
 
 `scripts/poster/panels.py` draws the introduction, the link buttons and the Project World banner. `docs/explore.html` is Project World,

@@ -5,7 +5,6 @@ The file name is the project key used by scripts/featured.py. A pinned project w
 """
 from __future__ import annotations
 import math
-import os
 import random
 import sys
 from pathlib import Path
@@ -15,7 +14,6 @@ from lib import *  # noqa: E402,F403
 from desk import chai, glassware, grain, keyboard, link, macbook10, mouse, paper, peg, pencil, phone, polaroid, studio  # noqa: E402
 
 FRAMES, W, H = 48, 720, 480
-MODELS = Path(os.environ.get("BACKLINE_MODELS", "P:/readme-work/ph/models"))     # Backline's instruments, too large for this repository
 LENGTH = {"periodictable": 80}                                # films longer than FRAMES
 
 
@@ -574,55 +572,125 @@ def meridian():
     return pose
 
 
-def model(name, loc, rot=(0, 0, 0), s=1.0):
-    """One of Backline's own instruments, exported from the app as glTF. Returns the group and its parts by name."""
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(MODELS / f"backline_{name}.glb"))
-    root, parts = empty(loc), {}
-    root.rotation_euler, root.scale = [math.radians(a) for a in rot], (s,) * 3
-    for o in set(bpy.data.objects) - before - {root}:
-        o.rotation_mode = "XYZ"
-        parts[o.name.split(".")[0]] = o
-        if o.parent is None:
-            o.parent = root
-    return root, parts
+def cable(name, pts, color, r=.028):
+    """A soft cable through `pts`, with a metal plug and a rubber boot at both ends."""
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions, cu.bevel_depth, cu.bevel_resolution, cu.resolution_u = "3D", r, 6, 24
+    sp = cu.splines.new("NURBS")
+    sp.points.add(len(pts) - 1)
+    for q, v in zip(sp.points, pts):
+        q.co = (*v, 1)
+    sp.use_endpoint_u, sp.order_u = True, 4
+    cu.materials.append(mat(name, color, .5, coat=.2))
+    o = bpy.data.objects.new(name, cu)
+    bpy.context.collection.objects.link(o)
+    boot, steel = mat(name + " boot", "#16171A", .5), mat(name + " plug", "#C9CCD2", .25, metal=1)
+    for a, b in ((pts[0], pts[1]), (pts[-1], pts[-2])):
+        a, d = Vector(a), (Vector(b) - Vector(a)).normalized()
+        rods("plug", [(a - d * .05, a + d * .04)], .042, steel, 24)
+        rods("boot", [(a + d * .03, a + d * .22)], .06, boot, 24)
+        rods("neck", [(a + d * .22, a + d * .32)], .04, boot, 24)
+    return o
+
+
+def knob(x, y, z, r, cap, mark):
+    """A turning knob with a white line; turn it around Z."""
+    k = lathe([(0, .075), (r * .85, .075), (r * .93, .066), (r, 0)], cap, 40)
+    k.location = (x, y, z)
+    box(0, r * .5, .077, .014, r * .6, .006, mark).parent = k
+    return k
+
+
+def midi_keys():
+    """A 25-key MIDI keyboard with a light over every key. Returns the group, the keys and their lights by semitone, and the knobs."""
+    g, w, d = empty(), 2.72, 1.0
+    shell, panel, ivory, black = mat("shell", "#1B1C20", .42, coat=.2), mat("panel", "#0B0B0D", .3, coat=.6), mat("ivory", "#F3F0E8", .22, coat=.7), mat("ebony", "#0A0A0C", .25, coat=.8)
+    cap, mark = mat("knob", "#2A2B30", .4), mat("mark", "#F6F2E8", .4, emit=.4)
+    parent(g, slab(w, d, .15, .07, shell, .025), box(0, .325, .15, w, .33, .18, shell, .025), box(0, .345, .24, w - .12, .22, .012, panel, .004))
+    keys, lights, step, left = {}, {}, .158, -1.03
+    tone = [0, 2, 4, 5, 7, 9, 11]
+    for i in range(15):
+        n, x = 12 * (i // 7) + tone[i % 7], left + i * step
+        keys[n] = box(x, -.15, .185, step - .009, .6, .085, ivory, .012)
+        if i < 14 and i % 7 not in (2, 6):
+            keys[n + 1] = box(x + step / 2, -.045, .245, .088, .385, .09, black, .014)
+    for n, k in keys.items():
+        m = mat(f"light{n}", "#FF7A1A", .3, emit=.15)
+        lights[n] = m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+        parent(g, k, box(k.location.x, .2, .243, .07, .034, .014, m, .003))
+    for y in (-.3, -.02):                                                         # pitch and modulation, on the left
+        wheel = prim("cylinder", cap, radius=.12, depth=.07, location=(-1.225, y, .11), rotation=(0, math.pi / 2, 0), vertices=48)
+        wheel.parent = g
+    knobs = [knob(.1 + i * .16, .355, .245, .05, cap, mark) for i in range(7)]
+    lcd = mat("lcd", "#FFB45A", .3, emit=2.2)
+    parent(g, *knobs, box(-.62, .355, .247, .62, .15, .008, mat("lcd back", "#1A0D04", .1, coat=1), .004))
+    for i in range(12):                                                           # a small level meter on the display
+        parent(g, box(-.86 + i * .044, .355, .253, .026, .03 + .1 * abs(math.sin(i * 1.3 + .6)), .003, lcd))
+    return g, keys, lights, knobs
+
+
+def drum_machine():
+    """Sixteen rubber pads lit from inside, a display and four knobs. Returns the group, the pads and their lights."""
+    g = empty()
+    shell, cap, mark = mat("dm shell", "#D9D4C8", .4, coat=.3), mat("dm knob", "#26272B", .4), mat("dm mark", "#F6F2E8", .4, emit=.4)
+    parent(g, slab(1.3, 1.62, .2, .08, shell, .03), box(0, -.2, .2, 1.16, 1.12, .012, mat("dm bed", "#101114", .5), .004), box(-.27, .59, .2, .62, .26, .014, mat("dm glass", "#04140C", .1, coat=1), .004))
+    pads, lights = [], []
+    for i in range(16):
+        c = ("#FF5A0A", "#FFE6C4", "#12B45A", "#E8261C")[i // 4]
+        m = mat(f"pad{i}", c, .5, emit=.12)
+        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*(v * .3 for v in rgb(c)[:3]), 1)      # dim at rest, so that a hit shows
+        p = box(-.405 + .27 * (i % 4), -.605 + .27 * (i // 4), .235, .235, .235, .07, m, .025)
+        pads.append(p)
+        lights.append(m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"])
+    green = mat("dm lcd", "#5CFFA0", .3, emit=1.1)
+    word = text3d("118 BPM", .135, .002, green, 0, "Poppins-SemiBold.ttf")
+    word.rotation_euler, word.location = (0, 0, 0), (-.27, .545, .21)
+    parent(g, *pads, word, *(knob(x, y, .2, .065, cap, mark) for x in (.22, .45) for y in (.51, .68)))
+    return g, pads, lights
 
 
 def backline():
-    """The band on the desk: the app's own drum kit, guitar and keyboard as miniatures that play beside the laptop."""
+    """A bedroom studio: a small MIDI keyboard and a drum machine, both wired to the laptop, play the two bars that loop on its screen."""
     m, mix = two_screens("backline", 1.35)
     studio()
+    for o in bpy.data.objects:                                                    # seen from higher up, the lamps would mirror in the desk
+        if o.type == "LIGHT":
+            o.visible_glossy = False
     g = macbook10(m)
-    g.location, g.rotation_euler.z = (-.5, .7, 0), math.radians(6)
-    _, drums = model("drums", (1.78, -1.0, 0), (0, 0, -12), .57)
-    _, keys = model("keys", (-.45, -1.6, -.8), (0, 0, 5), 1.15)                # its stand is under the desk top
-    axe, _ = model("guitar", (0, 0, .4), (0, 90, 0), 1.5)
-    hold = empty((-2.28, -.75, 0))
-    hold.rotation_euler = (math.radians(-9), 0, math.radians(20))
-    legs = [((0, .1, .6), (-.24, -.14, 0)), ((0, .1, .6), (.24, -.14, 0)), ((0, .1, .6), (0, .4, 0)), ((-.14, .07, .16), (-.14, -.11, .12)), ((.14, .07, .16), (.14, -.11, .12)), ((-.14, .07, .16), (.14, .07, .16))]
-    parent(hold, axe, rods("stand", legs, .013, mat("stand", "#17181B", .35, metal=.7), 12))
-    rest = {k: (o.location.copy(), o.rotation_euler.copy()) for d in (drums, keys) for k, o in d.items()}
-    # eight beats to the loop: which of them each cymbal rings on, and the four chords of the keyboard
-    rings = {"crash1": (0, 4), "crash2": (2.5,), "ride": (1, 3, 5, 7), "splash": (6.5,), "china": (7.5,)}
-    song = ((48, 60, 64, 67), (55, 59, 62, 67), (45, 60, 64, 69), (41, 57, 60, 65))
-    camera((0, -7.6, 2.6), (-.1, .1, .98), 48, 1.6, 8.0)
+    g.location = (-.38, .95, 0)
+    kb, keys, lights, _ = midi_keys()
+    kb.location, kb.rotation_euler = (-.55, -1.05, .03), (math.radians(3), 0, math.radians(3))
+    dm, pads, glow = drum_machine()
+    dm.location, dm.rotation_euler = (1.98, -.7, .03), (math.radians(4), 0, math.radians(-9))
+    bpy.context.view_layer.update()
+    at = lambda o, *v: tuple(o.matrix_world @ Vector(v))
+    side = 1.6                                                                    # half the width of the laptop; its ports are towards the back
+    a, b = at(kb, -1.1, .5, .08), (-.38 - side, 1.51, .085)
+    cable("midi keys", [a, (a[0] - .02, a[1] + .4, .08), (a[0] - .3, a[1] + .62, .03), (-2.75, -.3, .03), (-2.95, .5, .03), (-2.85, 1.4, .03), (b[0] - .5, b[1], .085), b], "#FF6A12")
+    a, b = at(dm, .1, .81, .1), (-.38 + side, 1.51, .085)
+    cable("midi drums", [a, (a[0] + .06, a[1] + .4, .1), (a[0] + .2, a[1] + .7, .03), (2.75, 1.0, .03), (2.5, 1.65, .03), (b[0] + .5, b[1], .085), b], "#12A050")
+    home = {n: k.location.z for n, k in keys.items()}
+    # eight beats: a chord for every two of them, a melody above, and the pattern of the drum machine in half beats
+    chords, tune = ((0, 4, 7), (7, 11, 2), (9, 0, 4), (5, 9, 0)), (12, 16, 19, 16, 14, 19, 23, 19, 21, 16, 12, 16, 17, 21, 24, 21)
+    drums = {0: (0, 7, 8), 5: (4, 12), 10: range(0, 16, 2), 11: (3, 11), 15: (0,), 7: (14, 15), 2: (6, 10)}
+    camera((0, -7.9, 3.35), (0, 0, .98), 46, 2.2, 8.3)
 
     def pose(t):
         fade(mix, t)
-        for k, beats in rings.items():
-            if o := drums.get(f"I_{k}_g"):
-                a = .13 * max(math.exp(-.6 * ((8 * t - b) % 8)) for b in beats)
-                r = rest[f"I_{k}_g"][1]
-                o.rotation_euler.x, o.rotation_euler.y = r.x + a * math.sin(TAU * 12 * t), r.y + .7 * a * math.cos(TAU * 12 * t)
-        for i in (0, 1):
-            if o := drums.get(f"S_{i}"):
-                o.location.z = rest[f"S_{i}"][0].z + .12 * abs(math.sin(math.pi * (8 if i else 16) * t)) ** .7
-        beat = int(8 * t) % 8
-        for n in range(21, 109):
-            if o := keys.get(f"K_{n}"):
-                u = 8 * t - beat
-                down = min(1, u / .15, max(0, (.85 - u) / .15)) if n in song[beat // 2] else 0
-                o.rotation_euler.x = rest[f"K_{n}"][1].x + .062 * down
+        beat, half = 8 * t, 16 * t
+        for n in keys:
+            v = 0
+            if n in chords[int(beat // 2) % 4]:
+                u = beat % 2
+                v = min(1, u / .15, max(0, (1.8 - u) / .15))
+            if n == tune[int(half) % 16]:
+                v = max(v, min(1, (half % 1) / .2 + .5, max(0, (1 - half % 1) / .2)))
+            keys[n].location.z = home[n] - .035 * v
+            lights[n].default_value = .15 + 9 * v
+        for i, p in enumerate(pads):
+            v = max((math.exp(-1.5 * ((half - h) % 16)) for h in drums.get(i, ())), default=0)
+            p.location.z = .235 - .025 * v
+            glow[i].default_value = .1 + 2.6 * v
     return pose
 
 
