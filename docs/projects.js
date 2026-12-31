@@ -165,67 +165,6 @@ window.PROJECTS = [
   ]
  },
  {
-  "name": "Meridian",
-  "desc": "A living 3D Earth with real weather: moving clouds, satellites, storms and aurora. Fly down into a balloon over any place.",
-  "langs": [
-   "TypeScript",
-   "Python",
-   "HTML"
-  ],
-  "art": "meridian",
-  "url": "https://github.com/RajdipDhar2007/Meridian",
-  "link": [
-   "https://rajdipdhar2007.github.io/Meridian/",
-   "Open the live site"
-  ],
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "geolocation",
-   "no-api-key",
-   "rajdip-dhar",
-   "react",
-   "typescript",
-   "vite",
-   "weather-app",
-   "education",
-   "threejs",
-   "webgl",
-   "globe",
-   "satellites"
-  ]
- },
- {
-  "name": "MathForge",
-  "desc": "An advanced scientific calculator that shows its working: exact answers, graphs, equations, calculus, matrices, statistics, units and programmer mode.",
-  "langs": [
-   "TypeScript",
-   "HTML",
-   "JavaScript"
-  ],
-  "art": "loci",
-  "url": "https://github.com/RajdipDhar2007/MathForge",
-  "link": [
-   "https://rajdipdhar2007.github.io/MathForge/",
-   "Open the live site"
-  ],
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "calculator",
-   "calculus",
-   "graphing-calculator",
-   "rajdip-dhar",
-   "react",
-   "scientific-calculator",
-   "typescript",
-   "education",
-   "equation-solver",
-   "matrix-calculator",
-   "statistics"
-  ]
- },
- {
   "name": "Loci",
   "desc": "A free 3D graphing calculator. Type any formula, zoom as far as you like, add sliders, slice, find peaks and share.",
   "langs": [
@@ -284,6 +223,67 @@ window.PROJECTS = [
    "react",
    "sonification",
    "synthesizer"
+  ]
+ },
+ {
+  "name": "Meridian",
+  "desc": "A living 3D Earth with real weather: moving clouds, satellites, storms and aurora. Fly down into a balloon over any place.",
+  "langs": [
+   "TypeScript",
+   "Python",
+   "HTML"
+  ],
+  "art": "meridian",
+  "url": "https://github.com/RajdipDhar2007/Meridian",
+  "link": [
+   "https://rajdipdhar2007.github.io/Meridian/",
+   "Open the live site"
+  ],
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "geolocation",
+   "no-api-key",
+   "rajdip-dhar",
+   "react",
+   "typescript",
+   "vite",
+   "weather-app",
+   "education",
+   "threejs",
+   "webgl",
+   "globe",
+   "satellites"
+  ]
+ },
+ {
+  "name": "MathForge",
+  "desc": "An advanced scientific calculator that shows its working: exact answers, graphs, equations, calculus, matrices, statistics, units and programmer mode.",
+  "langs": [
+   "TypeScript",
+   "HTML",
+   "JavaScript"
+  ],
+  "art": "loci",
+  "url": "https://github.com/RajdipDhar2007/MathForge",
+  "link": [
+   "https://rajdipdhar2007.github.io/MathForge/",
+   "Open the live site"
+  ],
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "calculator",
+   "calculus",
+   "graphing-calculator",
+   "rajdip-dhar",
+   "react",
+   "scientific-calculator",
+   "typescript",
+   "education",
+   "equation-solver",
+   "matrix-calculator",
+   "statistics"
   ]
  },
  {
