@@ -27,8 +27,8 @@ header p{margin:6px 0 0;color:var(--mut);text-shadow:0 1px 6px #000}
 .key.hot{background:linear-gradient(180deg,#FF9A4D,#E8590C);border-color:#FFC79A;color:#190A02}
 .key.go{background:linear-gradient(180deg,#2FCB82,#0B7F48);border-color:#A4F0CB;color:#02150B}
 :focus-visible{outline:2px solid var(--saf);outline-offset:3px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:safe center;overflow-x:auto;padding:26px 20px 20px;scrollbar-width:none;background:linear-gradient(transparent,rgba(3,4,7,.72))}
-nav .key{padding:6px 15px 6px 7px}nav .key canvas{width:32px;height:32px;border-radius:50%}nav a.key{padding:9px 15px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:safe center;overflow-x:auto;padding:26px 20px 16px;scrollbar-width:thin;scrollbar-color:var(--brass) transparent;background:linear-gradient(transparent,rgba(3,4,7,.72))}
+nav.drag,nav.drag .key{cursor:grabbing;user-select:none;-webkit-user-select:none}nav .key{padding:6px 15px 6px 7px}nav .key canvas{width:32px;height:32px;border-radius:50%}nav a.key{padding:9px 15px}
 #tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #tags span{position:absolute;left:0;top:0;font-weight:600;font-size:13px;white-space:nowrap;text-shadow:0 0 6px #000,0 1px 3px #000,0 0 14px #000;will-change:transform,opacity}
 #tags span.pin{color:#FFD9B8}#tags span.on{color:var(--saf)}
@@ -132,6 +132,15 @@ cv.addEventListener('pointermove', e => {
 const up = e => { const had = ptr.delete(e.pointerId); if (!ptr.size) { cv.classList.remove('drag'); if (sel >= 0) items[sel].a1 = t; } if (e.type === 'pointerup' && had && moved < 7) { const i = at(e.clientX, e.clientY); if (i >= 0) pick(i); else if (sel >= 0) pick(-1); } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => { hover = -1; });
 cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -120, 120) * .0012)); }, { passive: false });
+/* the project strip: the wheel and a mouse drag both slide it sideways (touch already does) */
+{ const nav = $('nav'), room = () => nav.scrollWidth > nav.clientWidth + 1; let from = null, slid = false;
+  nav.addEventListener('wheel', e => { if (e.ctrlKey || !room() || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; e.preventDefault(); nav.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? nav.clientWidth : 1); }, { passive: false });
+  nav.addEventListener('pointerdown', e => { slid = false; if (e.pointerType === 'mouse' && e.button === 0 && room() && e.clientY < nav.getBoundingClientRect().top + nav.clientHeight) from = [e.clientX, nav.scrollLeft]; });
+  addEventListener('pointermove', e => { if (!from) return; if (!(e.buttons & 1)) { end(); return; } const d = e.clientX - from[0]; if (!slid && Math.abs(d) < 6) return; slid = true; nav.classList.add('drag'); nav.scrollLeft = from[1] - d; });
+  const end = () => { from = null; nav.classList.remove('drag'); };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  nav.addEventListener('dragstart', e => e.preventDefault());
+  nav.addEventListener('click', e => { if (slid) { e.preventDefault(); e.stopPropagation(); slid = false; } }, true); }   // a drag is not a visit
 addEventListener('keydown', e => { const step = d => { let i = sel < 0 && d < 0 ? 0 : sel; do i = (i + d + items.length) % items.length; while (!items[i].on); pick(i); }; if (e.key === 'Escape') pick(-1); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
 /* ---------------------------------------------------------------- the scene */
