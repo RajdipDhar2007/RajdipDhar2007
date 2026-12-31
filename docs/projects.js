@@ -165,6 +165,36 @@ window.PROJECTS = [
   ]
  },
  {
+  "name": "Meridian",
+  "desc": "The weather, from space to your window. A living 3D Earth: fly down into a balloon over any place and feel its real weather.",
+  "langs": [
+   "TypeScript",
+   "Python",
+   "HTML"
+  ],
+  "art": "meridian",
+  "url": "https://github.com/RajdipDhar2007/Meridian",
+  "link": [
+   "https://rajdipdhar2007.github.io/Meridian/",
+   "Open the live site"
+  ],
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "geolocation",
+   "no-api-key",
+   "rajdip-dhar",
+   "react",
+   "typescript",
+   "vite",
+   "weather-app",
+   "education",
+   "threejs",
+   "webgl",
+   "globe"
+  ]
+ },
+ {
   "name": "Graphophone",
   "desc": "Type any formula and hear it. A realistic 3D instrument that turns graphs into sound, with 82 pieces, lessons, ear games and labs.",
   "langs": [
@@ -221,36 +251,6 @@ window.PROJECTS = [
    "education",
    "threejs",
    "webgl"
-  ]
- },
- {
-  "name": "Meridian",
-  "desc": "The weather, from space to your window. A living 3D Earth: fly down into a balloon over any place and feel its real weather.",
-  "langs": [
-   "TypeScript",
-   "Python",
-   "HTML"
-  ],
-  "art": "meridian",
-  "url": "https://github.com/RajdipDhar2007/Meridian",
-  "link": [
-   "https://rajdipdhar2007.github.io/Meridian/",
-   "Open the live site"
-  ],
-  "pin": false,
-  "stars": 1,
-  "topics": [
-   "geolocation",
-   "no-api-key",
-   "rajdip-dhar",
-   "react",
-   "typescript",
-   "vite",
-   "weather-app",
-   "education",
-   "threejs",
-   "webgl",
-   "globe"
   ]
  },
  {
