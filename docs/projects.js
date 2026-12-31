@@ -30,7 +30,7 @@ window.PROJECTS = [
   ]
  },
  {
-  "name": "Backline",
+  "name": "BandBox",
   "desc": "A full band in your browser: 3D drums, keys, guitar and bass with real recorded sounds, a multitrack studio, 56 lessons and live shows.",
   "langs": [
    "TypeScript",
@@ -38,9 +38,9 @@ window.PROJECTS = [
    "HTML"
   ],
   "art": "loci",
-  "url": "https://github.com/RajdipDhar2007/Backline",
+  "url": "https://github.com/RajdipDhar2007/BandBox",
   "link": [
-   "https://rajdipdhar2007.github.io/Backline/",
+   "https://rajdipdhar2007.github.io/BandBox/",
    "Open the live site"
   ],
   "pin": true,

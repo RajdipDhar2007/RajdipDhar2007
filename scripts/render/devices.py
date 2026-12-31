@@ -649,9 +649,9 @@ def drum_machine():
     return g, pads, lights
 
 
-def backline():
+def bandbox():
     """A bedroom studio: a small MIDI keyboard and a drum machine, both wired to the laptop, play the two bars that loop on its screen."""
-    m, mix = two_screens("backline", 1.35)
+    m, mix = two_screens("bandbox", 1.35)
     studio()
     for o in bpy.data.objects:                                                    # seen from higher up, the lamps would mirror in the desk
         if o.type == "LIGHT":
@@ -714,7 +714,7 @@ def default():
     return pose
 
 
-SCENES = {f.__name__: f for f in (periodictable, ultimatecraft, rackuponchainhilo, attendtrack, taskflow, frontlit, loci, mathforge, meridian, backline, default)}
+SCENES = {f.__name__: f for f in (periodictable, ultimatecraft, rackuponchainhilo, attendtrack, taskflow, frontlit, loci, mathforge, meridian, bandbox, default)}
 
 if __name__ == "__main__":
     for key in [a for a in sys.argv[1:] if a in SCENES] or SCENES:

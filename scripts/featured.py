@@ -75,7 +75,7 @@ def project(node: dict, idx: int) -> dict:
     desc = (node["description"] or "No description yet.").strip()
     desc = re.sub(r"\s+", " ", desc)
     desc = re.sub(rf"^{re.escape(node['name'])}\s*[-:\u2014]\s*", "", desc)      # the card already shows the name
-    desc = re.sub(r"\s*A RAJDIP DHAR project\b.*$", "", desc, flags=re.I) or desc           # sign-off, not a description
+    desc = re.sub(r"\s*(A RAJDIP DHAR project\b.*|Star it!\s*)$", "", desc, flags=re.I) or desc           # sign-off, not a description
     desc = desc[:1].upper() + desc[1:]
     if len(desc) > 150:
         desc = desc[:147].rsplit(" ", 1)[0] + "..."
