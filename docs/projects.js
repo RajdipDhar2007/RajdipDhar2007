@@ -178,7 +178,7 @@ window.PROJECTS = [
    "TypeScript",
    "Python"
   ],
-  "art": "terminal",
+  "art": "chain",
   "url": "https://github.com/RajdipDhar2007/Glass-Choir",
   "link": [
    "https://rajdipdhar2007.github.io/Glass-Choir/",
