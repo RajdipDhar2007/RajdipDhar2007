@@ -44,7 +44,7 @@ window.PROJECTS = [
    "Open the live site"
   ],
   "pin": true,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "bass-guitar",
    "daw",
@@ -178,14 +178,14 @@ window.PROJECTS = [
    "TypeScript",
    "Python"
   ],
-  "art": "terminal",
+  "art": "chain",
   "url": "https://github.com/RajdipDhar2007/Glass-Choir",
   "link": [
    "https://rajdipdhar2007.github.io/Glass-Choir/",
    "Open the live site"
   ],
   "pin": false,
-  "stars": 0,
+  "stars": 1,
   "topics": [
    "3d",
    "audioworklet",
