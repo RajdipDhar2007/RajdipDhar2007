@@ -169,8 +169,8 @@ window.PROJECTS = [
   "desc": "The weather, from space to your window. A living 3D Earth: fly down into a balloon over any place and feel its real weather.",
   "langs": [
    "TypeScript",
-   "JavaScript",
-   "CSS"
+   "Python",
+   "HTML"
   ],
   "art": "meridian",
   "url": "https://github.com/RajdipDhar2007/Meridian",
@@ -199,7 +199,7 @@ window.PROJECTS = [
   "desc": "Maths you can hold: a 3D calculator, graph plate, calculus bench and lathe inside a working forge, with lessons and games.",
   "langs": [
    "TypeScript",
-   "CSS",
+   "HTML",
    "JavaScript"
   ],
   "art": "loci",
@@ -228,8 +228,8 @@ window.PROJECTS = [
   "desc": "Every formula is a sculpture. Type one and walk around it in a sunlit 3D hall: 41 famous shapes, lessons, marble runs and 3D print export.",
   "langs": [
    "TypeScript",
-   "CSS",
-   "HTML"
+   "HTML",
+   "JavaScript"
   ],
   "art": "loci",
   "url": "https://github.com/RajdipDhar2007/Loci",
