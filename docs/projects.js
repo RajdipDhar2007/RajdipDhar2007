@@ -165,33 +165,33 @@ window.PROJECTS = [
   ]
  },
  {
-  "name": "Meridian",
-  "desc": "The weather, from space to your window. A living 3D Earth: fly down into a balloon over any place and feel its real weather.",
+  "name": "Graphophone",
+  "desc": "Type any formula and hear it. A realistic 3D instrument that turns graphs into sound, with 82 pieces, lessons, ear games and labs.",
   "langs": [
    "TypeScript",
-   "Python",
    "HTML"
   ],
-  "art": "meridian",
-  "url": "https://github.com/RajdipDhar2007/Meridian",
+  "art": "loci",
+  "url": "https://github.com/RajdipDhar2007/Graphophone",
   "link": [
-   "https://rajdipdhar2007.github.io/Meridian/",
+   "https://rajdipdhar2007.github.io/Graphophone/",
    "Open the live site"
   ],
   "pin": false,
-  "stars": 1,
+  "stars": 0,
   "topics": [
-   "geolocation",
-   "no-api-key",
+   "audioworklet",
+   "ear-training",
+   "education",
+   "fourier",
+   "graphing-calculator",
+   "math-games",
+   "math-visualization",
+   "music",
    "rajdip-dhar",
    "react",
-   "typescript",
-   "vite",
-   "weather-app",
-   "education",
-   "threejs",
-   "webgl",
-   "globe"
+   "sonification",
+   "synthesizer"
   ]
  },
  {
@@ -221,6 +221,36 @@ window.PROJECTS = [
    "education",
    "threejs",
    "webgl"
+  ]
+ },
+ {
+  "name": "Meridian",
+  "desc": "The weather, from space to your window. A living 3D Earth: fly down into a balloon over any place and feel its real weather.",
+  "langs": [
+   "TypeScript",
+   "Python",
+   "HTML"
+  ],
+  "art": "meridian",
+  "url": "https://github.com/RajdipDhar2007/Meridian",
+  "link": [
+   "https://rajdipdhar2007.github.io/Meridian/",
+   "Open the live site"
+  ],
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "geolocation",
+   "no-api-key",
+   "rajdip-dhar",
+   "react",
+   "typescript",
+   "vite",
+   "weather-app",
+   "education",
+   "threejs",
+   "webgl",
+   "globe"
   ]
  },
  {
@@ -334,7 +364,7 @@ window.PROJECTS = [
    "Python",
    "Shell"
   ],
-  "art": "chain",
+  "art": "loci",
   "url": "https://github.com/RajdipDhar2007/AUTUMN-INTERNSHIP-PROGRAM-ON-DATA-SCIENCE-2026",
   "link": null,
   "pin": false,
