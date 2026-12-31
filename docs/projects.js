@@ -165,6 +165,37 @@ window.PROJECTS = [
   ]
  },
  {
+  "name": "Backline",
+  "desc": "A full band in your browser: 3D drums, keys, guitar and bass with real recorded sounds, a multitrack studio, 56 lessons and live shows.",
+  "langs": [
+   "TypeScript",
+   "Python",
+   "HTML"
+  ],
+  "art": "loci",
+  "url": "https://github.com/RajdipDhar2007/Backline",
+  "link": [
+   "https://rajdipdhar2007.github.io/Backline/",
+   "Open the live site"
+  ],
+  "pin": false,
+  "stars": 0,
+  "topics": [
+   "bass-guitar",
+   "daw",
+   "drums",
+   "guitar",
+   "metronome",
+   "midi",
+   "music",
+   "music-education",
+   "music-production",
+   "music-theory",
+   "piano",
+   "pwa"
+  ]
+ },
+ {
   "name": "Loci",
   "desc": "A free 3D graphing calculator. Type any formula, zoom as far as you like, add sliders, slice, find peaks and share.",
   "langs": [
@@ -367,7 +398,7 @@ window.PROJECTS = [
    "Python",
    "Shell"
   ],
-  "art": "loci",
+  "art": "meridian",
   "url": "https://github.com/RajdipDhar2007/AUTUMN-INTERNSHIP-PROGRAM-ON-DATA-SCIENCE-2026",
   "link": null,
   "pin": false,
