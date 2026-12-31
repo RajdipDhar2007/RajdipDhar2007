@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 README = ROOT / "README.md"
 REPO = "RajdipDhar2007/RajdipDhar2007"
 SITE = "https://rajdipdhar2007.github.io/RajdipDhar2007/"
+PORTFOLIO = "https://rajdipdhar2007.github.io/"
 sys.path.insert(0, str(ROOT / "scripts"))
 from daypart import current  # noqa: E402
 
@@ -78,6 +79,8 @@ def main() -> None:
     owner = REPO.split("/")[0]
     out = f'''<!-- THEME:{current()} -->
 <a href="{SITE}explore.html">{movie("hero", "Rajdip Dhar, computer science student in Kolkata: the name standing in the Hooghly at sunset, in front of Howrah Bridge and the Indian flag")}</a>
+
+<a href="{PORTFOLIO}">{movie("portfolio", "Open my portfolio: a laptop on a desk shows the site, and beside it thousands of small blocks build my face, then a game world, then the Earth, and fly back into the screen")}</a>
 
 <p align="center"><a href="https://github.com/{owner}?tab=repositories">{movie("rooftop", "A rooftop in Kolkata: a laptop showing my projects, a clay cup of steaming chai and a display where falling letters form my portrait; behind them potted plants, a string of bulbs, old houses and Howrah Bridge", SIDE)}</a><a href="mailto:{MAIL}">{pic("assets/sections/intro-{m}.svg", about, SIDE)}</a></p>
 
