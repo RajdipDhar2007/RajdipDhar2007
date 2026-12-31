@@ -30,28 +30,62 @@ window.PROJECTS = [
   ]
  },
  {
-  "name": "Rack Up",
-  "desc": "Mobile-first multiplayer Hi-Lo pool-ball game on Base Sepolia, powered by Chainlink VRF",
+  "name": "Backline",
+  "desc": "A full band in your browser: 3D drums, keys, guitar and bass with real recorded sounds, a multitrack studio, 56 lessons and live shows.",
   "langs": [
    "TypeScript",
-   "Solidity",
-   "CSS"
+   "Python",
+   "HTML"
   ],
-  "art": "rack",
-  "url": "https://github.com/RajdipDhar2007/Rack_Up-Onchain_Hi-Lo",
-  "link": null,
+  "art": "loci",
+  "url": "https://github.com/RajdipDhar2007/Backline",
+  "link": [
+   "https://rajdipdhar2007.github.io/Backline/",
+   "Open the live site"
+  ],
   "pin": true,
-  "stars": 1,
+  "stars": 0,
   "topics": [
-   "base-sepolia",
-   "blockchain",
-   "chainlink-vrf",
-   "dapp",
-   "mobile-first",
-   "multiplayer-game",
-   "rajdip-dhar",
-   "typescript",
-   "web3"
+   "bass-guitar",
+   "daw",
+   "drums",
+   "guitar",
+   "metronome",
+   "midi",
+   "music",
+   "music-education",
+   "music-production",
+   "music-theory",
+   "piano",
+   "pwa"
+  ]
+ },
+ {
+  "name": "Periodic Table",
+  "desc": "All 118 elements as realistic 3D samples. Dive from a gold nugget to its quarks, melt it, split its light, and learn through games and lessons.",
+  "langs": [
+   "JavaScript",
+   "CSS",
+   "HTML"
+  ],
+  "art": "periodic",
+  "url": "https://github.com/RajdipDhar2007/Periodic-Table",
+  "link": [
+   "https://rajdipdhar2007.github.io/Periodic-Table/",
+   "Open the live site"
+  ],
+  "pin": true,
+  "stars": 2,
+  "topics": [
+   "3d-visualization",
+   "chemistry",
+   "css",
+   "education",
+   "html",
+   "javascript",
+   "periodic-table",
+   "quiz",
+   "rajdip-dhar"
   ]
  },
  {
@@ -134,65 +168,6 @@ window.PROJECTS = [
    "rajdip-dhar",
    "task-manager",
    "windows"
-  ]
- },
- {
-  "name": "Periodic Table",
-  "desc": "All 118 elements as realistic 3D samples. Dive from a gold nugget to its quarks, melt it, split its light, and learn through games and lessons.",
-  "langs": [
-   "JavaScript",
-   "CSS",
-   "HTML"
-  ],
-  "art": "periodic",
-  "url": "https://github.com/RajdipDhar2007/Periodic-Table",
-  "link": [
-   "https://rajdipdhar2007.github.io/Periodic-Table/",
-   "Open the live site"
-  ],
-  "pin": true,
-  "stars": 2,
-  "topics": [
-   "3d-visualization",
-   "chemistry",
-   "css",
-   "education",
-   "html",
-   "javascript",
-   "periodic-table",
-   "quiz",
-   "rajdip-dhar"
-  ]
- },
- {
-  "name": "Backline",
-  "desc": "A full band in your browser: 3D drums, keys, guitar and bass with real recorded sounds, a multitrack studio, 56 lessons and live shows.",
-  "langs": [
-   "TypeScript",
-   "Python",
-   "HTML"
-  ],
-  "art": "loci",
-  "url": "https://github.com/RajdipDhar2007/Backline",
-  "link": [
-   "https://rajdipdhar2007.github.io/Backline/",
-   "Open the live site"
-  ],
-  "pin": false,
-  "stars": 0,
-  "topics": [
-   "bass-guitar",
-   "daw",
-   "drums",
-   "guitar",
-   "metronome",
-   "midi",
-   "music",
-   "music-education",
-   "music-production",
-   "music-theory",
-   "piano",
-   "pwa"
   ]
  },
  {
@@ -366,6 +341,31 @@ window.PROJECTS = [
    "streamlit",
    "yolo",
    "yolov10"
+  ]
+ },
+ {
+  "name": "Rack Up",
+  "desc": "Mobile-first multiplayer Hi-Lo pool-ball game on Base Sepolia, powered by Chainlink VRF",
+  "langs": [
+   "TypeScript",
+   "Solidity",
+   "CSS"
+  ],
+  "art": "rack",
+  "url": "https://github.com/RajdipDhar2007/Rack_Up-Onchain_Hi-Lo",
+  "link": null,
+  "pin": false,
+  "stars": 1,
+  "topics": [
+   "base-sepolia",
+   "blockchain",
+   "chainlink-vrf",
+   "dapp",
+   "mobile-first",
+   "multiplayer-game",
+   "rajdip-dhar",
+   "typescript",
+   "web3"
   ]
  },
  {
