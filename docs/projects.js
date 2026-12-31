@@ -171,6 +171,37 @@ window.PROJECTS = [
   ]
  },
  {
+  "name": "RajdipDhar2007.github.io",
+  "desc": "My portfolio: one pile of 22,500 real 3D blocks that builds my face, then rebuilds itself into every project I have made. Push it, break it, play it.",
+  "langs": [
+   "TypeScript",
+   "HTML",
+   "Python"
+  ],
+  "art": "loci",
+  "url": "https://github.com/RajdipDhar2007/RajdipDhar2007.github.io",
+  "link": [
+   "https://rajdipdhar2007.github.io/",
+   "Open the live site"
+  ],
+  "pin": false,
+  "stars": 0,
+  "topics": [
+   "3d",
+   "creative-coding",
+   "developer-portfolio",
+   "glsl",
+   "gpgpu",
+   "instancing",
+   "interactive",
+   "portfolio",
+   "rajdip-dhar",
+   "threejs",
+   "typescript",
+   "vite"
+  ]
+ },
+ {
   "name": "Glass Choir",
   "desc": "Type words and a choir of glass heads sings them in a sunlit 3D chapel. No recordings: every voice is a live physical model of breath, throat and...",
   "langs": [
@@ -178,7 +209,7 @@ window.PROJECTS = [
    "TypeScript",
    "Python"
   ],
-  "art": "chain",
+  "art": "loci",
   "url": "https://github.com/RajdipDhar2007/Glass-Choir",
   "link": [
    "https://rajdipdhar2007.github.io/Glass-Choir/",
@@ -429,7 +460,7 @@ window.PROJECTS = [
    "Python",
    "Shell"
   ],
-  "art": "terminal",
+  "art": "chain",
   "url": "https://github.com/RajdipDhar2007/AUTUMN-INTERNSHIP-PROGRAM-ON-DATA-SCIENCE-2026",
   "link": null,
   "pin": false,
