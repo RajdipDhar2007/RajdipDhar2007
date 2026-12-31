@@ -6,6 +6,7 @@ const BY_NAME = {
   'Periodic Table': { kind: 'ice', seed: 3.1, r: 1.0, colors: ['#8FC3DC', '#EEF7FC', '#4F93C4', '#7A3E2C', '#FFFFFF'], air: '#8FD8FF', airk: .7, bump: 7, clouds: .5, tilt: [.3, .35], ring: { in: 1.45, out: 1.95, color: '#BFD9E6' } },
   'UltimateCraft': { kind: 'terra', seed: 8.4, r: 1.32, colors: EARTH, sea: .52, cap: .84, clouds: .9, air: '#5AA6FF', airk: .95, bump: 10, lights: 2.4, tilt: [.25, -.38] },
   'Rack Up': { kind: 'gas', seed: 5.7, r: 1.5, colors: ['#5A2A12', '#C65A1E', '#F2C894', '#FFF2DC', '#E08A3C'], air: '#FFC890', airk: .45, bump: 2, tilt: [.42, .3], ring: { in: 1.35, out: 2.3, color: '#E8D2B0' } },
+  'Backline': { kind: 'gas', seed: 19.4, r: 1.34, colors: ['#2A0608', '#8F1218', '#E2261F', '#FFC24A', '#C3181D'], air: '#FF9A5A', airk: .6, bump: 2, tilt: [.35, -.3], ring: { in: 1.4, out: 2.05, color: '#E8AC45' } },
   'AttendTrack': { kind: 'terra', seed: 21.9, r: 1.05, colors: ['#02222E', '#1FA3A0', '#2E7A3C', '#D8C08A', '#7C8078'], sea: .61, cap: .93, clouds: .75, air: '#6FE0D8', airk: .9, bump: 9, lights: 1.8, tilt: [-.2, .2] },
   'TaskFlow': { kind: 'gas', seed: 12.6, r: 1.22, colors: ['#1C2352', '#4B4FA6', '#B9B4E6', '#F1ECFA', '#7A6CC8'], air: '#A8A4FF', airk: .6, bump: 2, tilt: [.1, -.5] },
   'Bug Hunter': { kind: 'lava', seed: 4.3, r: 1.1, colors: ['#0E0B0B', '#1E1816', '#362B26', '#54453C', '#7A6858'], air: '#FF6A2A', airk: .5, bump: 13, clouds: .3, lights: -2.6, hot: '#FF7A2E', tilt: [.3, .1] },

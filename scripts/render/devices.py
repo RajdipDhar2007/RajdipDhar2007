@@ -5,6 +5,7 @@ The file name is the project key used by scripts/featured.py. A pinned project w
 """
 from __future__ import annotations
 import math
+import os
 import random
 import sys
 from pathlib import Path
@@ -14,6 +15,7 @@ from lib import *  # noqa: E402,F403
 from desk import chai, glassware, grain, keyboard, link, macbook10, mouse, paper, peg, pencil, phone, polaroid, studio  # noqa: E402
 
 FRAMES, W, H = 48, 720, 480
+MODELS = Path(os.environ.get("BACKLINE_MODELS", "P:/readme-work/ph/models"))     # Backline's instruments, too large for this repository
 LENGTH = {"periodictable": 80}                                # films longer than FRAMES
 
 
@@ -572,6 +574,58 @@ def meridian():
     return pose
 
 
+def model(name, loc, rot=(0, 0, 0), s=1.0):
+    """One of Backline's own instruments, exported from the app as glTF. Returns the group and its parts by name."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(MODELS / f"backline_{name}.glb"))
+    root, parts = empty(loc), {}
+    root.rotation_euler, root.scale = [math.radians(a) for a in rot], (s,) * 3
+    for o in set(bpy.data.objects) - before - {root}:
+        o.rotation_mode = "XYZ"
+        parts[o.name.split(".")[0]] = o
+        if o.parent is None:
+            o.parent = root
+    return root, parts
+
+
+def backline():
+    """The band on the desk: the app's own drum kit, guitar and keyboard as miniatures that play beside the laptop."""
+    m, mix = two_screens("backline", 1.35)
+    studio()
+    g = macbook10(m)
+    g.location, g.rotation_euler.z = (-.5, .7, 0), math.radians(6)
+    _, drums = model("drums", (1.78, -1.0, 0), (0, 0, -12), .57)
+    _, keys = model("keys", (-.45, -1.6, -.8), (0, 0, 5), 1.15)                # its stand is under the desk top
+    axe, _ = model("guitar", (0, 0, .4), (0, 90, 0), 1.5)
+    hold = empty((-2.28, -.75, 0))
+    hold.rotation_euler = (math.radians(-9), 0, math.radians(20))
+    legs = [((0, .1, .6), (-.24, -.14, 0)), ((0, .1, .6), (.24, -.14, 0)), ((0, .1, .6), (0, .4, 0)), ((-.14, .07, .16), (-.14, -.11, .12)), ((.14, .07, .16), (.14, -.11, .12)), ((-.14, .07, .16), (.14, .07, .16))]
+    parent(hold, axe, rods("stand", legs, .013, mat("stand", "#17181B", .35, metal=.7), 12))
+    rest = {k: (o.location.copy(), o.rotation_euler.copy()) for d in (drums, keys) for k, o in d.items()}
+    # eight beats to the loop: which of them each cymbal rings on, and the four chords of the keyboard
+    rings = {"crash1": (0, 4), "crash2": (2.5,), "ride": (1, 3, 5, 7), "splash": (6.5,), "china": (7.5,)}
+    song = ((48, 60, 64, 67), (55, 59, 62, 67), (45, 60, 64, 69), (41, 57, 60, 65))
+    camera((0, -7.6, 2.6), (-.1, .1, .98), 48, 1.6, 8.0)
+
+    def pose(t):
+        fade(mix, t)
+        for k, beats in rings.items():
+            if o := drums.get(f"I_{k}_g"):
+                a = .13 * max(math.exp(-.6 * ((8 * t - b) % 8)) for b in beats)
+                r = rest[f"I_{k}_g"][1]
+                o.rotation_euler.x, o.rotation_euler.y = r.x + a * math.sin(TAU * 12 * t), r.y + .7 * a * math.cos(TAU * 12 * t)
+        for i in (0, 1):
+            if o := drums.get(f"S_{i}"):
+                o.location.z = rest[f"S_{i}"][0].z + .12 * abs(math.sin(math.pi * (8 if i else 16) * t)) ** .7
+        beat = int(8 * t) % 8
+        for n in range(21, 109):
+            if o := keys.get(f"K_{n}"):
+                u = 8 * t - beat
+                down = min(1, u / .15, max(0, (.85 - u) / .15)) if n in song[beat // 2] else 0
+                o.rotation_euler.x = rest[f"K_{n}"][1].x + .062 * down
+    return pose
+
+
 def default():
     """For a pinned project without a scene of its own: a code tag in three colours of resin."""
     studio()
@@ -592,7 +646,7 @@ def default():
     return pose
 
 
-SCENES = {f.__name__: f for f in (periodictable, ultimatecraft, rackuponchainhilo, attendtrack, taskflow, frontlit, loci, mathforge, meridian, default)}
+SCENES = {f.__name__: f for f in (periodictable, ultimatecraft, rackuponchainhilo, attendtrack, taskflow, frontlit, loci, mathforge, meridian, backline, default)}
 
 if __name__ == "__main__":
     for key in [a for a in sys.argv[1:] if a in SCENES] or SCENES:

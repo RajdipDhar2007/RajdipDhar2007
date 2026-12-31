@@ -64,7 +64,7 @@ nav .key{padding:6px 15px 6px 7px}nav .key canvas{width:32px;height:32px;border-
 const TAU = Math.PI * 2, $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* ---------------------------------------------------------------- places */
 const safe = u => /^https:\/\//.test(u || '') ? u : null;
-const SHOTS = { 'Periodic Table': 'periodic', 'UltimateCraft': 'craft', 'AttendTrack': 'attend', 'TaskFlow': 'task', 'Frontlit': 'frontlit', 'Bug Hunter': 'hunter' };       // real screenshots, in shots/
+const SHOTS = { 'Periodic Table': 'periodic', 'UltimateCraft': 'craft', 'AttendTrack': 'attend', 'TaskFlow': 'task', 'Frontlit': 'frontlit', 'Backline': 'backline', 'Bug Hunter': 'hunter' };       // real screenshots, in shots/
 const items = (window.PROJECTS || []).map(p => ({ ...p })).concat([{ name: 'Bug Hunter', desc: 'A space shooter that runs in the browser. Shoot the bugs, dodge what they throw back, and try to get past the SEGFAULT boss.', langs: ['JavaScript', 'HTML'], topics: ['game', 'canvas'], play: 'index.html', pin: true }]);
 items.sort((a, b) => !!b.pin - !!a.pin);
 for (const near of [true, false]) { const ring = items.filter(it => !!it.pin === near); ring.forEach((it, i) => { it.near = near; it.R = near ? 7.4 + (i % 3) * 1.15 : 14.2 + (i * 2 % 3) * 1.7; it.a0 = i * TAU / ring.length + (near ? .4 : .15); it.lift = (near ? .5 : 1.1) * Math.sin(i * 2.4 + 1); it.on = true; it.dim = 1; it.hi = 0; }); }
